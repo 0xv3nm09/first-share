@@ -31,6 +31,9 @@ export default function Home() {
           <Link className="btn btn--secondary" href="/clubs">
             Club leaderboard
           </Link>
+          <Link className="btn btn--primary" href="/create">
+            Start a club
+          </Link>
           <Link className="btn btn--secondary" href="/stack">
             System state
           </Link>

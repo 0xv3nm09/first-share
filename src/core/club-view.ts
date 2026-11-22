@@ -78,33 +78,35 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
 
   // Holdings: sum every member's raw balance per token, then apply the CURRENT
   // multiplier in our own string math (FR-09). The multiplier is never cached.
+  // All token reads run in parallel — a club page must render fast on 3G (FR-15).
   const tokens = holdingTokensFor(clubId);
-  const holdings: ClubView["holdings"] = [];
-  for (const t of tokens) {
-    const balances = await readBalances(cfg.rpcUrl, t.token, members.map((m) => m.address as Address));
-    const totalUnits = balances.reduce((a, b) => a + b, 0n);
-    const market = universe.find((u) => u.contract.toLowerCase() === t.token.toLowerCase());
-    const symbol = symbolFor(t.token, universe);
-    const multiplier = market?.multiplier ?? 1;
-    // review M3: the API omitting decimals means UNKNOWN — read the chain
-    const decimals = market?.decimals ?? (await readDecimalsFor(t.token, cfg.rpcUrl));
-    // review C3: pause state feeds the verdict — PAUSED is now reachable,
-    // and it comes from the contract, never from an absent flag
-    const paused = await readPausedFor(t.token, cfg.rpcUrl);
-    holdings.push({
-      symbol,
-      contract: t.token,
-      shareEquivalent:
-        decimals != null ? shareEquivalent(totalUnits.toString(), decimals, multiplier) : "—",
-      multiplier: String(multiplier),
-      navPrice: market?.navPrice ?? null,
-      navUpdatedAt: market?.navUpdatedAt ?? null,
-      verdict: verdictOf(market ?? { ...EMPTY_TOKEN, symbol, contract: t.token, decimals }, {
-        now,
-        pausedOnchain: paused ?? undefined,
-      }),
-    });
-  }
+  const holdings: ClubView["holdings"] = await Promise.all(
+    tokens.map(async (t) => {
+      const balances = await readBalances(cfg.rpcUrl, t.token, members.map((m) => m.address as Address));
+      const totalUnits = balances.reduce((a, b) => a + b, 0n);
+      const market = universe.find((u) => u.contract.toLowerCase() === t.token.toLowerCase());
+      const symbol = symbolFor(t.token, universe);
+      const multiplier = market?.multiplier ?? 1;
+      // review M3: the API omitting decimals means UNKNOWN — read the chain
+      const decimals = market?.decimals ?? (await readDecimalsFor(t.token, cfg.rpcUrl));
+      // review C3: pause state feeds the verdict — PAUSED is now reachable,
+      // read from the contract's real pausedFeatures() surface
+      const paused = await readPausedFor(t.token, cfg.rpcUrl);
+      return {
+        symbol,
+        contract: t.token,
+        shareEquivalent:
+          decimals != null ? shareEquivalent(totalUnits.toString(), decimals, multiplier) : "—",
+        multiplier: String(multiplier),
+        navPrice: market?.navPrice ?? null,
+        navUpdatedAt: market?.navUpdatedAt ?? null,
+        verdict: verdictOf(market ?? { ...EMPTY_TOKEN, symbol, contract: t.token, decimals }, {
+          now,
+          pausedOnchain: paused ?? undefined,
+        }),
+      };
+    }),
+  );
 
   // Leading open proposal drives the buy state.
   const open = proposals.filter((p) => p.closesAt * 1000 > now.getTime());

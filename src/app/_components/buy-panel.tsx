@@ -5,8 +5,10 @@
 // returns already carry the Builder Code suffix (FR-08), so the wallet sends
 // the data verbatim — no second suffix is added here.
 import { useAccount, useSendTransaction } from "wagmi";
+import { ConnectButton } from "./connect-button";
 import { useState } from "react";
 import type { Address } from "viem";
+import type { Lang } from "@/core/lang";
 
 type IntentResponse = {
   kind: "o1" | "aerodrome";
@@ -22,7 +24,7 @@ type Props = {
   blockedReason: string | null;
   registryConfigured: boolean;
   clubId: number;
-  lang: string;
+  lang: Lang;
 };
 
 const UR = {
@@ -136,14 +138,23 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
           </button>
         </div>
       ) : (
-        <button
-          className="btn btn--primary"
-          disabled={disabled}
-          aria-disabled={disabled}
-          onClick={() => (isConnected ? setShowAffirm(true) : setShowAffirm(true))}
-        >
-          {!isConnected ? t.connectFirst : done ? t.done : busy ? t.sending : t.buy}
-        </button>
+        <>
+          {!isConnected ? (
+            <>
+              <ConnectButton lang={lang} />
+              <span className="muted" style={{ fontSize: "var(--fs-xs)" }}>{t.connectFirst}</span>
+            </>
+          ) : (
+            <button
+              className="btn btn--primary"
+              disabled={disabled}
+              aria-disabled={disabled}
+              onClick={() => setShowAffirm(true)}
+            >
+              {done ? t.done : busy ? t.sending : t.buy}
+            </button>
+          )}
+        </>
       )}
       {blockedReason === "STALE_FEED" && (
         <span lang={lang} className="btn__reason">

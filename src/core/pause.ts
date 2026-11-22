@@ -1,17 +1,19 @@
-// Pause reads — B20 contract pause state (v0.9: the REST API returns
-// paused_features on 0 records, so the pill and the gate read the chain).
-// Unknown state is returned as null and treated as "unknown — pending",
-// never as "not paused".
+// Pause reads — the B20 pause surface is `pausedFeatures()` (verified on-chain
+// 22 Nov: NVDAc returns []; `paused()` does NOT exist as a bool view — it
+// reverts with the OZ pause selector, which had silently blocked every token
+// under the earlier read). Returns tri-state: true = paused, false = the
+// contract answered "no paused features", null = could not find out — and the
+// gate treats null as PAUSE_UNKNOWN, fail closed (review C2).
 import { createPublicClient, http, type Address } from "viem";
 import { base } from "viem/chains";
 
-const PAUSED_ABI = [
+const PAUSED_FEATURES_ABI = [
   {
     type: "function",
-    name: "paused",
+    name: "pausedFeatures",
     stateMutability: "view",
     inputs: [],
-    outputs: [{ type: "bool" }],
+    outputs: [{ type: "string[]" }],
   },
 ] as const;
 
@@ -25,7 +27,12 @@ export async function readPausedFor(token: Address, rpcUrl = process.env.RPC_URL
   let value: boolean | null = null;
   try {
     const client = createPublicClient({ chain: base, transport: http(rpcUrl) });
-    value = (await client.readContract({ address: token, abi: PAUSED_ABI, functionName: "paused" })) as boolean;
+    const features = (await client.readContract({
+      address: token,
+      abi: PAUSED_FEATURES_ABI,
+      functionName: "pausedFeatures",
+    })) as string[];
+    value = Array.isArray(features) && features.length > 0;
   } catch {
     value = null;
   }

@@ -67,7 +67,7 @@ export default async function StackPage() {
       what: "Execution route",
       state: process.env.O1_API_KEY ? "o1 API" : process.env.AERODROME_ROUTER ? "Aerodrome direct" : "UNCONFIGURED",
       ok: Boolean(process.env.O1_API_KEY || process.env.AERODROME_ROUTER),
-      note: "slippage default 100 bps, hard cap 300 (FR-14); buys revert rather than fill worse",
+      note: "slippage default 100 bps, hard cap 300 (FR-14); buys revert rather than fill worse. The Aerodrome ABI matches IRouter.sol but the fallback is UNPROVEN against live liquidity until o1 fails once for real — G1 says so.",
     },
     {
       what: "Model→transaction path",

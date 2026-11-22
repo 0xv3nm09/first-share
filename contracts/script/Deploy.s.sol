@@ -2,6 +2,7 @@
 pragma solidity 0.8.28;
 
 import {Script} from "forge-std/Script.sol";
+import "forge-std/console2.sol";
 import {ClubRegistry} from "../src/ClubRegistry.sol";
 
 /// @notice Deploy ClubRegistry. No constructor args; the address is then set as

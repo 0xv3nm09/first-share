@@ -2,7 +2,6 @@
 // Single process, no infra. The chain is the source of truth; this is a read model.
 // Idempotent: every upsert can be replayed from events without duplication.
 import { DatabaseSync } from "node:sqlite";
-import type { Address } from "viem";
 
 let db: DatabaseSync | null = null;
 
@@ -237,20 +236,4 @@ export function setMeta(d: DatabaseSync, key: string, value: string): void {
     `INSERT INTO meta (key, value) VALUES (?, ?)
      ON CONFLICT(key) DO UPDATE SET value=excluded.value`,
   ).run(key, value);
-}
-
-export function holdingsTokens(d: DatabaseSync, clubId: number): Array<{ token: Address; symbol: string | null }> {
-  const rows = d
-    .prepare("SELECT DISTINCT token FROM proposals WHERE clubId = ? ORDER BY id ASC")
-    .all(clubId) as unknown as Array<{ token: string }>;
-  const buys = d
-    .prepare("SELECT DISTINCT symbol FROM buys WHERE clubId = ?")
-    .all(clubId) as unknown as Array<{ symbol: string }>;
-  // tokens from proposals (address) union symbol-only entries from buys resolved later
-  const out: Array<{ token: Address; symbol: string | null }> = rows.map((r) => ({
-    token: r.token as Address,
-    symbol: null,
-  }));
-  for (const b of buys) out.push({ token: "0x" as Address, symbol: b.symbol });
-  return out;
 }

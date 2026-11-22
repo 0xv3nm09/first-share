@@ -52,6 +52,9 @@ export default async function ClubPage({ params, searchParams }: Props) {
 
   const cfg = registryConfigFromEnv();
   const registryAddress = (cfg?.address ?? null) as Address | null;
+  const briefSymbol = view.brief
+    ? (view.proposals.sort((a, b) => b.votes - a.votes)[0]?.symbol ?? view.holdings[0]?.symbol ?? null)
+    : null;
 
   return (
     <main className={styles.page} lang={lang} dir={ur ? "rtl" : "ltr"}>
@@ -70,7 +73,20 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <section>
         <h2 className={styles.sectionTitle}>{ur ? "کارروائی" : "Act"}</h2>
         <div className={styles.card + " " + styles.buyPanel}>
-          <ClubActions registryAddress={registryAddress} clubId={viewId} isMember={false} lang={ur ? "ur" : "en"} />
+          <ClubActions
+            registryAddress={registryAddress}
+            clubId={viewId}
+            isMember={false}
+            lang={ur ? "ur" : "en"}
+            briefHash={view.brief?.briefHash ?? null}
+            briefSymbol={briefSymbol}
+            briefToken={
+              view.holdings.find((h) => h.symbol === briefSymbol)?.contract ??
+              view.holdings[0]?.contract ??
+              null
+            }
+            openProposals={view.proposals.map((p) => ({ id: p.id, symbol: p.symbol, votes: p.votes }))}
+          />
         </div>
       </section>
 

@@ -84,6 +84,7 @@ contract ClubRegistryTest is Test {
         assertEq(p.token, token);
         assertEq(p.voteCount, 0);
         assertEq(p.closesAt, uint64(block.timestamp) + reg.VOTE_WINDOW());
+        assertEq(reg.proposalCount(), 1); // every view function exercised (guide §5)
     }
 
     function test_Propose_RevertsIfNotMember() public {
