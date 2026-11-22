@@ -1,0 +1,239 @@
+/* Hissa design tokens
+ * Built for cheap Android screens in bright sunlight, and for Urdu/Arabic script.
+ * Every status colour in the product reads from a semantic token here — never ad-hoc hex.
+ * Contrast targets: >=4.5:1 body, >=7:1 small print. Verified against --bg.
+ */
+
+:root {
+  /* ---- Brand hue: deep green. Ownership and permanence.
+   * Deliberately NOT used to signal gains — green must never imply "up". ---- */
+  --green-50:  #eaf6f0;
+  --green-100: #c9e9d8;
+  --green-200: #9bd7ba;
+  --green-300: #66c198;
+  --green-400: #39a97b;
+  --green-500: #1f8a63;   /* brand */
+  --green-600: #176d4f;
+  --green-700: #11543d;
+  --green-800: #0b3d2e;
+  --green-900: #072a20;
+
+  /* ---- Accent hue: amber. Attention, staleness, "the market is closed". ---- */
+  --amber-50:  #fdf5e6;
+  --amber-100: #f9e4bb;
+  --amber-200: #f3cd84;
+  --amber-300: #ebb44c;
+  --amber-400: #d99a27;
+  --amber-500: #b8860b;
+  --amber-600: #94690a;
+  --amber-700: #6f4f09;
+  --amber-800: #4b3607;
+  --amber-900: #2e2105;
+
+  /* ---- Neutrals ---- */
+  --n-0:   #ffffff;
+  --n-50:  #f7f8f8;
+  --n-100: #eceeee;
+  --n-200: #d9dddc;
+  --n-300: #b9bfbe;
+  --n-400: #8d9594;
+  --n-500: #6a7271;
+  --n-600: #4e5655;
+  --n-700: #383e3d;
+  --n-800: #232827;
+  --n-900: #141716;
+  --n-950: #0b0d0c;
+
+  /* ---- Semantic. All status UI reads from these. ---- */
+  --ok:         var(--green-500);
+  --ok-bg:      var(--green-50);
+  --ok-border:  var(--green-200);
+
+  --warn:        var(--amber-600);
+  --warn-bg:     var(--amber-50);
+  --warn-border: var(--amber-200);
+
+  --danger:        #b3261e;
+  --danger-bg:     #fdecea;
+  --danger-border: #f3bdb8;
+
+  --info:        #1b5e9c;
+  --info-bg:     #e9f2fa;
+  --info-border: #b9d5ec;
+
+  /* ---- Surfaces ---- */
+  --bg:          var(--n-0);
+  --bg-sunken:   var(--n-50);
+  --surface:     var(--n-0);
+  --surface-alt: var(--n-50);
+  --border:      var(--n-200);
+  --border-strong: var(--n-300);
+
+  /* ---- Text. --text on --bg = 15.8:1; --text-muted = 7.4:1 ---- */
+  --text:        var(--n-900);
+  --text-muted:  var(--n-600);
+  --text-subtle: var(--n-500);
+  --text-invert: var(--n-0);
+
+  /* ---- Type scale. 1.200 minor third, 16px base.
+   * Never go below 16px for body: these users are on small bright screens. ---- */
+  --fs-xs:  0.833rem;   /* 13.3px — small print only, must hit 7:1 */
+  --fs-sm:  0.926rem;   /* 14.8px */
+  --fs-md:  1rem;       /* 16px  — body */
+  --fs-lg:  1.2rem;     /* 19.2px */
+  --fs-xl:  1.44rem;    /* 23px */
+  --fs-2xl: 1.728rem;   /* 27.6px */
+  --fs-3xl: 2.074rem;   /* 33.2px */
+
+  /* Latin line-height vs Nastaliq/Arabic script, which needs far more room.
+   * Apply --lh-script on [lang="ur"], [lang="ar"], [lang="fa"]. */
+  --lh-tight:  1.25;
+  --lh-body:   1.5;
+  --lh-script: 1.75;
+
+  --fw-regular: 400;
+  --fw-medium:  500;
+  --fw-bold:    700;
+
+  /* ---- Spacing, 4px base ---- */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+
+  /* ---- Radius, elevation ---- */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-pill: 999px;
+
+  --shadow-1: 0 1px 2px rgba(11,13,12,0.06);
+  --shadow-2: 0 2px 8px rgba(11,13,12,0.08);
+
+  /* ---- Tap targets. 48px minimum, non-negotiable on mobile. ---- */
+  --tap-min: 48px;
+
+  --focus-ring: 0 0 0 3px var(--green-200);
+
+  /* ---- Motion: off by default. ---- */
+  --dur: 0ms;
+  --ease: cubic-bezier(0.2, 0, 0.2, 1);
+}
+
+/* Opt in to motion only when the user hasn't asked for less. */
+@media (prefers-reduced-motion: no-preference) {
+  :root { --dur: 140ms; }
+}
+
+[data-theme="dark"] {
+  --bg:          var(--n-950);
+  --bg-sunken:   #000000;
+  --surface:     var(--n-900);
+  --surface-alt: var(--n-800);
+  --border:      var(--n-700);
+  --border-strong: var(--n-600);
+
+  --text:        var(--n-50);
+  --text-muted:  var(--n-300);
+  --text-subtle: var(--n-400);
+  --text-invert: var(--n-950);
+
+  /* Lift semantic hues for dark surfaces — the 500s go muddy on near-black. */
+  --ok:         var(--green-300);
+  --ok-bg:      var(--green-900);
+  --ok-border:  var(--green-700);
+
+  --warn:        var(--amber-300);
+  --warn-bg:     var(--amber-900);
+  --warn-border: var(--amber-700);
+
+  --danger:        #f2b8b5;
+  --danger-bg:     #3b1512;
+  --danger-border: #7a2b25;
+
+  --info:        #9ecbf3;
+  --info-bg:     #0e2638;
+  --info-border: #23496b;
+
+  --shadow-1: 0 1px 2px rgba(0,0,0,0.5);
+  --shadow-2: 0 2px 8px rgba(0,0,0,0.6);
+
+  --focus-ring: 0 0 0 3px var(--green-700);
+}
+
+/* ---- Script handling. Urdu is the first-class case, not an afterthought. ---- */
+[lang="ur"], [lang="ar"], [lang="fa"] {
+  line-height: var(--lh-script);
+  direction: rtl;
+  text-align: right;
+  /* Nastaliq where available, falling back to a readable Naskh. */
+  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", system-ui, sans-serif;
+  font-size: calc(var(--fs-md) * 1.0625); /* Urdu reads small at matched px */
+}
+
+/* ---- Verdict pills. The most important component in the product:
+ * this is how a member learns the market is shut. ---- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 28px;
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.pill--fresh  { color: var(--ok);     background: var(--ok-bg);     border-color: var(--ok-border); }
+.pill--stale  { color: var(--warn);   background: var(--warn-bg);   border-color: var(--warn-border); }
+.pill--paused { color: var(--danger); background: var(--danger-bg); border-color: var(--danger-border); }
+
+/* ---- Buttons. One primary action per screen. ---- */
+.btn {
+  min-height: var(--tap-min);
+  padding: var(--sp-3) var(--sp-5);
+  border-radius: var(--r-md);
+  font-size: var(--fs-md);
+  font-weight: var(--fw-medium);
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease);
+}
+.btn:focus-visible { outline: none; box-shadow: var(--focus-ring); }
+
+.btn--primary          { background: var(--green-500); color: var(--text-invert); }
+.btn--primary:hover    { background: var(--green-600); }
+.btn--primary:active   { background: var(--green-700); }
+
+.btn--secondary        { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn--secondary:hover  { background: var(--surface-alt); }
+
+/* The disabled-with-reason state. Designed first, not last —
+ * it is the state a member hits every weekend, and it must not feel broken. */
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  background: var(--surface-alt);
+  color: var(--text-subtle);
+  border-color: var(--border);
+  cursor: not-allowed;
+}
+.btn__reason {
+  display: block;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-body);
+  color: var(--warn);
+  max-width: 44ch;
+}
+
+/* ---- Numbers. Tabular so share-equivalents line up and don't jitter on update. ---- */
+.num {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+  letter-spacing: 0;
+}

@@ -1,0 +1,44 @@
+{
+  "club": {
+    "id": "demo-lahore",
+    "name": "Lahore Students Club",
+    "lang": "ur",
+    "memberCount": 14
+  },
+  "holdings": [
+    {
+      "symbol": "NVDAc",
+      "contract": "0xb20000000000000000000078ee7ce2fE4908108C",
+      "shareEquivalent": "0.03101668",
+      "multiplier": "1.0005379395763694",
+      "navPrice": "129.82480034",
+      "navUpdatedAt": "2026-11-20T23:42:40Z",
+      "verdict": "STALE"
+    },
+    {
+      "symbol": "AAPLc",
+      "contract": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+      "shareEquivalent": "0.00800400",
+      "multiplier": "1.0005003893019802",
+      "navPrice": "345.29769685",
+      "navUpdatedAt": "2026-11-20T23:12:02Z",
+      "verdict": "STALE"
+    }
+  ],
+  "brief": {
+    "lang": "ur",
+    "title": "کلب اگلا حصہ کیا خریدے؟",
+    "body": "کلب کے 14 ممبران نے مل کر انویڈیا کے 0.031 اور ایپل کے 0.008 حصے خریدے ہیں۔ ہر حصہ ہر ممبر کے اپنے والیٹ میں ہے — کلب کے پاس کبھی کسی کا پیسہ نہیں رہتا۔ امریکی مارکیٹ ہفتے کے آخر میں بند ہوتی ہے، اس لیے آخری سرکاری قیمت جمعہ کی ہے اور اب ایک دن سے بھی پرانی ہے۔ سومر کو مارکیٹ کھلنے پر خریداری دوبارہ شروع ہو جائے گی، اور پھر ممبر مل کر ووٹ دیں گے کہ اگلا ڈالر کس کمپنی میں لگے۔",
+    "factsHash": "replay-fixture-v1-demo-lahore"
+  },
+  "proposals": [
+    {
+      "id": "p-1",
+      "symbol": "KOc",
+      "votes": 9,
+      "closesAt": "2026-11-25T18:00:00Z"
+    }
+  ],
+  "canBuy": false,
+  "blockedReason": "STALE_FEED"
+}

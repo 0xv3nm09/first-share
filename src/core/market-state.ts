@@ -1,0 +1,179 @@
+// Market-state core — the deterministic heart of Hissa (workbook §2, §8, §20).
+//
+// FR-12 boundary (enforced by eslint): this file imports NO LLM client, ever.
+// Code owns the facts; models only write prose about them.
+//
+// Spec notes baked in (v0.9, verified live 22 Nov 2026):
+// - The default universe page returns 100 tokens; the real universe was 415.
+//   Always fetch page_size=500 (one call covers it; next_page_token then absent).
+// - nav_price exists on only ~13 of 415 root records. Missing NAV is "no NAV",
+//   never "fresh"; a missing pause flag is "unknown", never "not paused".
+// - Staleness bound: 26 hours (workbook §5).
+// - Multiplier changes on dividends/splits (PMc is at 1.5588 today). Always read
+//   current; never cache across a buy.
+
+import type { Verdict } from "./types";
+
+export const STALENESS_BOUND_MS = 26 * 60 * 60 * 1000;
+export const UNIVERSE_PAGE_SIZE = 500;
+const NAV_SCALE = 12; // decimal places kept when multiplying by the multiplier
+
+const API_BASE = "https://api.coinbase.com/v1/tokenized-stocks";
+
+export type Fetcher = (url: string) => Promise<Response>;
+
+/** Raw record from GET /tokenized-stocks. Fields are optional — the API omits defaults. */
+type RawToken = {
+  contract_address?: string;
+  symbol?: string;
+  name?: string;
+  decimals?: number;
+  icon_url?: string;
+  total_supply?: number;
+  isin?: string;
+  adgm_isin?: string;
+  multiplier?: number;
+  first_mint_date?: string;
+  nav_price?: number;
+  nav_price_updated_at?: string;
+  paused_features?: unknown;
+};
+
+export type MarketToken = {
+  contract: `0x${string}`;
+  symbol: string;
+  name: string;
+  decimals: number;
+  isin: string | null;
+  adgmIsin: string | null;
+  /** decimal scaling factor between token units and underlying shares; 1 when omitted */
+  multiplier: number;
+  /** last published Chainlink NAV/reference value — NOT an executable price */
+  navPrice: string | null;
+  navUpdatedAt: string | null;
+  totalSupply: string | null;
+  firstMintDate: string | null;
+};
+
+export function toMarketToken(raw: RawToken): MarketToken | null {
+  if (!raw.contract_address || !raw.symbol) return null;
+  return {
+    contract: raw.contract_address as `0x${string}`,
+    symbol: raw.symbol,
+    name: raw.name ?? raw.symbol,
+    decimals: raw.decimals ?? 8,
+    isin: raw.isin ?? null,
+    adgmIsin: raw.adgm_isin ?? null,
+    multiplier: raw.multiplier ?? 1,
+    navPrice: raw.nav_price != null ? String(raw.nav_price) : null,
+    navUpdatedAt: raw.nav_price_updated_at ?? null,
+    totalSupply: raw.total_supply != null ? String(raw.total_supply) : null,
+    firstMintDate: raw.first_mint_date ?? null,
+  };
+}
+
+/**
+ * Fetch the full tokenized-stock universe.
+ * Throws on upstream error; the error body is {code, message} where code is a
+ * service code, not the HTTP status (workbook §11.1 error contract).
+ */
+export async function fetchUniverse(fetcher: Fetcher = fetch): Promise<MarketToken[]> {
+  const res = await fetcher(`${API_BASE}?page_size=${UNIVERSE_PAGE_SIZE}`);
+  if (!res.ok) {
+    let body: { code?: unknown; message?: unknown } = {};
+    try {
+      body = await res.json();
+    } catch {
+      // icon/prospectus endpoints use plain-text error bodies; tolerate non-JSON here too
+    }
+    const svc = typeof body.code === "number" ? body.code : res.status;
+    throw new Error(`tokenized-stocks upstream error ${svc}: ${String(body.message ?? res.statusText)}`);
+  }
+  const json = (await res.json()) as { tokens?: RawToken[] };
+  const out: MarketToken[] = [];
+  for (const raw of json.tokens ?? []) {
+    const token = toMarketToken(raw);
+    if (token) out.push(token);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Staleness / verdicts
+// ---------------------------------------------------------------------------
+
+/** True when navUpdatedAt is a real timestamp within the 26h bound of `now`. */
+export function isNavFresh(navUpdatedAt: string | null, now: Date): boolean {
+  if (!navUpdatedAt) return false; // missing data is never fresh
+  const t = Date.parse(navUpdatedAt);
+  if (Number.isNaN(t)) return false;
+  const age = now.getTime() - t;
+  return age >= 0 && age <= STALENESS_BOUND_MS;
+}
+
+/**
+ * Verdict for a holding. PAUSED only ever comes from the token contract
+ * read — never from an absent pause flag (v0.9: the REST API returns
+ * paused_features on 0 records, and "no data" must not read as "not paused").
+ */
+export function verdictOf(token: MarketToken, opts: { pausedOnchain?: boolean; now: Date }): Verdict {
+  if (opts.pausedOnchain === true) return "PAUSED";
+  return isNavFresh(token.navUpdatedAt, opts.now) ? "FRESH" : "STALE";
+}
+
+export type BlockedReason = "STALE_FEED" | "PAUSED" | "INELIGIBLE" | "NO_LIQUIDITY";
+
+/**
+ * The gate (workbook §8). Sits BEFORE the committee: a refused buy makes no
+ * model call and prepares no transaction — there is no code path from a
+ * refused state to a signable transaction.
+ */
+export function buyState(input: {
+  navUpdatedAt: string | null;
+  pausedOnchain: boolean;
+  eligible: boolean;
+  liquidityOk?: boolean;
+  now: Date;
+}): { canBuy: boolean; blockedReason: BlockedReason | null } {
+  if (!input.eligible) return { canBuy: false, blockedReason: "INELIGIBLE" };
+  if (input.pausedOnchain) return { canBuy: false, blockedReason: "PAUSED" };
+  if (!isNavFresh(input.navUpdatedAt, input.now)) return { canBuy: false, blockedReason: "STALE_FEED" };
+  if (input.liquidityOk === false) return { canBuy: false, blockedReason: "NO_LIQUIDITY" };
+  return { canBuy: true, blockedReason: null };
+}
+
+// ---------------------------------------------------------------------------
+// Multiplier-true arithmetic (FR-09) — string in, string out, no float output.
+// ---------------------------------------------------------------------------
+
+/**
+ * Share-equivalent of a token balance: units × multiplier.
+ * `units` is the raw integer balance in base units (as read from the contract).
+ * All math is BigInt-scaled; the output is a plain decimal string.
+ */
+export function shareEquivalent(units: string, decimals: number, multiplier: number): string {
+  const u = BigInt(units);
+  if (u < 0n) throw new Error("negative balance");
+  const mInt = BigInt(Math.round(multiplier * 10 ** NAV_SCALE)); // multiplier as scaled integer
+  const scale = BigInt(10 ** NAV_SCALE);
+  const den = BigInt(10 ** decimals);
+  // value × 10^decimals, rounded to an integer at NAV_SCALE precision:
+  const scaled = (u * mInt + scale / 2n) / scale;
+  const whole = scaled / den;
+  const frac = scaled % den;
+  return `${whole}.${frac.toString().padStart(decimals, "0")}`;
+}
+
+// ---------------------------------------------------------------------------
+// Committee boundary validation (workbook §8 — the non-optional Validate step)
+// ---------------------------------------------------------------------------
+
+/**
+ * Every ticker the Scout returns is checked against the universe fetched by
+ * MarketState; anything not present is dropped silently. A hallucinated ticker
+ * can never reach a user.
+ */
+export function validateShortlist<T extends { symbol: string }>(shortlist: T[], universe: MarketToken[]): T[] {
+  const known = new Set(universe.map((t) => t.symbol));
+  return shortlist.filter((c) => known.has(c.symbol));
+}
