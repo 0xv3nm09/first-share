@@ -50,21 +50,34 @@ CREATE TABLE IF NOT EXISTS buys (
   at        INTEGER NOT NULL
 );
 CREATE TABLE IF NOT EXISTS briefs (
-  clubId    INTEGER NOT NULL,
-  symbol    TEXT NOT NULL,
-  lang      TEXT NOT NULL,
-  title     TEXT NOT NULL,
-  body      TEXT NOT NULL,
-  factsHash TEXT NOT NULL,
-  createdAt INTEGER NOT NULL,
+  clubId     INTEGER NOT NULL,
+  symbol     TEXT NOT NULL,
+  lang       TEXT NOT NULL,
+  title      TEXT NOT NULL,
+  body       TEXT NOT NULL,
+  factsHash  TEXT NOT NULL,
+  createdAt  INTEGER NOT NULL,
+  briefHash  TEXT,                                  -- keccak256 of the EN canonical (the commitment)
+  sourceLang TEXT NOT NULL DEFAULT 'en',            -- 09 guide §2: en is canonical, others derive
+  sourceHash TEXT,                                  -- must match the en row's briefHash or render stale-flagged
   PRIMARY KEY (clubId, symbol, lang)
 );
 `;
+
+// older db files predate the brief-commitment columns; add them in place
+function migrateBriefs(d: DatabaseSync): void {
+  const cols = d.prepare("PRAGMA table_info(briefs)").all() as Array<{ name: string }>;
+  const names = new Set(cols.map((c) => c.name));
+  if (!names.has("briefHash")) d.exec("ALTER TABLE briefs ADD COLUMN briefHash TEXT");
+  if (!names.has("sourceLang")) d.exec("ALTER TABLE briefs ADD COLUMN sourceLang TEXT NOT NULL DEFAULT 'en'");
+  if (!names.has("sourceHash")) d.exec("ALTER TABLE briefs ADD COLUMN sourceHash TEXT");
+}
 
 export function getDb(path = process.env.INDEXER_DB ?? "hissa-indexer.db"): DatabaseSync {
   if (!db) {
     db = new DatabaseSync(path);
     db.exec(SCHEMA);
+    migrateBriefs(db);
   }
   return db;
 }
@@ -142,14 +155,29 @@ export function recordBuy(
 
 export function upsertBrief(
   d: DatabaseSync,
-  b: { clubId: number; symbol: string; lang: string; title: string; body: string; factsHash: string; createdAt: number },
+  b: {
+    clubId: number;
+    symbol: string;
+    lang: string;
+    title: string;
+    body: string;
+    factsHash: string;
+    createdAt: number;
+    /** keccak256 of the EN canonical — same value for every rendering */
+    briefHash: string;
+    /** 'en' for the canonical row; the derived language otherwise (09 guide §2) */
+    sourceLang?: string;
+    /** for derived rows: the en canonical's briefHash */
+    sourceHash?: string | null;
+  },
 ): void {
   d.prepare(
-    `INSERT INTO briefs (clubId, symbol, lang, title, body, factsHash, createdAt)
-     VALUES (?, ?, ?, ?, ?, ?, ?)
+    `INSERT INTO briefs (clubId, symbol, lang, title, body, factsHash, createdAt, briefHash, sourceLang, sourceHash)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT(clubId, symbol, lang) DO UPDATE SET title=excluded.title, body=excluded.body,
-       factsHash=excluded.factsHash, createdAt=excluded.createdAt`,
-  ).run(b.clubId, b.symbol, b.lang, b.title, b.body, b.factsHash, b.createdAt);
+       factsHash=excluded.factsHash, createdAt=excluded.createdAt, briefHash=excluded.briefHash,
+       sourceLang=excluded.sourceLang, sourceHash=excluded.sourceHash`,
+  ).run(b.clubId, b.symbol, b.lang, b.title, b.body, b.factsHash, b.createdAt, b.briefHash, b.sourceLang ?? "en", b.sourceHash ?? null);
 }
 
 export function getClub(d: DatabaseSync, clubId: number): ClubRow | null {
@@ -178,9 +206,9 @@ export function getBrief(
   clubId: number,
   symbol: string,
   lang: string,
-): { title: string; body: string; factsHash: string; lang: string } | null {
+): { title: string; body: string; factsHash: string; lang: string; briefHash: string | null; sourceHash: string | null } | null {
   const row = d
-    .prepare("SELECT title, body, factsHash, lang FROM briefs WHERE clubId = ? AND symbol = ? AND lang = ?")
+    .prepare("SELECT title, body, factsHash, lang, briefHash, sourceHash FROM briefs WHERE clubId = ? AND symbol = ? AND lang = ?")
     .get(clubId, symbol, lang) as Record<string, unknown> | undefined;
   if (!row) return null;
   return {
@@ -188,6 +216,8 @@ export function getBrief(
     body: String(row.body ?? ""),
     factsHash: String(row.factsHash ?? ""),
     lang: String(row.lang ?? lang),
+    briefHash: row.briefHash != null ? String(row.briefHash) : null,
+    sourceHash: row.sourceHash != null ? String(row.sourceHash) : null,
   };
 }
 

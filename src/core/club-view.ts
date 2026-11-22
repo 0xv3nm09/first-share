@@ -13,6 +13,7 @@ import {
   verdictOf,
   type MarketToken,
 } from "./market-state";
+import { readPausedFor, readDecimalsFor } from "./pause";
 import type { ClubView } from "./types";
 import { getDb, getClub, listClubs, listMembers, listProposals, getBrief, type ClubRow } from "@/indexer/db";
 import { registryConfigFromEnv } from "./registry";
@@ -85,14 +86,23 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
     const market = universe.find((u) => u.contract.toLowerCase() === t.token.toLowerCase());
     const symbol = symbolFor(t.token, universe);
     const multiplier = market?.multiplier ?? 1;
+    // review M3: the API omitting decimals means UNKNOWN — read the chain
+    const decimals = market?.decimals ?? (await readDecimalsFor(t.token, cfg.rpcUrl));
+    // review C3: pause state feeds the verdict — PAUSED is now reachable,
+    // and it comes from the contract, never from an absent flag
+    const paused = await readPausedFor(t.token, cfg.rpcUrl);
     holdings.push({
       symbol,
       contract: t.token,
-      shareEquivalent: shareEquivalent(totalUnits.toString(), market?.decimals ?? 8, multiplier),
+      shareEquivalent:
+        decimals != null ? shareEquivalent(totalUnits.toString(), decimals, multiplier) : "—",
       multiplier: String(multiplier),
       navPrice: market?.navPrice ?? null,
       navUpdatedAt: market?.navUpdatedAt ?? null,
-      verdict: verdictOf(market ?? { ...EMPTY_TOKEN, symbol, contract: t.token }, { now }),
+      verdict: verdictOf(market ?? { ...EMPTY_TOKEN, symbol, contract: t.token, decimals }, {
+        now,
+        pausedOnchain: paused ?? undefined,
+      }),
     });
   }
 
@@ -103,10 +113,10 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
   let blockedReason: ClubView["blockedReason"] = null;
   if (leading) {
     const market = universe.find((u) => u.contract.toLowerCase() === leading.token.toLowerCase());
-    const paused = await readPaused(cfg.rpcUrl, leading.token as Address);
+    const paused = await readPausedFor(leading.token as Address, cfg.rpcUrl);
     const state = buyState({
       navUpdatedAt: market?.navUpdatedAt ?? null,
-      pausedOnchain: paused === true,
+      pausedOnchain: paused, // tri-state, fail closed — same gate as the buy route
       eligible: true, // eligibility is per-user, applied in /api/buy-intent
       now,
     });
@@ -115,14 +125,30 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
   }
 
   const briefSymbol = leading ? symbolFor(leading.token, universe) : holdings[0]?.symbol;
-  const brief = briefSymbol ? getBrief(db, clubId, briefSymbol, club.lang) : null;
+  const briefRow = briefSymbol ? getBrief(db, clubId, briefSymbol, "en") : null; // EN canonical (09 guide §2)
+  const altRow = briefSymbol ? getBrief(db, clubId, briefSymbol, club.lang) : null;
 
   return {
     club: { id: String(clubId), name: club.name, lang: club.lang, memberCount: club.memberCount },
     holdings,
-    brief: brief
-      ? { lang: brief.lang, title: brief.title, body: brief.body, factsHash: brief.factsHash }
+    brief: briefRow
+      ? {
+          lang: briefRow.lang,
+          title: briefRow.title,
+          body: briefRow.body,
+          briefHash: briefRow.briefHash ?? "",
+          factsHash: briefRow.factsHash,
+        }
       : null,
+    alternate:
+      altRow && altRow.lang !== "en"
+        ? {
+            lang: altRow.lang,
+            title: altRow.title,
+            body: altRow.body,
+            sourceHash: altRow.sourceHash ?? "",
+          }
+        : null,
     proposals: proposals.map((p) => ({
       id: String(p.id),
       symbol: symbolFor(p.token, universe),
@@ -151,33 +177,12 @@ export function buildLeaderboard(): LeaderRow[] {
   });
 }
 
-async function readPaused(rpcUrl: string, token: Address): Promise<boolean | null> {
-  try {
-    const client = createPublicClient({ chain: base, transport: http(rpcUrl) });
-    const paused = (await client.readContract({
-      address: token,
-      abi: [
-        {
-          type: "function",
-          name: "paused",
-          stateMutability: "view",
-          inputs: [],
-          outputs: [{ type: "bool" }],
-        },
-      ] as const,
-      functionName: "paused",
-    })) as boolean;
-    return paused;
-  } catch {
-    return null; // unknown — v0.9 rule: never read absence as "not paused"
-  }
-}
 
 const EMPTY_TOKEN: MarketToken = {
   contract: "0x",
   symbol: "?",
   name: "?",
-  decimals: 8,
+  decimals: null,
   isin: null,
   adgmIsin: null,
   multiplier: 1,

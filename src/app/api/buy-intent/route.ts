@@ -1,13 +1,18 @@
 // Buy intent — the gated, attributed, unsigned-transaction endpoint.
 // Order of operations is the security property (workbook §8):
-//   eligibility affirmation → market gate (freshness/pause) → route → attribute → present.
+//   eligibility → market gate → route → attribute → present.
 // A refused state has NO code path to a signable transaction.
+//
+// Review C1/C2/I3 applied: there is ONE gate — `buyState` from the core — and
+// the route no longer re-implements eligibility, pause or staleness inline with
+// weaker rules. Pause is tri-state and fails closed; a missing NAV is never
+// fresh; an upstream outage is reported as UPSTREAM_DOWN, not as a stale feed.
 import { NextResponse } from "next/server";
-import { fetchUniverse } from "@/core/market-state";
+import { buyState, fetchUniverse } from "@/core/market-state";
+import { readPausedFor } from "@/core/pause";
 import { buildBuyRoute, NoRouteError, type BuyParams } from "@/core/route-builder";
 import { attributeTransactions, assertAttributed } from "@/core/tx-builder";
 import { builderCode } from "@/lib/attribution";
-import { readPausedFor } from "@/core/pause";
 
 export const dynamic = "force-dynamic";
 
@@ -42,7 +47,7 @@ export async function POST(req: Request) {
   // keep the ticker's own case — B20 symbols carry a lowercase 'c' suffix
   // ("NVDAc"); uppercasing breaks both the format check and the universe match
   const symbol = (body.symbol ?? "").trim();
-  if (!/^[A-Za-z0-9.]{2,10}c$/.test(symbol)) {
+  if (!/^[A-Za-z0-9.]{2,10}[cC]$/.test(symbol)) {
     return NextResponse.json({ error: "BAD_SYMBOL" }, { status: 400 });
   }
 
@@ -51,19 +56,27 @@ export async function POST(req: Request) {
     const token = universe.find((t) => t.symbol.toLowerCase() === symbol.toLowerCase());
     if (!token) return NextResponse.json({ error: "UNKNOWN_SYMBOL" }, { status: 404 });
 
-    // Market gate — the market-state core decides, not the model, not the UI.
-    const paused = await readPausedFor(token.contract);
-    if (paused === true) {
-      return NextResponse.json({ blockedReason: "PAUSED" }, { status: 409 });
-    }
-    // Freshness: C1 NAV where present; tokens without C1 NAV route via o1 price
-    // discovery but we still require SOME published price to explain the buy.
     const now = new Date();
-    if (token.navUpdatedAt) {
-      const age = now.getTime() - Date.parse(token.navUpdatedAt);
-      if (age > 26 * 3600_000) {
-        return NextResponse.json({ blockedReason: "STALE_FEED", navAgeHours: Math.floor(age / 3600_000) }, { status: 409 });
-      }
+    const paused = await readPausedFor(token.contract);
+
+    // ONE gate — the same object the tests exercise (review I3)
+    const state = buyState({
+      navUpdatedAt: token.navUpdatedAt,
+      pausedOnchain: paused, // null → PAUSE_UNKNOWN → blocked (review C2)
+      eligible: body.affirmedEligibility === true,
+      now,
+    });
+    if (!state.canBuy) {
+      return NextResponse.json(
+        {
+          blockedReason: state.blockedReason,
+          navAgeHours:
+            token.navUpdatedAt && state.blockedReason === "STALE_FEED"
+              ? Math.floor((now.getTime() - Date.parse(token.navUpdatedAt)) / 3600_000)
+              : undefined,
+        },
+        { status: 409 },
+      );
     }
 
     const rpcUrl = process.env.RPC_URL ?? "https://mainnet.base.org";
@@ -73,6 +86,9 @@ export async function POST(req: Request) {
       usdCents,
       slippageBps: body.slippageBps,
       mevProtection: true,
+      decimals: token.decimals,
+      navPrice: token.navPrice,
+      multiplier: token.multiplier,
     };
     const prepared = await buildBuyRoute(params, {
       o1ApiKey: process.env.O1_API_KEY,
@@ -86,6 +102,7 @@ export async function POST(req: Request) {
 
     return NextResponse.json({
       kind: prepared.kind,
+      degradedFrom: prepared.degradedFrom ?? null, // never silently switch venue (review I1)
       batchId: prepared.batchId,
       transactionIds: prepared.transactionIds,
       transactions: attributed,
@@ -94,7 +111,19 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     if (err instanceof NoRouteError) {
-      return NextResponse.json({ blockedReason: err.reason === "NO_LIQUIDITY" ? "NO_LIQUIDITY" : "STALE_FEED" }, { status: 409 });
+      // review M2: name the failure honestly — an outage is not a stale feed
+      switch (err.reason) {
+        case "NO_LIQUIDITY":
+          return NextResponse.json({ blockedReason: "NO_LIQUIDITY" }, { status: 409 });
+        case "UPSTREAM_DOWN":
+          return NextResponse.json({ error: "UPSTREAM_DOWN", reason: err.reason }, { status: 503 });
+        case "SLIPPAGE_INVALID":
+          return NextResponse.json({ error: "SLIPPAGE_INVALID" }, { status: 400 });
+        case "ROUTER_UNVERIFIED":
+          return NextResponse.json({ error: "ROUTE_UNCONFIGURED", reason: err.reason }, { status: 503 });
+        default:
+          return NextResponse.json({ error: "UPSTREAM_REJECTED", reason: err.reason }, { status: 502 });
+      }
     }
     return NextResponse.json(
       { error: "INTENT_FAILED", message: err instanceof Error ? err.message : "unknown" },

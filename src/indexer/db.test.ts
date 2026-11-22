@@ -53,8 +53,8 @@ describe("indexer db — replay-safe upserts", () => {
     const buys = db.prepare("SELECT COUNT(*) AS n FROM buys").get() as { n: number };
     expect(buys.n).toBe(1);
 
-    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "ur", title: "t", body: "b", factsHash: "f", createdAt: 1 });
-    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "ur", title: "t2", body: "b2", factsHash: "f2", createdAt: 2 });
+    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "ur", title: "t", body: "b", factsHash: "f", createdAt: 1, briefHash: "0xh1" });
+    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "ur", title: "t2", body: "b2", factsHash: "f2", createdAt: 2, briefHash: "0xh1", sourceHash: "0xh1" });
     expect(getBrief(db, 0, "NVDAc", "ur")!.title).toBe("t2");
     expect(getBrief(db, 0, "NVDAc", "en")).toBeNull();
   });

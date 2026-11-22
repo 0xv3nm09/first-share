@@ -1,8 +1,16 @@
-// Committee pipeline — Scout → Validate → Explainer → numeric check → Localiser.
-// (workbook §8 state machine). Facts are produced by code; models produce prose;
-// every number a model writes is checked against the fact set. Any model failure
-// degrades to a deterministic template brief — the product never shows nothing.
+// Committee pipeline — Scout → Validate → Explainer → numeric check → (Localiser).
+// (workbook §8 + stocksmaxxing-09 guide): facts are produced by code; models
+// produce prose; every number a model writes is checked against the fact set.
+//
+// Language model (09 guide §2–4): the ENGLISH brief is canonical and its
+// keccak256 (`briefHash`) is the on-chain commitment — identical under every
+// rendering (T-L7). The Localiser runs ONLY for a non-default language, its
+// output re-passes the numeric check, and any translation failure degrades to
+// English, never to an error. Any pipeline failure degrades to the
+// deterministic template brief — the product never shows nothing.
 import { validateShortlist, type MarketToken } from "@/core/market-state";
+import { briefHashOf } from "@/core/hash";
+import { DEFAULT_LANG, type Lang } from "@/core/lang";
 import { chat, modelClientConfig, ModelUnavailableError, type ModelClientConfig } from "@/lib/model-client";
 
 export const MODELS = {
@@ -121,6 +129,9 @@ export type CommitteeBrief = {
   lang: string;
   title: string;
   body: string;
+  /** keccak256 of the ENGLISH canonical text — identical across renderings (T-L7) */
+  briefHash: string;
+  /** identifies the fact set version (not the commitment) */
   factsHash: string;
   usedFallback: boolean;
 };
@@ -131,26 +142,46 @@ export type CommitteeResult = {
   droppedByValidation: number;
 };
 
-/** Deterministic brief from facts alone — the fallback and the floor of quality. */
-export function templateBrief(facts: FactSet): CommitteeBrief {
+/** Static, human-written template strings for non-en fallbacks — no model involved. */
+const TEMPLATE_STRINGS: Record<string, { title: string; render: (name: string, symbol: string, nav: string, mult: string) => string }> = {
+  ur: {
+    title: "کلب کے اگلے حصے پر مختصر جائزہ",
+    render: (name, symbol, nav, mult) =>
+      `یہ رپورٹ کلب کی جانب سے اصل اعداد و شمار سے تیار کی گئی ہے۔ ${name} (${symbol}) کی سرکاری قیمت ${nav} ہے اور اصل حصے کے تناسب ${mult} ہے۔ خریداری صرف اس وقت کی جاتی ہے جب قیمت تازہ ہو؛ ہر حصہ ہر ممبر کے اپنے والیٹ میں آتا ہے۔`,
+  },
+};
+
+/** Deterministic brief from facts alone — the fallback and the floor of quality.
+ *  English canonical (09 guide §4); non-en renderings derive from the same EN text
+ *  and share its briefHash. */
+export function templateBrief(facts: FactSet, lang: Lang = DEFAULT_LANG): CommitteeBrief {
   const c = facts.candidates[0];
-  const lang = facts.lang === "ur" ? "ur" : "en";
-  const title = lang === "ur" ? "کلب کے اگلے حصے پر مختصر جائزہ" : "A plain look at the club's next share";
-  const body =
-    lang === "ur"
-      ? `یہ رپورٹ کلب کی جانب سے اصل اعداد و شمار سے تیار کی گئی ہے۔ ${c?.name ?? ""} (${c?.symbol ?? ""}) کی سرکاری قیمت ${c?.navPrice ?? "دستیاب نہیں"} ہے اور اصل حصے کے تناسب ${c?.multiplier ?? "1"} ہے۔ خریداری صرف اس وقت کی جاتی ہے جب قیمت تازہ ہو؛ ہر حصہ ہر ممبر کے اپنے والیٹ میں آتا ہے۔`
-      : `This note was generated from the club's own fact set — no model output. ${c?.name ?? ""} (${c?.symbol ?? ""}) has a published reference value of ${c?.navPrice ?? "unavailable"} and a share-to-token multiplier of ${c?.multiplier ?? "1"}. Buys only execute while the feed is fresh, and every share lands in a member's own wallet.`;
+  const name = c?.name ?? "";
+  const symbol = c?.symbol ?? "";
+  const nav = c?.navPrice ?? "unavailable";
+  const mult = c?.multiplier ?? "1";
+  const en = {
+    title: "A plain look at the club's next share",
+    body: `This note was generated from the club's own fact set — no model output. ${name} (${symbol}) has a published reference value of ${nav} and a share-to-token multiplier of ${mult}. Buys only execute while the feed is fresh, and every share lands in a member's own wallet.`,
+  };
+  const hash = briefHashOf(en);
+  if (lang === DEFAULT_LANG) {
+    return { lang: DEFAULT_LANG, ...en, briefHash: hash, factsHash: factsHashOf(facts), usedFallback: true };
+  }
+  const t = TEMPLATE_STRINGS[lang];
+  if (!t) return { lang: DEFAULT_LANG, ...en, briefHash: hash, factsHash: factsHashOf(facts), usedFallback: true };
   return {
     lang,
-    title,
-    body,
+    title: t.title,
+    body: t.render(name, symbol, nav, mult),
+    briefHash: hash,
     factsHash: factsHashOf(facts),
     usedFallback: true,
   };
 }
 
 function factsHashOf(facts: FactSet): string {
-  // deterministic, cheap — not cryptographic: it identifies the fact set version
+  // deterministic, cheap — identifies the fact set version; NOT the commitment
   return `facts:${facts.generatedAt}:${facts.candidates.map((c) => c.symbol).join(",")}`;
 }
 
@@ -160,10 +191,11 @@ function factsHashOf(facts: FactSet): string {
 
 export async function runCommittee(
   facts: FactSet,
-  opts: { cfg?: ModelClientConfig | null; fetcher?: typeof fetch } = {},
+  opts: { cfg?: ModelClientConfig | null; fetcher?: typeof fetch; lang?: Lang } = {},
 ): Promise<CommitteeResult> {
+  const lang = opts.lang ?? DEFAULT_LANG;
   const cfg = opts.cfg ?? modelClientConfig();
-  if (!cfg) return { brief: templateBrief(facts), shortlist: [], droppedByValidation: 0 };
+  if (!cfg) return { brief: templateBrief(facts, lang), shortlist: [], droppedByValidation: 0 };
 
   // count survives any later failure so the Inspector can show what was dropped
   let droppedByValidation = 0;
@@ -192,9 +224,9 @@ export async function runCommittee(
     // 2. Validate — non-optional. Hallucinated symbols are dropped silently.
     const validated = validateShortlist(parsed, universeTokens);
     droppedByValidation = parsed.length - validated.length;
-    if (validated.length === 0) return { brief: templateBrief(facts), shortlist: [], droppedByValidation };
+    if (validated.length === 0) return { brief: templateBrief(facts, lang), shortlist: [], droppedByValidation };
 
-    // 3. Explainer — brief for the top candidate
+    // 3. Explainer — the ENGLISH canonical brief for the top candidate
     const top = validated[0];
     const topFacts = facts.candidates.find((c) => c.symbol === top.symbol);
     const explainerUser =
@@ -212,33 +244,48 @@ export async function runCommittee(
         { role: "user", content: `${explainerUser}\n\nYour previous draft used these figures that were not in the facts: ${bad.join(", ")}. Use only the given numbers.` },
       ], { fetcher: opts.fetcher, maxTokens: 400 });
       bad = unknownNumbersIn(body, facts.allowedNumbers);
-      if (bad.length > 0) return { brief: templateBrief(facts), shortlist: validated, droppedByValidation };
+      if (bad.length > 0) return { brief: templateBrief(facts, lang), shortlist: validated, droppedByValidation };
     }
 
-    // 4. Localiser — club language; numbers must survive unchanged
-    const lang = facts.lang;
-    let title = `${top.symbol} — why the club shortlisted it`;
-    if (lang !== "en") {
+    const title = `${top.symbol} — why the club shortlisted it`;
+    const briefHash = briefHashOf({ title, body });
+
+    // 4. Localiser — runs ONLY for a non-default language (09 guide §3):
+    //    it saves a model call on the path 95% of visitors take, and a
+    //    translation failure degrades to English, never to an error.
+    if (lang !== DEFAULT_LANG) {
       const localised = await chat(cfg, MODELS.localiser, [
         { role: "system", content: LOCALISE_SYSTEM },
         { role: "user", content: `Language: ${lang}\nBrief:\n${body}` },
-      ], { fetcher: opts.fetcher, maxTokens: 500 });
+      ], { fetcher: opts.fetcher, maxTokens: 500, temperature: 0.2 });
       const badLocal = unknownNumbersIn(localised, facts.allowedNumbers);
       if (badLocal.length === 0) {
-        body = localised;
-        title = lang === "ur" ? `${top.symbol} — کلب نے یہ کیوں چنا؟` : `${top.symbol} — club brief`;
+        return {
+          brief: {
+            lang,
+            title: lang === "ur" ? `${top.symbol} — کلب نے یہ کیوں چنا؟` : `${top.symbol} — club brief`,
+            body: localised,
+            briefHash, // the commitment is to the EN canonical, not the rendering (T-L7)
+            factsHash: factsHashOf(facts),
+            usedFallback: false,
+          },
+          shortlist: validated,
+          droppedByValidation,
+        };
       }
+      // a translated figure that disagrees with the English is a worse failure
+      // than no translation — serve English (T-L5)
     }
 
     return {
-      brief: { lang, title, body, factsHash: factsHashOf(facts), usedFallback: false },
+      brief: { lang: DEFAULT_LANG, title, body, briefHash, factsHash: factsHashOf(facts), usedFallback: false },
       shortlist: validated,
       droppedByValidation,
     };
   } catch (err) {
     if (err instanceof ModelUnavailableError || err instanceof Error) {
       // any pipeline failure → deterministic template brief, never nothing
-      return { brief: templateBrief(facts), shortlist: [], droppedByValidation };
+      return { brief: templateBrief(facts, lang), shortlist: [], droppedByValidation };
     }
     throw err;
   }

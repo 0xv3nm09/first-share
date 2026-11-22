@@ -32,3 +32,35 @@ export async function readPausedFor(token: Address, rpcUrl = process.env.RPC_URL
   cache.set(key, { value, at: Date.now() });
   return value;
 }
+
+const DECIMALS_ABI = [
+  {
+    type: "function",
+    name: "decimals",
+    stateMutability: "view",
+    inputs: [],
+    outputs: [{ type: "uint8" }],
+  },
+] as const;
+
+const decimalsCache = new Map<string, { value: number | null; at: number }>();
+
+/**
+ * Decimals from the chain — the source of truth. The REST API omits
+ * default-valued scalars, so an absent `decimals` there means UNKNOWN, not 8
+ * (review M3): guessing 8 renders a 6-decimal token 100× wrong.
+ */
+export async function readDecimalsFor(token: Address, rpcUrl = process.env.RPC_URL ?? "https://mainnet.base.org"): Promise<number | null> {
+  const key = token.toLowerCase();
+  const hit = decimalsCache.get(key);
+  if (hit && Date.now() - hit.at < TTL_MS) return hit.value;
+  let value: number | null = null;
+  try {
+    const client = createPublicClient({ chain: base, transport: http(rpcUrl) });
+    value = Number(await client.readContract({ address: token, abi: DECIMALS_ABI, functionName: "decimals" }));
+  } catch {
+    value = null;
+  }
+  decimalsCache.set(key, { value, at: Date.now() });
+  return value;
+}

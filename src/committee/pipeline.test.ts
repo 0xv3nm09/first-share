@@ -1,6 +1,7 @@
 // Committee tests — the Validate step, the numeric-consistency check, and the
 // template fallback. Models are injected via a fake fetcher; no network.
 import { describe, expect, it } from "vitest";
+import { briefHashOf } from "@/core/hash";
 import { buildFactSet, runCommittee, templateBrief, unknownNumbersIn } from "./pipeline";
 import type { MarketToken } from "@/core/market-state";
 
@@ -92,6 +93,32 @@ describe("runCommittee — hallucinated symbols never reach a user", () => {
     expect(res.brief.body).not.toContain("999.99");
   });
 
+  it("T-L9: the default path (en) makes no Localiser call", async () => {
+    const facts = buildFactSet([NVDA, KO], "en");
+    const scout = JSON.stringify([{ symbol: "NVDAc", reason: "r" }]);
+    const brief = "NVIDIA Corporation makes chips. Reference value 129.82.";
+    let calls = 0;
+    const counting = (async () => {
+      calls++;
+      const rs = [scout, brief];
+      const v = rs[Math.min(calls - 1, rs.length - 1)];
+      return new Response(JSON.stringify({ choices: [{ message: { content: v } }] }), { status: 200 });
+    }) as unknown as typeof fetch;
+    const res = await runCommittee(facts, { cfg: CFG, fetcher: counting });
+    expect(res.brief.lang).toBe("en");
+    expect(calls).toBe(2); // scout + explainer only
+  });
+
+  it("T-L5: a localiser that changes a figure is rejected — English is served", async () => {
+    const facts = buildFactSet([NVDA, KO], "en");
+    const scout = JSON.stringify([{ symbol: "NVDAc", reason: "r" }]);
+    const brief = "NVIDIA Corporation makes chips. Reference value 129.82. Risks exist.";
+    const badTranslation = "انویڈیا چپ بناتی ہے۔ سرکاری قیمت 999.99 ہے۔";
+    const resUr = await runCommittee(facts, { cfg: CFG, fetcher: fakeModel([scout, brief, badTranslation]), lang: "ur" });
+    expect(resUr.brief.lang).toBe("en"); // degraded to the canonical, never to a wrong figure
+    expect(resUr.brief.body).toBe(brief);
+  });
+
   it("a model outage degrades to the template brief — never nothing", async () => {
     const facts = buildFactSet([NVDA], "en");
     const res = await runCommittee(facts, { cfg: CFG, fetcher: fakeModel([new Error("boom")]) });
@@ -100,13 +127,28 @@ describe("runCommittee — hallucinated symbols never reach a user", () => {
   });
 });
 
-describe("templateBrief — deterministic, no model, honest about its source", () => {
-  it("renders Urdu for a Urdu club with the real facts", () => {
-    const facts = buildFactSet([NVDA], "ur");
+describe("templateBrief — English canonical, derivations share the commitment (09 guide)", () => {
+  it("English is the default rendering", () => {
+    const facts = buildFactSet([NVDA], "en");
     const b = templateBrief(facts);
-    expect(b.lang).toBe("ur");
+    expect(b.lang).toBe("en");
     expect(b.usedFallback).toBe(true);
     expect(b.body).toContain("129.82");
     expect(b.body).toContain("1.0005");
+  });
+  it("T-L6: the Urdu rendering is a static template, still no model", () => {
+    const facts = buildFactSet([NVDA], "en");
+    const b = templateBrief(facts, "ur");
+    expect(b.lang).toBe("ur");
+    expect(b.body).toContain("129.82");
+    expect(b.body).toContain("1.0005");
+  });
+  it("T-L7: briefHash is identical under both languages — it commits to the EN canonical", () => {
+    const facts = buildFactSet([NVDA], "en");
+    const en = templateBrief(facts, "en");
+    const ur = templateBrief(facts, "ur");
+    expect(en.briefHash).toBe(ur.briefHash);
+    // and it is the real keccak256 of the canonical preimage
+    expect(en.briefHash).toBe(briefHashOf({ title: en.title, body: en.body }));
   });
 });

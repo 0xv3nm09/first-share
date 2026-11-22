@@ -42,8 +42,26 @@ const eslintConfig = defineConfig([
         {
           patterns: [
             {
-              group: ["viem", "wagmi", "@base-org/account", "@/lib/wallet", "@/core/tx-builder"],
+              group: ["viem", "wagmi", "@base-org/account", "@/lib/wallet", "@/core/tx-builder", "@/core/route-builder"],
               message: "FR-12: committee output is prose; no code path may lead from a model to a transaction.",
+            },
+          ],
+        },
+      ],
+    },
+  },
+  // review M4: the API layer is where paths meet — no model client may be
+  // imported into any route handler, so composition can never bridge the gap
+  {
+    files: ["src/app/api/**/*.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          patterns: [
+            {
+              group: ["openai", "@/lib/model-client"],
+              message: "FR-12 (review M4): route handlers compose code-owned facts; the model client may not appear here.",
             },
           ],
         },

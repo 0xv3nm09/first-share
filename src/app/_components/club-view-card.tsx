@@ -1,6 +1,10 @@
 // Shared ClubView renderer — server component. Pure function of the ClubView
-// object (workbook §20). Used by the home page (demo replay) and /club/[id].
+// object (workbook §20) plus the resolved language (09 guide): English is what
+// a stranger sees; the alternate rendering appears only when toggled, and a
+// derived brief whose sourceHash no longer matches the canonical commitment
+// renders with a stale-translation flag instead of silently disagreeing.
 import type { ClubView } from "@/core/types";
+import type { Lang } from "@/core/lang";
 import styles from "../page.module.css";
 
 function ageHours(iso: string, now = new Date()): number {
@@ -13,11 +17,58 @@ const PILL: Record<string, string> = {
   PAUSED: `${styles.num} pill pill--paused`,
 };
 
-export function ClubViewCard({ view, now }: { view: ClubView; now: Date }) {
+const REASONS: Record<string, { en: string; ur: string }> = {
+  STALE_FEED: {
+    en: "The US market is closed for the weekend. The last official price is {h} hours old. Buying reopens Monday.",
+    ur: "امریکی مارکیٹ ہفتے کے آخر میں بند ہے۔ آخری سرکاری قیمت {h} گھنٹے پرانی ہے۔ سومر کو مارکیٹ کھلنے پر خریداری دوبارہ شروع ہو جائے گی۔",
+  },
+  PAUSED: {
+    en: "This token is temporarily paused.",
+    ur: "یہ حصہ عارضی طور پر روکا گیا ہے۔",
+  },
+  PAUSE_UNKNOWN: {
+    en: "We could not verify this token's pause state just now — buying is held until we can. This is the safe direction: we refuse rather than guess.",
+    ur: "ہم ابھی یہ تصدیق نہیں کر سکے کہ یہ حصہ روکا گیا ہے یا نہیں — اس لیے خریداری روکی ہوئی ہے۔ یہ محفوظ سمت ہے: شک میں رک جانا۔",
+  },
+  INELIGIBLE: {
+    en: "One confirmation is required before your first buy.",
+    ur: "خریداری سے پہلے تصدیق ضروری ہے۔",
+  },
+  NO_LIQUIDITY: {
+    en: "Not enough liquidity right now for this size.",
+    ur: "ابھی اتنی خریداری کے لیے مارکیٹ تیار نہیں ہے۔",
+  },
+};
+
+export function ClubViewCard({
+  view,
+  now,
+  lang,
+}: {
+  view: ClubView;
+  now: Date;
+  lang: Lang;
+}) {
   const oldestNav = view.holdings
     .map((h) => (h.navUpdatedAt ? ageHours(h.navUpdatedAt, now) : Infinity))
     .reduce((a, b) => Math.max(a, b), 0);
-  const ur = view.club.lang === "ur";
+  const ur = lang === "ur";
+
+  // the brief in the resolved language, with the stale-derivation check (T-L7)
+  const brief =
+    lang === "en"
+      ? (view.brief ?? null)
+      : view.alternate && (!view.brief || view.alternate.sourceHash === view.brief.briefHash)
+        ? {
+            lang: view.alternate.lang,
+            title: view.alternate.title,
+            body: view.alternate.body,
+            briefHash: view.brief?.briefHash ?? "",
+            factsHash: view.brief?.factsHash ?? "",
+          }
+        : view.brief; // derivation out of date → fall back to the canonical, flagged below
+  const translationStale =
+    lang !== "en" && !!view.alternate && !!view.brief && view.alternate.sourceHash !== view.brief.briefHash;
 
   return (
     <>
@@ -75,18 +126,25 @@ export function ClubViewCard({ view, now }: { view: ClubView; now: Date }) {
         </div>
       </section>
 
-      {view.brief && (
+      {brief && (
         <section>
           <h2 className={styles.sectionTitle}>Committee brief</h2>
           <div className={styles.card}>
-            <h3 lang={view.brief.lang} style={{ margin: 0, fontWeight: 700 }}>
-              {view.brief.title}
+            <h3 lang={brief.lang} style={{ margin: 0, fontWeight: 700 }}>
+              {brief.title}
             </h3>
-            <p lang={view.brief.lang} className={styles.briefBody}>
-              {view.brief.body}
+            <p lang={brief.lang} className={styles.briefBody}>
+              {brief.body}
             </p>
+            {translationStale && (
+              <span className={styles.staleTranslation} lang={lang}>
+                {lang === "ur"
+                  ? "یہ ترجمہ انگریزی متن کے پرانے ورژن سے ہے — اصل انگریزی متن معیاری ہے۔"
+                  : "This translation is derived from an earlier English version — the canonical English text above is authoritative."}
+              </span>
+            )}
             <p className={styles.muted} style={{ marginTop: "var(--sp-3)", fontSize: "var(--fs-xs)" }}>
-              facts: {view.brief.factsHash} — code computes every number; models only write the words
+              {`briefHash ${brief.briefHash || "—"} — keccak256 of the English canonical; on-chain at proposal time · facts: ${brief.factsHash}`}
             </p>
           </div>
         </section>
@@ -115,18 +173,15 @@ export function ClubViewCard({ view, now }: { view: ClubView; now: Date }) {
         <h2 className={styles.sectionTitle}>Buy $1 of the club&apos;s pick</h2>
         <div className={styles.card + " " + styles.buyPanel}>
           <button className="btn btn--primary" disabled aria-disabled>
-            {view.canBuy ? "Buy $1" : "Buying is disabled right now"}
+            {view.canBuy ? "Buy $1" : ur ? "خریداری اس وقت بند ہے" : "Buying is disabled right now"}
           </button>
-          {view.blockedReason === "STALE_FEED" && Number.isFinite(oldestNav) && (
-            <span lang={view.club.lang} className="btn__reason">
-              {ur
-                ? `امریکی مارکیٹ ہفتے کے آخر میں بند ہے۔ آخری سرکاری قیمت ${Math.floor(oldestNav)} گھنٹے پرانی ہے۔ سومر کو مارکیٹ کھلنے پر خریداری دوبارہ شروع ہو جائے گی۔`
-                : `The US market is closed for the weekend. The last official price is ${Math.floor(oldestNav)} hours old. Buying reopens Monday.`}
+          {view.blockedReason && (
+            <span lang={ur ? "ur" : "en"} className="btn__reason">
+              {(REASONS[view.blockedReason]?.[ur ? "ur" : "en"] ?? "").replace(
+                "{h}",
+                Number.isFinite(oldestNav) ? Math.floor(oldestNav).toString() : "—",
+              )}
             </span>
-          )}
-          {view.blockedReason === "PAUSED" && <span className="btn__reason">This token is temporarily paused.</span>}
-          {view.blockedReason === "NO_LIQUIDITY" && (
-            <span className="btn__reason">Not enough liquidity right now for this size.</span>
           )}
           <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>
             Hissa never holds your money. Tokens land in your own wallet; the club&apos;s holdings are the sum of its

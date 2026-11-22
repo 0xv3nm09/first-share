@@ -43,7 +43,8 @@ export type MarketToken = {
   contract: `0x${string}`;
   symbol: string;
   name: string;
-  decimals: number;
+  /** null means the API omitted it — read decimals ON CHAIN, never guess (review M3) */
+  decimals: number | null;
   isin: string | null;
   adgmIsin: string | null;
   /** decimal scaling factor between token units and underlying shares; 1 when omitted */
@@ -61,7 +62,7 @@ export function toMarketToken(raw: RawToken): MarketToken | null {
     contract: raw.contract_address as `0x${string}`,
     symbol: raw.symbol,
     name: raw.name ?? raw.symbol,
-    decimals: raw.decimals ?? 8,
+    decimals: raw.decimals ?? null,
     isin: raw.isin ?? null,
     adgmIsin: raw.adgm_isin ?? null,
     multiplier: raw.multiplier ?? 1,
@@ -73,28 +74,40 @@ export function toMarketToken(raw: RawToken): MarketToken | null {
 }
 
 /**
- * Fetch the full tokenized-stock universe.
- * Throws on upstream error; the error body is {code, message} where code is a
- * service code, not the HTTP status (workbook §11.1 error contract).
+ * Fetch the FULL tokenized-stock universe, following pagination until the
+ * upstream stops handing out pages (review M1: a truncated market must never
+ * look complete). Throws on upstream error; the error body is {code, message}
+ * where code is a service code, not the HTTP status (workbook §11.1).
  */
 export async function fetchUniverse(fetcher: Fetcher = fetch): Promise<MarketToken[]> {
-  const res = await fetcher(`${API_BASE}?page_size=${UNIVERSE_PAGE_SIZE}`);
-  if (!res.ok) {
-    let body: { code?: unknown; message?: unknown } = {};
-    try {
-      body = await res.json();
-    } catch {
-      // icon/prospectus endpoints use plain-text error bodies; tolerate non-JSON here too
-    }
-    const svc = typeof body.code === "number" ? body.code : res.status;
-    throw new Error(`tokenized-stocks upstream error ${svc}: ${String(body.message ?? res.statusText)}`);
-  }
-  const json = (await res.json()) as { tokens?: RawToken[] };
   const out: MarketToken[] = [];
-  for (const raw of json.tokens ?? []) {
-    const token = toMarketToken(raw);
-    if (token) out.push(token);
-  }
+  let pageToken: string | undefined;
+  let pages = 0;
+  do {
+    const url = `${API_BASE}?page_size=${UNIVERSE_PAGE_SIZE}${pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : ""}`;
+    const res = await fetcher(url);
+    if (!res.ok) {
+      let body: { code?: unknown; message?: unknown } = {};
+      try {
+        body = await res.json();
+      } catch {
+        // icon/prospectus endpoints use plain-text error bodies; tolerate non-JSON here too
+      }
+      const svc = typeof body.code === "number" ? body.code : res.status;
+      throw new Error(`tokenized-stocks upstream error ${svc}: ${String(body.message ?? res.statusText)}`);
+    }
+    const json = (await res.json()) as { tokens?: RawToken[]; next_page_token?: string };
+    // envelope validation — a missing key must fail loudly, not silently yield an empty market
+    if (!json || !Array.isArray(json.tokens)) {
+      throw new Error("tokenized-stocks upstream error: response envelope has no tokens array");
+    }
+    for (const raw of json.tokens) {
+      const token = toMarketToken(raw);
+      if (token) out.push(token);
+    }
+    pageToken = json.next_page_token;
+    pages++;
+  } while (pageToken && pages < 10); // hard cap: 10 × 500 = 5,000 tokens is far beyond the universe
   return out;
 }
 
@@ -108,8 +121,12 @@ export function isNavFresh(navUpdatedAt: string | null, now: Date): boolean {
   const t = Date.parse(navUpdatedAt);
   if (Number.isNaN(t)) return false;
   const age = now.getTime() - t;
-  return age >= 0 && age <= STALENESS_BOUND_MS;
+  // small negative tolerance: a feed timestamp a few seconds ahead of local
+  // clock skew is fresh, not stale (review M5)
+  return age >= -CLOCK_SKEW_TOLERANCE_MS && age <= STALENESS_BOUND_MS;
 }
+
+const CLOCK_SKEW_TOLERANCE_MS = 120_000;
 
 /**
  * Verdict for a holding. PAUSED only ever comes from the token contract
@@ -121,22 +138,35 @@ export function verdictOf(token: MarketToken, opts: { pausedOnchain?: boolean; n
   return isNavFresh(token.navUpdatedAt, opts.now) ? "FRESH" : "STALE";
 }
 
-export type BlockedReason = "STALE_FEED" | "PAUSED" | "INELIGIBLE" | "NO_LIQUIDITY";
+export type BlockedReason =
+  | "STALE_FEED"
+  | "PAUSED"
+  | "PAUSE_UNKNOWN"
+  | "INELIGIBLE"
+  | "NO_LIQUIDITY";
 
 /**
  * The gate (workbook §8). Sits BEFORE the committee: a refused buy makes no
  * model call and prepares no transaction — there is no code path from a
  * refused state to a signable transaction.
+ *
+ * ONE gate, ONE policy (review C1/C2/I3): every caller goes through here.
+ * Pause is TRI-STATE and fails CLOSED — unknown (RPC error, missing function)
+ * blocks with PAUSE_UNKNOWN, never proceeds (review C2: unknown ≠ not paused).
+ * A missing NAV is never fresh (v0.9): a token without a published reference
+ * value is not buyable through this gate (review C1).
  */
 export function buyState(input: {
   navUpdatedAt: string | null;
-  pausedOnchain: boolean;
+  pausedOnchain: boolean | null;
   eligible: boolean;
   liquidityOk?: boolean;
   now: Date;
 }): { canBuy: boolean; blockedReason: BlockedReason | null } {
   if (!input.eligible) return { canBuy: false, blockedReason: "INELIGIBLE" };
-  if (input.pausedOnchain) return { canBuy: false, blockedReason: "PAUSED" };
+  if (input.pausedOnchain !== false) {
+    return { canBuy: false, blockedReason: input.pausedOnchain === true ? "PAUSED" : "PAUSE_UNKNOWN" };
+  }
   if (!isNavFresh(input.navUpdatedAt, input.now)) return { canBuy: false, blockedReason: "STALE_FEED" };
   if (input.liquidityOk === false) return { canBuy: false, blockedReason: "NO_LIQUIDITY" };
   return { canBuy: true, blockedReason: null };

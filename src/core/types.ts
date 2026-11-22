@@ -1,6 +1,10 @@
-// The ClubView contract — build-workbook §20.
+// The ClubView contract — build-workbook §20, amended:
+//   v0.9  — PAUSED pill reads contract state, never C1 absence;
+//   review — blockedReason adopts the core's BlockedReason union (incl.
+//           PAUSE_UNKNOWN, fail-closed), brief carries a real keccak256
+//           `briefHash` of the ENGLISH canonical text (09 guide §2/T-L7),
+//           and `alternate` is the derived non-en rendering behind the toggle.
 // The UI is a pure function of this object. No component computes facts.
-// (Workbook: "The UI renders from a results JSON.")
 
 export type Verdict = "FRESH" | "STALE" | "PAUSED";
 
@@ -18,8 +22,29 @@ export type ClubView = {
     navUpdatedAt: string | null;
     verdict: Verdict;
   }>;
-  brief: { lang: string; title: string; body: string; factsHash: string } | null;
+  brief: {
+    lang: string;
+    title: string;
+    body: string;
+    /** keccak256 of the ENGLISH canonical brief — the on-chain commitment */
+    briefHash: string;
+    /** identifies the fact set the brief was rendered from (not the commitment) */
+    factsHash: string;
+  } | null;
+  /** derived non-en rendering; sourceHash must match brief.briefHash or it renders stale-flagged */
+  alternate?: {
+    lang: string;
+    title: string;
+    body: string;
+    sourceHash: string;
+  } | null;
   proposals: Array<{ id: string; symbol: string; votes: number; closesAt: string }>;
   canBuy: boolean;
-  blockedReason: "STALE_FEED" | "PAUSED" | "INELIGIBLE" | "NO_LIQUIDITY" | null;
+  blockedReason:
+    | "STALE_FEED"
+    | "PAUSED"
+    | "PAUSE_UNKNOWN"
+    | "INELIGIBLE"
+    | "NO_LIQUIDITY"
+    | null;
 };

@@ -44,7 +44,10 @@ describe("isNavFresh — the 26h bound (FR-10)", () => {
     expect(isNavFresh(null, NOW)).toBe(false);
     expect(isNavFresh("not-a-date", NOW)).toBe(false);
   });
-  it("a timestamp from the future is not fresh", () => {
+  it("a timestamp minutes into the future is clock skew, not stale (review M5)", () => {
+    expect(isNavFresh(new Date(NOW.getTime() + 30_000).toISOString(), NOW)).toBe(true);
+  });
+  it("a timestamp far into the future is not fresh", () => {
     expect(isNavFresh(new Date(NOW.getTime() + 3600_000).toISOString(), NOW)).toBe(false);
   });
 });
@@ -76,6 +79,10 @@ describe("buyState — the gate sits before the committee (FR-10, FR-11)", () =>
   it("refuses a paused token", () => {
     const s = buyState({ navUpdatedAt: hoursAgo(1), pausedOnchain: true, eligible: true, now: NOW });
     expect(s).toEqual({ canBuy: false, blockedReason: "PAUSED" });
+  });
+  it("refuses an UNKNOWN pause state — fail closed, never fail open (review C2)", () => {
+    const s = buyState({ navUpdatedAt: hoursAgo(1), pausedOnchain: null, eligible: true, now: NOW });
+    expect(s).toEqual({ canBuy: false, blockedReason: "PAUSE_UNKNOWN" });
   });
   it("refuses a stale feed with a typed reason — dry run B", () => {
     const s = buyState({ navUpdatedAt: hoursAgo(43), pausedOnchain: false, eligible: true, now: NOW });
@@ -154,5 +161,27 @@ describe("validateShortlist — hallucinated tickers never reach a user (FR-06/F
   it("keeps real tickers, silently drops invented ones", () => {
     const out = validateShortlist([{ symbol: "NVDAc" }, { symbol: "FAKEc" }, { symbol: "AAPLc" }], universe);
     expect(out.map((s) => s.symbol)).toEqual(["NVDAc", "AAPLc"]);
+  });
+});
+
+describe("fetchUniverse — pagination follows next_page_token (review M1)", () => {
+  it("walks all pages and concatenates", async () => {
+    let page = 0;
+    const fetcher: Fetcher = async () => {
+      page++;
+      const tokens = Array.from({ length: 500 }, (_, i) => ({ contract_address: `0x${page}${i}`, symbol: `T${page}${i}c` }));
+      return new Response(
+        JSON.stringify({ tokens, ...(page < 2 ? { next_page_token: "page3" } : {}) }),
+        { status: 200 },
+      );
+    };
+    const universe = await fetchUniverse(fetcher);
+    expect(page).toBe(2);
+    expect(universe).toHaveLength(1000);
+  });
+
+  it("a missing tokens envelope fails loudly, never as an empty market", async () => {
+    const fetcher: Fetcher = async () => new Response(JSON.stringify({ oops: true }), { status: 200 });
+    await expect(fetchUniverse(fetcher)).rejects.toThrow(/envelope/);
   });
 });

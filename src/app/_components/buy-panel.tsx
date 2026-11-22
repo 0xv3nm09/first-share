@@ -153,12 +153,23 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
         </span>
       )}
       {blockedReason === "PAUSED" && (
-        <span className="btn__reason">This token is temporarily paused.</span>
+        <span lang={lang} className="btn__reason">
+          {lang === "ur" ? "یہ حصہ عارضی طور پر روکا گیا ہے۔" : "This token is temporarily paused."}
+        </span>
+      )}
+      {blockedReason === "PAUSE_UNKNOWN" && (
+        <span lang={lang} className="btn__reason">
+          {lang === "ur"
+            ? "ہم ابھی پاز اسٹیٹ کی تصدیق نہیں کر سکے — خریداری روکی ہوئی ہے۔ شک میں رک جانا محفوظ ہے۔"
+            : "We could not verify the pause state just now — the buy is held. Refusing in doubt is the safe direction."}
+        </span>
       )}
       {blockedReason === "NO_LIQUIDITY" && (
-        <span className="btn__reason">Not enough liquidity right now for this size.</span>
+        <span lang={lang} className="btn__reason">
+          {lang === "ur" ? "ابھی اتنی خریداری کے لیے مارکیٹ تیار نہیں ہے۔" : "Not enough liquidity right now for this size."}
+        </span>
       )}
-      {error && <span className="btn__reason">{error}</span>}
+      {error && <span lang={lang} className="btn__reason">{error}</span>}
       {!registryConfigured && (
         <span className="btn__reason">Demo mode — execution unlocks when the registry and route are configured.</span>
       )}
