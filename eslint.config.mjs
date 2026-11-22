@@ -12,6 +12,8 @@ const eslintConfig = defineConfig([
     "out/**",
     "build/**",
     "next-env.d.ts",
+    // the Solidity workspace is linted by its own toolchain, not by ESLint
+    "contracts/**",
   ]),
   // FR-12 module boundaries (workbook §20) — "that import rule IS FR-12, made testable":
   // core is deterministic — no model client, no committee prose path.

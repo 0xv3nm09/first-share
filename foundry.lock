@@ -1,0 +1,14 @@
+{
+  "lib/forge-std": {
+    "tag": {
+      "name": "v1.17.0",
+      "rev": "f3dae6e6ee381f25eb6a246f7da9b85c91a68219"
+    }
+  },
+  "lib/foundry": {
+    "tag": {
+      "name": "v1.10.0",
+      "rev": "083e22994195d6a7e3ad3104d0b57f478c9b9062"
+    }
+  }
+}

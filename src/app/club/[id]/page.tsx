@@ -1,0 +1,89 @@
+// Club page (UC-01..UC-06) — read-only everything without a wallet; acting
+// unlocks with one (workbook §6). Renders the ClubView JSON from the builder.
+import { notFound } from "next/navigation";
+import type { Metadata } from "next";
+import { buildClubView, isDemoMode } from "@/core/club-view";
+import { ClubViewCard } from "@/app/_components/club-view-card";
+import { ClubActions } from "@/app/_components/club-actions";
+import { BuyPanel } from "@/app/_components/buy-panel";
+import { registryConfigFromEnv } from "@/core/registry";
+import type { Address } from "viem";
+import styles from "../../page.module.css";
+
+export const dynamic = "force-dynamic";
+
+type Props = { params: Promise<{ id: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { id } = await params;
+  // FR-13 — shareable URL with a preview card (the OG image route draws it)
+  return {
+    title: `Hissa club #${id}`,
+    openGraph: { title: `Hissa club #${id}`, description: "A shareholders' club on Base mainnet." },
+  };
+}
+
+export default async function ClubPage({ params }: Props) {
+  const { id } = await params;
+  const now = new Date();
+  const demo = isDemoMode();
+  // demo mode serves the seeded fixture for its string id ("demo-lahore");
+  // live mode requires a numeric club id from the registry
+  const clubId = Number(id);
+  if (!demo && (!Number.isInteger(clubId) || clubId < 0)) notFound();
+  const viewId = demo ? 0 : clubId;
+
+  let view;
+  let lang = "en";
+  let memberCount = 0;
+  try {
+    view = await buildClubView(viewId, now);
+    lang = view.club.lang;
+    memberCount = view.club.memberCount;
+  } catch {
+    notFound();
+  }
+
+  const cfg = registryConfigFromEnv();
+  const registryAddress = (cfg?.address ?? null) as Address | null;
+
+  return (
+    <main className={styles.page}>
+      <header className={styles.header}>
+        <p className={styles.brand}>Hissa · حصّہ</p>
+        <h1 className={styles.clubName}>{view.club.name}</h1>
+        <p className={styles.clubMeta}>
+          {memberCount} members · {view.holdings.length} holdings · every share sits in a member&apos;s own wallet
+        </p>
+        {demo && <span className={styles.replayTag}>Demo replay — real mainnet data, recorded 22 Nov 2026</span>}
+      </header>
+
+      <ClubViewCard view={view} now={now} />
+
+      <section>
+        <h2 className={styles.sectionTitle}>Act</h2>
+        <div className={styles.card + " " + styles.buyPanel}>
+          <ClubActions registryAddress={registryAddress} clubId={viewId} isMember={false} lang={lang} />
+        </div>
+      </section>
+
+      <section>
+        <h2 className={styles.sectionTitle}>Execute the buy</h2>
+        <div className={styles.card}>
+          <BuyPanel
+            symbol={view.proposals.sort((a, b) => b.votes - a.votes)[0]?.symbol ?? view.holdings[0]?.symbol ?? null}
+            canBuy={view.canBuy}
+            blockedReason={view.blockedReason}
+            registryConfigured={!demo}
+            clubId={viewId}
+            lang={lang}
+          />
+        </div>
+      </section>
+
+      <footer className={styles.footer}>
+        Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021).
+      </footer>
+    </main>
+  );
+}

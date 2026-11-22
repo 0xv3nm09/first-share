@@ -174,6 +174,8 @@ export function shareEquivalent(units: string, decimals: number, multiplier: num
  * can never reach a user.
  */
 export function validateShortlist<T extends { symbol: string }>(shortlist: T[], universe: MarketToken[]): T[] {
-  const known = new Set(universe.map((t) => t.symbol));
-  return shortlist.filter((c) => known.has(c.symbol));
+  // case-insensitive on purpose: models write "nvdac" as often as "NVDAc",
+  // and the B20 convention is a lowercase 'c' suffix that must survive
+  const known = new Set(universe.map((t) => t.symbol.toLowerCase()));
+  return shortlist.filter((c) => known.has(c.symbol.toLowerCase()));
 }

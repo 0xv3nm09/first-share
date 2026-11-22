@@ -34,6 +34,13 @@
   margin: var(--sp-2) 0 0;
 }
 
+.navRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin-top: var(--sp-4);
+}
+
 .replayTag {
   display: inline-block;
   margin-top: var(--sp-3);
