@@ -41,6 +41,12 @@ export default async function StackPage() {
         : `page_size=500 enforced; ${fresh} tokens have NAV inside the 26h bound`,
     },
     {
+      what: "Reference-price gate",
+      state: `${universe.filter((t) => t.navFeedAddress).length} of ${universe.length} tokens with a feed`,
+      ok: true,
+      note: "Hissa only buys what an official Chainlink NAV feed prices — the other names are refused with NO_REFERENCE_PRICE, not guessed at",
+    },
+    {
       what: "Multiplier drift",
       state: `${drifting.length} tokens ≠ 1`,
       ok: true,

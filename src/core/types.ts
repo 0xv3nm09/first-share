@@ -42,6 +42,7 @@ export type ClubView = {
   canBuy: boolean;
   blockedReason:
     | "STALE_FEED"
+    | "NO_REFERENCE_PRICE"
     | "PAUSED"
     | "PAUSE_UNKNOWN"
     | "INELIGIBLE"

@@ -157,6 +157,13 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
           )}
         </>
       )}
+      {blockedReason === "NO_REFERENCE_PRICE" && (
+        <span lang={lang} className="btn__reason">
+          {lang === "ur"
+            ? "کلب صرف وہی حصے خریدتا ہے جن کی سرکاری فیڈ ہو — اس کی فیڈ ابھی نہیں آئی۔"
+            : "The club only buys stocks it can price from an official feed — this one has no feed yet."}
+        </span>
+      )}
       {blockedReason === "STALE_FEED" && (
         <span lang={lang} className="btn__reason">
           {lang === "ur"

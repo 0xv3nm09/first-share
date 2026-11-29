@@ -17,6 +17,7 @@ const NVDA: MarketToken = {
   navUpdatedAt: "2026-11-22T12:00:00Z",
   totalSupply: "62019.7",
   firstMintDate: "2026-08-24",
+  navFeedAddress: null,
 };
 
 const KO: MarketToken = { ...NVDA, contract: "0x2", symbol: "KOc", name: "The Coca-Cola Company", navPrice: "88.4", multiplier: 1 };

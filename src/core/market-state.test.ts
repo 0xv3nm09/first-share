@@ -26,6 +26,7 @@ const NVDA: MarketToken = {
   navUpdatedAt: "2026-11-20T23:42:40Z",
   totalSupply: "62019.7",
   firstMintDate: "2026-08-24",
+  navFeedAddress: null,
 };
 
 const hoursAgo = (h: number) => new Date(NOW.getTime() - h * 3600_000).toISOString();
@@ -87,6 +88,10 @@ describe("buyState — the gate sits before the committee (FR-10, FR-11)", () =>
   it("refuses a stale feed with a typed reason — dry run B", () => {
     const s = buyState({ navUpdatedAt: hoursAgo(43), pausedOnchain: false, eligible: true, now: NOW });
     expect(s).toEqual({ canBuy: false, blockedReason: "STALE_FEED" });
+  });
+  it("refuses a token with NO published reference value as its own reason — not a weekend lie", () => {
+    const s = buyState({ navUpdatedAt: null, pausedOnchain: false, eligible: true, now: NOW });
+    expect(s).toEqual({ canBuy: false, blockedReason: "NO_REFERENCE_PRICE" });
   });
   it("refuses thin liquidity last", () => {
     const s = buyState({ navUpdatedAt: hoursAgo(1), pausedOnchain: false, eligible: true, liquidityOk: false, now: NOW });
@@ -165,19 +170,38 @@ describe("validateShortlist — hallucinated tickers never reach a user (FR-06/F
 });
 
 describe("fetchUniverse — pagination follows next_page_token (review M1)", () => {
-  it("walks all pages and concatenates", async () => {
-    let page = 0;
-    const fetcher: Fetcher = async () => {
-      page++;
-      const tokens = Array.from({ length: 500 }, (_, i) => ({ contract_address: `0x${page}${i}`, symbol: `T${page}${i}c` }));
+  it("walks all pages and concatenates, then enriches with the feed map", async () => {
+    let pagesServed = 0;
+    const fetcher: Fetcher = async (url) => {
+      if (url.includes("/nav-feeds")) {
+        // one of the 1,000 tokens has a configured feed
+        return new Response(
+          JSON.stringify({ nav_feeds: [{ contract_address: "0x20", nav_feed_address: "0xfeed" }] }),
+          { status: 200 },
+        );
+      }
+      pagesServed++;
+      const tokens = Array.from({ length: 500 }, (_, i) => ({ contract_address: `0x${pagesServed}${i}`, symbol: `T${pagesServed}${i}c` }));
       return new Response(
-        JSON.stringify({ tokens, ...(page < 2 ? { next_page_token: "page3" } : {}) }),
+        JSON.stringify({ tokens, ...(pagesServed < 2 ? { next_page_token: "page3" } : {}) }),
         { status: 200 },
       );
     };
     const universe = await fetchUniverse(fetcher);
-    expect(page).toBe(2);
+    expect(pagesServed).toBe(2);
     expect(universe).toHaveLength(1000);
+    expect(universe.find((t) => t.contract === "0x20")?.navFeedAddress).toBe("0xfeed");
+    expect(universe.find((t) => t.contract === "0x21")?.navFeedAddress).toBeNull();
+  });
+
+  it("a /nav-feeds failure degrades to tokens without feeds — never blocks the universe", async () => {
+    const fetcher: Fetcher = async (url) => {
+      if (url.includes("/nav-feeds")) return new Response("boom", { status: 503 });
+      return new Response(JSON.stringify({ tokens: [{ contract_address: "0xa", symbol: "TAc" }] }), { status: 200 });
+    };
+    const universe = await fetchUniverse(fetcher);
+    expect(universe).toHaveLength(1);
+    expect(universe[0]!.navFeedAddress).toBeNull();
   });
 
   it("a missing tokens envelope fails loudly, never as an empty market", async () => {

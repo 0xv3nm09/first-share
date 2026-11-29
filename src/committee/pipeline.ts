@@ -220,6 +220,7 @@ export async function runCommittee(
       navUpdatedAt: c.navUpdatedAt,
       totalSupply: c.totalSupply,
       firstMintDate: null,
+      navFeedAddress: null,
     }));
     // 2. Validate — non-optional. Hallucinated symbols are dropped silently.
     const validated = validateShortlist(parsed, universeTokens);

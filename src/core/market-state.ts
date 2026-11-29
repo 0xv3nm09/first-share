@@ -54,6 +54,8 @@ export type MarketToken = {
   navUpdatedAt: string | null;
   totalSupply: string | null;
   firstMintDate: string | null;
+  /** the token's official Chainlink NAV feed, when one is configured (GET /nav-feeds) */
+  navFeedAddress: `0x${string}` | null;
 };
 
 export function toMarketToken(raw: RawToken): MarketToken | null {
@@ -70,6 +72,7 @@ export function toMarketToken(raw: RawToken): MarketToken | null {
     navUpdatedAt: raw.nav_price_updated_at ?? null,
     totalSupply: raw.total_supply != null ? String(raw.total_supply) : null,
     firstMintDate: raw.first_mint_date ?? null,
+    navFeedAddress: null,
   };
 }
 
@@ -108,6 +111,29 @@ export async function fetchUniverse(fetcher: Fetcher = fetch): Promise<MarketTok
     pageToken = json.next_page_token;
     pages++;
   } while (pageToken && pages < 10); // hard cap: 10 × 500 = 5,000 tokens is far beyond the universe
+
+  // Enrich with the official feed map (documented 25 Nov: GET /nav-feeds).
+  // Additive metadata — a failure here degrades to tokens without feeds, it
+  // never blocks the universe.
+  try {
+    const feedsRes = await fetcher(`${API_BASE}/nav-feeds`);
+    if (feedsRes.ok) {
+      const feeds = (await feedsRes.json()) as {
+        nav_feeds?: Array<{ contract_address?: string; nav_feed_address?: string }>;
+      };
+      const byContract = new Map(
+        (feeds.nav_feeds ?? [])
+          .filter((f) => f.contract_address && f.nav_feed_address)
+          .map((f) => [f.contract_address!.toLowerCase(), f.nav_feed_address!]),
+      );
+      for (const t of out) {
+        const feed = byContract.get(t.contract.toLowerCase());
+        if (feed) t.navFeedAddress = feed as `0x${string}`;
+      }
+    }
+  } catch {
+    // enrichment only
+  }
   return out;
 }
 
@@ -140,6 +166,7 @@ export function verdictOf(token: MarketToken, opts: { pausedOnchain?: boolean; n
 
 export type BlockedReason =
   | "STALE_FEED"
+  | "NO_REFERENCE_PRICE"
   | "PAUSED"
   | "PAUSE_UNKNOWN"
   | "INELIGIBLE"
@@ -153,8 +180,10 @@ export type BlockedReason =
  * ONE gate, ONE policy (review C1/C2/I3): every caller goes through here.
  * Pause is TRI-STATE and fails CLOSED — unknown (RPC error, missing function)
  * blocks with PAUSE_UNKNOWN, never proceeds (review C2: unknown ≠ not paused).
- * A missing NAV is never fresh (v0.9): a token without a published reference
- * value is not buyable through this gate (review C1).
+ * A token WITHOUT a published reference value is refused as NO_REFERENCE_PRICE
+ * — its own honest reason, not "stale": only 14 of 138 minted stocks have an
+ * official NAV feed, and telling a user "the market is closed" about a token
+ * that has never had a feed was a false explanation (audit 29 Nov).
  */
 export function buyState(input: {
   navUpdatedAt: string | null;
@@ -167,6 +196,7 @@ export function buyState(input: {
   if (input.pausedOnchain !== false) {
     return { canBuy: false, blockedReason: input.pausedOnchain === true ? "PAUSED" : "PAUSE_UNKNOWN" };
   }
+  if (!input.navUpdatedAt) return { canBuy: false, blockedReason: "NO_REFERENCE_PRICE" };
   if (!isNavFresh(input.navUpdatedAt, input.now)) return { canBuy: false, blockedReason: "STALE_FEED" };
   if (input.liquidityOk === false) return { canBuy: false, blockedReason: "NO_LIQUIDITY" };
   return { canBuy: true, blockedReason: null };

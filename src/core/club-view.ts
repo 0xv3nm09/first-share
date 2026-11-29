@@ -192,6 +192,7 @@ const EMPTY_TOKEN: MarketToken = {
   navUpdatedAt: null,
   totalSupply: null,
   firstMintDate: null,
+  navFeedAddress: null,
 };
 
 // re-export for the route handlers

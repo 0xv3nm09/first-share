@@ -39,6 +39,10 @@ function fmtWhen(iso: string): string {
 }
 
 const REASONS: Record<string, { en: string; ur: string }> = {
+  NO_REFERENCE_PRICE: {
+    en: "The club only buys stocks it can price from an official feed — {sym} has no feed yet. When Coinbase publishes one, this unlocks.",
+    ur: "کلب صرف وہی حصے خریدتا ہے جن کی سرکاری فیڈ سے قیمت معلوم ہو۔ {sym} کی فیڈ ابھی نہیں آئی — جب آئے گی تو یہ کھل جائے گا۔",
+  },
   STALE_FEED: {
     en: "The US market is closed for the weekend. The last official price is {h} hours old. Buying reopens Monday.",
     ur: "امریکی مارکیٹ ہفتے کے آخر میں بند ہے۔ آخری سرکاری قیمت {h} گھنٹے پرانی ہے۔ سومر کو مارکیٹ کھلنے پر خریداری دوبارہ شروع ہو جائے گی۔",
@@ -207,10 +211,9 @@ export function ClubViewCard({
           </button>
           {view.blockedReason && (
             <span lang={ur ? "ur" : "en"} className="btn__reason">
-              {(REASONS[view.blockedReason]?.[ur ? "ur" : "en"] ?? "").replace(
-                "{h}",
-                Number.isFinite(oldestNav) ? Math.floor(oldestNav).toString() : "—",
-              )}
+              {(REASONS[view.blockedReason]?.[ur ? "ur" : "en"] ?? "")
+                .replace("{h}", Number.isFinite(oldestNav) ? Math.floor(oldestNav).toString() : "—")
+                .replace("{sym}", view.proposals[0]?.symbol ?? view.holdings[0]?.symbol ?? "this token")}
             </span>
           )}
           <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }} dir="ltr">
