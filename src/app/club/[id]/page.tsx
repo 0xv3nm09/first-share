@@ -9,7 +9,7 @@ import { ClubViewCard } from "@/app/_components/club-view-card";
 import { ClubActions } from "@/app/_components/club-actions";
 import { BuyPanel } from "@/app/_components/buy-panel";
 import { LangToggle } from "@/app/_components/lang-toggle";
-import { resolveLang } from "@/core/lang";
+import { alternateFor, resolveLang, type Lang } from "@/core/lang";
 import { registryConfigFromEnv } from "@/core/registry";
 import type { Address } from "viem";
 import styles from "../../page.module.css";
@@ -32,7 +32,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const now = new Date();
   const demo = isDemoMode();
-  // demo mode serves the seeded fixture for its string id ("demo-lahore");
+  // demo mode serves the seeded fixture for its string id ("demo-first-share");
   // live mode requires a numeric club id from the registry
   const clubId = Number(id);
   if (!demo && (!Number.isInteger(clubId) || clubId < 0)) notFound();
@@ -49,6 +49,12 @@ export default async function ClubPage({ params, searchParams }: Props) {
 
   const lang = resolveLang({ query: sp.lang });
   const ur = lang === "ur";
+  // the toggle's second option is the club's OTHER language — a constant, never
+  // swapped with the current one (swapping rendered "English · English" in Urdu view)
+  const toggleAlt = (view.alternate?.lang ?? alternateFor(view.club.lang, "en")) as Lang | null;
+
+  // a replayed fixture renders as of the moment it was captured, not the wall clock
+  const shownAt = demo && view.replayAt ? new Date(view.replayAt) : now;
 
   const cfg = registryConfigFromEnv();
   const registryAddress = (cfg?.address ?? null) as Address | null;
@@ -59,16 +65,16 @@ export default async function ClubPage({ params, searchParams }: Props) {
   return (
     <main className={styles.page} lang={lang} dir={ur ? "rtl" : "ltr"}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa · حصّہ</p>
+        <p className={styles.brand}>Hissa</p>
         <h1 className={styles.clubName}>{view.club.name}</h1>
-        <p className={styles.clubMeta}>
+        <p className={styles.clubMeta} dir="ltr">
           {memberCount} members · {view.holdings.length} holdings · every share sits in a member&apos;s own wallet
         </p>
         {demo && <span className={styles.replayTag}>Demo replay — real mainnet data, recorded 22 Nov 2026</span>}
-        <LangToggle current={lang} alternate={ur ? "en" : "ur"} />
+        <LangToggle current={lang} alternate={toggleAlt} />
       </header>
 
-      <ClubViewCard view={view} now={now} lang={lang} />
+      <ClubViewCard view={view} now={shownAt} lang={lang} />
 
       <section>
         <h2 className={styles.sectionTitle}>{ur ? "کارروائی" : "Act"}</h2>
@@ -104,7 +110,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
         </div>
       </section>
 
-      <footer className={styles.footer}>
+      <footer className={styles.footer} dir="ltr">
         Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021).
       </footer>
     </main>

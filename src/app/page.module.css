@@ -15,8 +15,7 @@
 .brand {
   font-size: var(--fs-xs);
   font-weight: var(--fw-bold);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
   color: var(--green-600);
   margin: 0 0 var(--sp-2);
 }
@@ -37,19 +36,32 @@
 .navRow {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--sp-3);
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
   margin-top: var(--sp-4);
 }
 
+.textLink {
+  color: var(--text);
+  font-size: var(--fs-sm);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--border-strong);
+}
+
+.textLink:hover {
+  text-decoration-color: var(--green-600);
+}
+
 .langToggle {
-  display: inline-flex;
+  display: flex;
   gap: var(--sp-2);
   margin-top: var(--sp-3);
 }
 
 .langBtn,
 .langBtnActive {
-  min-height: 40px;
+  min-height: var(--tap-min);
   padding: var(--sp-1) var(--sp-4);
   border-radius: var(--r-pill);
   border: 1px solid var(--border-strong);
@@ -127,6 +139,101 @@
   border-bottom: none;
 }
 
+/* Long opaque identifiers (briefHash, contract addresses) must break inside
+ * their card, never run past the edge (audit: text outside boxes on phones). */
+.hash {
+  overflow-wrap: anywhere;
+  word-break: break-all;
+}
+
+.verifyLink {
+  display: inline-block;
+  font-size: var(--fs-xs);
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+
+.buyPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-1);
+}
+
+.footer {
+  color: var(--text-subtle);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+}
+
+/* ---- Phone: the canonical layout (UX plan day 3).
+ * Tables become stacked ledger records: thead hidden, each cell a labelled
+ * row. Fixes the 265px/153px horizontal overflow on 360px screens. ---- */
+@media (max-width: 560px) {
+  .page {
+    padding: var(--sp-4) var(--sp-3) var(--sp-7);
+  }
+
+  .table thead {
+    display: none;
+  }
+
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+
+  .table tr {
+    padding: var(--sp-3) 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .table tr:last-child {
+    border-bottom: none;
+  }
+
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+    border-bottom: none;
+    text-align: right;
+  }
+
+  .table td::before {
+    content: attr(data-label);
+    color: var(--text-muted);
+    font-size: var(--fs-xs);
+    text-align: left;
+    flex: 1;
+  }
+
+  .table td:first-child {
+    text-align: left;
+    padding-top: 0;
+  }
+
+  .table td:first-child::before {
+    display: none;
+  }
+
+  .buyPanel .btn,
+  .buyPanel a.btn {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .langToggle .langBtn,
+  .langToggle .langBtnActive {
+    flex: 1;
+  }
+}
+
 .symbol {
   font-weight: var(--fw-bold);
 }
@@ -142,9 +249,10 @@
 
 .proposal {
   display: flex;
+  flex-wrap: wrap;
   justify-content: space-between;
-  align-items: center;
-  gap: var(--sp-3);
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-3);
   padding: var(--sp-3) 0;
   border-bottom: 1px solid var(--border);
 }
@@ -157,17 +265,4 @@
   color: var(--text-muted);
   font-size: var(--fs-sm);
   white-space: nowrap;
-}
-
-.buyPanel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-1);
-}
-
-.footer {
-  color: var(--text-subtle);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-body);
 }

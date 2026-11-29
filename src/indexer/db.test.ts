@@ -19,8 +19,8 @@ import {
 describe("indexer db — replay-safe upserts", () => {
   it("clubs and members upsert idempotently", () => {
     const db = getTestDb();
-    upsertClub(db, { id: 0, name: "Lahore Students", lang: "ur", creator: "0xa", createdAt: 1, memberCount: 1 });
-    upsertClub(db, { id: 0, name: "Lahore Students", lang: "ur", creator: "0xa", createdAt: 1, memberCount: 2 });
+    upsertClub(db, { id: 0, name: "First Share Club", lang: "en", creator: "0xa", createdAt: 1, memberCount: 1 });
+    upsertClub(db, { id: 0, name: "First Share Club", lang: "en", creator: "0xa", createdAt: 1, memberCount: 2 });
     const club = getClub(db, 0)!;
     expect(club.memberCount).toBe(2);
 

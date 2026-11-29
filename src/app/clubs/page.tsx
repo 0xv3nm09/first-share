@@ -18,7 +18,7 @@ export default async function ClubsPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa · حصّہ</p>
+        <p className={styles.brand}>Hissa</p>
         <h1 className={styles.clubName}>Club leaderboard</h1>
         <p className={styles.clubMeta}>Clubs compete on real members and real, attributed buys — never on paper numbers.</p>
       </header>
@@ -44,15 +44,15 @@ export default async function ClubsPage() {
               <tbody>
                 {clubs.map((c, i) => (
                   <tr key={c.id}>
-                    <td className={styles.num}>{i + 1}</td>
-                    <td>
+                    <td className={styles.num} data-label="#">{i + 1}</td>
+                    <td data-label="Club">
                       <Link href={`/club/${c.id}`} className={styles.symbol}>
                         {c.name}
                       </Link>
                     </td>
-                    <td>{c.lang}</td>
-                    <td className={styles.num}>{c.memberCount}</td>
-                    <td className={styles.num}>{c.buys}</td>
+                    <td data-label="Language">{c.lang}</td>
+                    <td className={styles.num} data-label="Members">{c.memberCount}</td>
+                    <td className={styles.num} data-label="Attributed buys">{c.buys}</td>
                   </tr>
                 ))}
               </tbody>

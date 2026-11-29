@@ -7,6 +7,7 @@
 import { useAccount, useSendTransaction } from "wagmi";
 import { ConnectButton } from "./connect-button";
 import { useState } from "react";
+import styles from "../page.module.css";
 import type { Address } from "viem";
 import type { Lang } from "@/core/lang";
 
@@ -115,7 +116,7 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
   const disabled = !canBuy || !registryConfigured || busy || done;
 
   return (
-    <div className="buyPanel">
+    <div className={styles.buyPanel}>
       {showAffirm && !affirmed ? (
         <div>
           <p style={{ fontWeight: 700, margin: "0 0 var(--sp-2)" }}>{t.affirmTitle}</p>
@@ -142,7 +143,7 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
           {!isConnected ? (
             <>
               <ConnectButton lang={lang} />
-              <span className="muted" style={{ fontSize: "var(--fs-xs)" }}>{t.connectFirst}</span>
+              <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }} dir="ltr">{t.connectFirst}</span>
             </>
           ) : (
             <button
@@ -182,7 +183,7 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
       )}
       {error && <span lang={lang} className="btn__reason">{error}</span>}
       {!registryConfigured && (
-        <span className="btn__reason">Demo mode — execution unlocks when the registry and route are configured.</span>
+        <span className="btn__reason" dir="ltr">Demo mode — execution unlocks when the registry and route are configured.</span>
       )}
     </div>
   );

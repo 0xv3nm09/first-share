@@ -11,11 +11,13 @@ export const dynamic = "force-dynamic";
 const view = fixture as ClubView;
 
 export default function Home() {
-  const now = new Date();
+  // the replay is rendered as of the moment it was captured (fixture.replayAt),
+  // never against the wall clock — see ClubView.replayAt
+  const now = view.replayAt ? new Date(view.replayAt) : new Date();
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa · حصّہ — shareholder clubs</p>
+        <p className={styles.brand}>Hissa</p>
         <h1 className={styles.clubName}>
           Own a share of the world, together, from $1.
         </h1>
@@ -25,16 +27,16 @@ export default function Home() {
           transaction.
         </p>
         <nav className={styles.navRow}>
-          <Link className="btn btn--secondary" href={`/club/${view.club.id}`}>
-            Open the demo club
-          </Link>
-          <Link className="btn btn--secondary" href="/clubs">
-            Club leaderboard
-          </Link>
           <Link className="btn btn--primary" href="/create">
             Start a club
           </Link>
-          <Link className="btn btn--secondary" href="/stack">
+          <Link className={styles.textLink} href={`/club/${view.club.id}`}>
+            Open the demo club
+          </Link>
+          <Link className={styles.textLink} href="/clubs">
+            Leaderboard
+          </Link>
+          <Link className={styles.textLink} href="/stack">
             System state
           </Link>
         </nav>

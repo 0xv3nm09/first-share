@@ -47,4 +47,10 @@ export type ClubView = {
     | "INELIGIBLE"
     | "NO_LIQUIDITY"
     | null;
+  /**
+   * Present only on replayed fixtures: the moment this view was captured (ISO UTC).
+   * Ages, verdicts and refusal copy render AS OF this moment, never against the wall
+   * clock — a weekend replay must not tell a Wednesday visitor the market is closed.
+   */
+  replayAt?: string;
 };

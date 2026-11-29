@@ -17,6 +17,27 @@ const PILL: Record<string, string> = {
   PAUSED: `${styles.num} pill pill--paused`,
 };
 
+const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+
+/** Display form of the multiplier: 6 dp, trailing zeros stripped — the exact
+ * value stays in the title attribute (FR-09 is about the arithmetic, the
+ * 16-decimal raw float is inspector material, not page copy). */
+function fmtMult(m: string): string {
+  const n = Number(m);
+  if (!Number.isFinite(n)) return m;
+  if (n === 1) return "1";
+  return n.toFixed(6).replace(/0+$/, "").replace(/\.$/, "");
+}
+
+/** "2026-11-25T18:00:00Z" → "25 Nov, 18:00 UTC" (year omitted — always the season year) */
+function fmtWhen(iso: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  const hh = String(d.getUTCHours()).padStart(2, "0");
+  const mm = String(d.getUTCMinutes()).padStart(2, "0");
+  return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}:${mm} UTC`;
+}
+
 const REASONS: Record<string, { en: string; ur: string }> = {
   STALE_FEED: {
     en: "The US market is closed for the weekend. The last official price is {h} hours old. Buying reopens Monday.",
@@ -74,6 +95,11 @@ export function ClubViewCard({
     <>
       <section>
         <h2 className={styles.sectionTitle}>Club holdings</h2>
+        {view.replayAt && (
+          <p className={styles.muted} style={{ fontSize: "var(--fs-xs)", margin: "0 0 var(--sp-3)" }}>
+            {`Replay captured ${new Date(view.replayAt).toUTCString().replace(" GMT", " UTC")} — prices, ages and status are as of that moment.`}
+          </p>
+        )}
         <div className={styles.card}>
           <table className={styles.table}>
             <thead>
@@ -88,28 +114,32 @@ export function ClubViewCard({
             <tbody>
               {view.holdings.map((h) => (
                 <tr key={h.symbol + h.contract}>
-                  <td>
+                  <td data-label="Token">
                     <span className={styles.symbol}>{h.symbol}</span>
                     <br />
                     <a
                       href={`https://basescan.org/token/${h.contract}`}
                       target="_blank"
                       rel="noreferrer"
-                      className={styles.muted}
+                      className={styles.verifyLink}
                     >
                       verify on BaseScan ↗
                     </a>
                   </td>
-                  <td className={styles.num}>{h.shareEquivalent}</td>
-                  <td className={`${styles.num} ${styles.muted}`}>{h.multiplier}</td>
-                  <td className={styles.num}>
+                  <td data-label="Share-equivalent" className={styles.num}>{h.shareEquivalent}</td>
+                  <td data-label="Multiplier" className={`${styles.num} ${styles.muted}`} title={h.multiplier}>
+                    {fmtMult(h.multiplier)}
+                  </td>
+                  <td data-label="NAV" className={styles.num}>
                     {h.navPrice ?? "—"}
-                    {h.navUpdatedAt && <br />}
                     {h.navUpdatedAt && (
-                      <span className={styles.muted}>{Math.floor(ageHours(h.navUpdatedAt, now))}h old</span>
+                      <>
+                        <br />
+                        <span className={styles.muted}>{Math.floor(ageHours(h.navUpdatedAt, now))}h old</span>
+                      </>
                     )}
                   </td>
-                  <td>
+                  <td data-label="Status">
                     <span className={PILL[h.verdict]}>{h.verdict}</span>
                   </td>
                 </tr>
@@ -143,7 +173,7 @@ export function ClubViewCard({
                   : "This translation is derived from an earlier English version — the canonical English text above is authoritative."}
               </span>
             )}
-            <p className={styles.muted} style={{ marginTop: "var(--sp-3)", fontSize: "var(--fs-xs)" }}>
+            <p className={`${styles.muted} ${styles.hash}`} style={{ marginTop: "var(--sp-3)", fontSize: "var(--fs-xs)" }} dir="ltr">
               {`briefHash ${brief.briefHash || "—"} — keccak256 of the English canonical; on-chain at proposal time · facts: ${brief.factsHash}`}
             </p>
           </div>
@@ -160,8 +190,8 @@ export function ClubViewCard({
                   <span className={styles.symbol}>{p.symbol}</span>{" "}
                   <span className={styles.muted}>proposed by a member</span>
                 </span>
-                <span className={styles.voteCount}>
-                  {p.votes} votes · closes {p.closesAt.slice(0, 10)}
+                <span className={styles.voteCount} dir="ltr">
+                  {p.votes} votes · closes {fmtWhen(p.closesAt)}
                 </span>
               </div>
             ))}
@@ -183,7 +213,7 @@ export function ClubViewCard({
               )}
             </span>
           )}
-          <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>
+          <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }} dir="ltr">
             Hissa never holds your money. Tokens land in your own wallet; the club&apos;s holdings are the sum of its
             members.
           </span>

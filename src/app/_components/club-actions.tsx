@@ -14,6 +14,7 @@ import type { Address } from "viem";
 import { CLUB_REGISTRY_ABI } from "@/core/registry";
 import { useState } from "react";
 import { ConnectButton } from "./connect-button";
+import styles from "../page.module.css";
 
 export function builderCodePublic(): string | undefined {
   return process.env.NEXT_PUBLIC_BUILDER_CODE;
@@ -81,9 +82,9 @@ export function ClubActions({
 
   if (!isConnected) {
     return (
-      <div className="buyPanel">
+      <div className={styles.buyPanel}>
         <ConnectButton lang={ur ? "ur" : "en"} />
-        <span className="muted" style={{ fontSize: "var(--fs-xs)" }}>
+        <span className={styles.muted} style={{ fontSize: "var(--fs-xs)", unicodeBidi: "plaintext" }}>
           {ur
             ? "جوڑنے کے بعد شامل ہوں، ووٹ دیں، خریداری کریں — ہر عمل ایک attributed لین دین ہے۔"
             : "Connect to join, vote, and buy — every action is one attributed transaction."}
@@ -94,7 +95,7 @@ export function ClubActions({
 
   if (!registryAddress) {
     return (
-      <div className="buyPanel">
+      <div className={styles.buyPanel}>
         <button className="btn btn--secondary" disabled aria-disabled>
           {ur ? "کلب رجسٹری ابھی تعینات نہیں ہوئی" : "Registry not deployed yet"}
         </button>
@@ -110,21 +111,21 @@ export function ClubActions({
   const canPropose = Boolean(briefHash && briefToken && joined);
 
   return (
-    <div className="buyPanel">
+    <div className={styles.buyPanel}>
       {!joined ? (
         <button className="btn btn--primary" disabled={busy != null} onClick={() => write("join", "join", [BigInt(clubId)])}>
           {busy === "join" ? "…" : ur ? "کلب میں شامل ہوں" : `Join club #${clubId}`}
         </button>
       ) : (
-        <span className="muted">{ur ? "آپ اس کلب کے رکن ہیں" : "You are a member"}</span>
+        <span className={styles.muted}>{ur ? "آپ اس کلب کے رکن ہیں" : "You are a member"}</span>
       )}
 
       {joined && openProposals.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: "var(--sp-2)", marginTop: "var(--sp-3)" }}>
           {openProposals.map((p) => (
-            <div key={p.id} className="proposal">
+            <div key={p.id} className={styles.proposal}>
               <span>
-                <span className="symbol">{p.symbol}</span> <span className="muted">· {p.votes} votes</span>
+                <span className={styles.symbol}>{p.symbol}</span> <span className={styles.muted}>· {p.votes} votes</span>
               </span>
               <button
                 className="btn btn--secondary"
@@ -155,7 +156,7 @@ export function ClubActions({
         </button>
       )}
       {joined && !canPropose && (
-        <span className="muted" style={{ fontSize: "var(--fs-xs)" }}>
+        <span className={styles.muted} style={{ fontSize: "var(--fs-xs)", unicodeBidi: "plaintext" }}>
           {ur
             ? "تجویز دینے کے لیے پہلے کمیٹی کا مختصر جائزہ درکار ہے — وہی متن جس کا ہیش چین پر لگے گا۔"
             : "Proposing needs the committee brief first — the proposal commits to its hash on-chain."}

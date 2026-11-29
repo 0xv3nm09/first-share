@@ -52,7 +52,7 @@ export default function CreatePage() {
   return (
     <main className={styles.page} lang="en">
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa · حصّہ</p>
+        <p className={styles.brand}>Hissa</p>
         <h1 className={styles.clubName}>Start a club</h1>
         <p className={styles.clubMeta}>
           A city, a language, a workplace, a university. The club holds no funds — members do.
@@ -63,7 +63,7 @@ export default function CreatePage() {
           {!isConnected ? (
             <>
               <ConnectButton lang="en" />
-              <span className="muted" style={{ fontSize: "var(--fs-xs)" }}>
+              <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>
                 Connect with a passkey — no seed phrase.
               </span>
             </>
@@ -74,7 +74,7 @@ export default function CreatePage() {
                 <input
                   value={name}
                   onChange={(e) => setName(e.target.value)}
-                  placeholder="Lahore Students Club"
+                  placeholder="Your club's name"
                   maxLength={64}
                   style={{ minHeight: 48, borderRadius: "var(--r-md)", border: "1px solid var(--border)", padding: "0 var(--sp-3)", fontSize: "var(--fs-md)" }}
                 />
@@ -104,7 +104,7 @@ export default function CreatePage() {
                 {busy ? "…" : "Create club — 1 transaction"}
               </button>
               {done && (
-                <span className="muted" style={{ fontSize: "var(--fs-sm)" }}>
+                <span className={styles.muted} style={{ fontSize: "var(--fs-sm)" }}>
                   Club created — it appears on the leaderboard once the indexer picks up the event.
                 </span>
               )}

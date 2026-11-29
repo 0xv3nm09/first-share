@@ -80,7 +80,7 @@ export default async function StackPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa · حصّہ</p>
+        <p className={styles.brand}>Hissa</p>
         <h1 className={styles.clubName}>System state</h1>
         <p className={styles.clubMeta}>Live configuration, gate status, and the dependency contract — timestamps UTC.</p>
       </header>
@@ -97,11 +97,11 @@ export default async function StackPage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.what}>
-                  <td className={styles.symbol}>{r.what}</td>
-                  <td>
+                  <td className={styles.symbol} data-label="Layer">{r.what}</td>
+                  <td data-label="State">
                     <span className={`${styles.num} pill ${r.ok ? "pill--fresh" : "pill--stale"}`}>{r.state}</span>
                   </td>
-                  <td className={styles.muted}>{r.note}</td>
+                  <td className={styles.muted} data-label="Notes">{r.note}</td>
                 </tr>
               ))}
             </tbody>
