@@ -4,6 +4,7 @@
 // derived brief whose sourceHash no longer matches the canonical commitment
 // renders with a stale-translation flag instead of silently disagreeing.
 import type { ClubView } from "@/core/types";
+import { InspectorTrigger } from "./inspector";
 import type { Lang } from "@/core/lang";
 import styles from "../page.module.css";
 
@@ -144,7 +145,12 @@ export function ClubViewCard({
                     )}
                   </td>
                   <td data-label="Status">
-                    <span className={PILL[h.verdict]}>{h.verdict}</span>
+                    <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", justifyContent: "flex-end" }}>
+                      <span className={PILL[h.verdict]}>{h.verdict}</span>
+                      {view.evidence?.[`holding:${h.symbol}`] && (
+                        <InspectorTrigger evidence={view.evidence[`holding:${h.symbol}`]!} label={h.symbol} />
+                      )}
+                    </div>
                   </td>
                 </tr>
               ))}
@@ -177,9 +183,12 @@ export function ClubViewCard({
                   : "This translation is derived from an earlier English version — the canonical English text above is authoritative."}
               </span>
             )}
-            <p className={`${styles.muted} ${styles.hash}`} style={{ marginTop: "var(--sp-3)", fontSize: "var(--fs-xs)" }} dir="ltr">
-              {`briefHash ${brief.briefHash || "—"} — keccak256 of the English canonical; on-chain at proposal time · facts: ${brief.factsHash}`}
-            </p>
+            <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-3)", flexWrap: "wrap" }}>
+              <p className={`${styles.muted} ${styles.hash}`} style={{ fontSize: "var(--fs-xs)", margin: 0, flex: 1 }} dir="ltr">
+                {`briefHash ${brief.briefHash || "—"} — keccak256 of the English canonical; on-chain at proposal time · facts: ${brief.factsHash}`}
+              </p>
+              {view.evidence?.brief && <InspectorTrigger evidence={view.evidence.brief} label="brief commitment" />}
+            </div>
           </div>
         </section>
       )}

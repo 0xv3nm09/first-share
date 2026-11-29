@@ -80,7 +80,7 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
   // multiplier in our own string math (FR-09). The multiplier is never cached.
   // All token reads run in parallel — a club page must render fast on 3G (FR-15).
   const tokens = holdingTokensFor(clubId);
-  const holdings: ClubView["holdings"] = await Promise.all(
+  const built = await Promise.all(
     tokens.map(async (t) => {
       const balances = await readBalances(cfg.rpcUrl, t.token, members.map((m) => m.address as Address));
       const totalUnits = balances.reduce((a, b) => a + b, 0n);
@@ -92,11 +92,14 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
       // review C3: pause state feeds the verdict — PAUSED is now reachable,
       // read from the contract's real pausedFeatures() surface
       const paused = await readPausedFor(t.token, cfg.rpcUrl);
-      return {
+      const shareEquivalentValue =
+        decimals != null ? shareEquivalent(totalUnits.toString(), decimals, multiplier) : "—";
+      const holding = {
         symbol,
         contract: t.token,
-        shareEquivalent:
-          decimals != null ? shareEquivalent(totalUnits.toString(), decimals, multiplier) : "—",
+        unitsTotal: totalUnits.toString(),
+        decimals,
+        shareEquivalent: shareEquivalentValue,
         multiplier: String(multiplier),
         navPrice: market?.navPrice ?? null,
         navUpdatedAt: market?.navUpdatedAt ?? null,
@@ -105,8 +108,22 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
           pausedOnchain: paused ?? undefined,
         }),
       };
+      // evidence assembled where the facts were produced — the drawer renders it
+      const evidence = buildHoldingEvidence({
+        symbol,
+        contract: t.token,
+        members: members.length,
+        unitsTotal: totalUnits.toString(),
+        decimals,
+        multiplier,
+        market,
+        paused,
+      });
+      return { holding, evidence };
     }),
   );
+  const holdings = built.map((b) => b.holding);
+  const evidenceMap = Object.fromEntries(built.map((b) => [`holding:${b.holding.symbol}`, b.evidence]));
 
   // Leading open proposal drives the buy state.
   const open = proposals.filter((p) => p.closesAt * 1000 > now.getTime());
@@ -157,9 +174,96 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
       votes: p.voteCount,
       closesAt: new Date(p.closesAt * 1000).toISOString(),
     })),
+    evidence: evidenceMap,
     canBuy,
     blockedReason,
   };
+}
+
+import type { Evidence } from "./types";
+
+/** Assemble the Inspector bundle for one holding from the facts already produced. */
+function buildHoldingEvidence(i: {
+  symbol: string;
+  contract: Address;
+  members: number;
+  unitsTotal: string;
+  decimals: number | null;
+  multiplier: number;
+  market: MarketToken | undefined;
+  paused: boolean | null;
+}): Evidence {
+  const nav = i.market?.navPrice ?? null;
+  const navAt = i.market?.navUpdatedAt ?? null;
+  const calls: Evidence["calls"] = [
+    {
+      api: "Coinbase Tokenized Stocks API",
+      endpoint: "GET /v1/tokenized-stocks?page_size=500",
+      detail: i.market
+        ? `root record for ${i.symbol}: multiplier ${i.multiplier}, NAV ${nav ?? "none"}, updated ${navAt ?? "never"}`
+        : `no root record — token resolved from the registry only`,
+    },
+    {
+      api: "Base RPC",
+      endpoint: `eth_call balanceOf ×${i.members} (multicall) @ ${i.contract}`,
+      detail: `summed ${i.members} member balances → ${i.unitsTotal} raw units`,
+      link: `https://basescan.org/token/${i.contract}`,
+    },
+    {
+      api: "Base RPC",
+      endpoint: "eth_call pausedFeatures()",
+      detail:
+        i.paused === true
+          ? "paused features present — token refused"
+          : i.paused === false
+            ? "no paused features — token tradeable"
+            : "could not confirm — gate refuses rather than guess",
+    },
+  ];
+  if (i.decimals == null) {
+    calls.push({ api: "Base RPC", endpoint: "eth_call decimals()", detail: "no decimals available — share-equivalent withheld rather than mis-scaled" });
+  } else {
+    calls.push({ api: "Base RPC", endpoint: "eth_call decimals()", detail: `decimals ${i.decimals}${i.market?.decimals == null ? " (read on chain — the API omitted it)" : ""}` });
+  }
+
+  const derivation: Evidence["derivation"] = [
+    { label: "Σ member balances (raw units)", value: i.unitsTotal },
+    { label: "Multiplier (current)", value: String(i.multiplier) },
+    { label: "Decimals", value: i.decimals != null ? String(i.decimals) : "unknown" },
+    {
+      label: "Formula",
+      value:
+        i.decimals != null
+          ? `units × multiplier ÷ 10^decimals = ${i.unitsTotal} × ${i.multiplier} ÷ 10^${i.decimals}`
+          : "withheld — decimals unknown",
+    },
+  ];
+
+  const proofs: Evidence["proofs"] = [
+    {
+      label: "Token contract (B20)",
+      value: i.contract,
+      link: `https://basescan.org/token/${i.contract}`,
+      note: "real ERC-20 issued under Coinbase Onchain SPV Ltd (ADGM)",
+    },
+  ];
+  if (i.market?.navFeedAddress) {
+    proofs.push({
+      label: "Official NAV feed (Chainlink)",
+      value: i.market.navFeedAddress,
+      note: "the reference value above is this feed's last published answer",
+    });
+  } else {
+    proofs.push({
+      label: "Official NAV feed",
+      value: "none configured",
+      note: "no feed → no reference price → the gate refuses a buy for this token",
+    });
+  }
+  if (nav && navAt) {
+    proofs.push({ label: "NAV freshness", value: `${nav} @ ${navAt} (${Math.floor((Date.now() - Date.parse(navAt)) / 3600_000)}h ago, bound 26h)` });
+  }
+  return { subject: `${i.symbol} holding`, calls, derivation, proofs };
 }
 
 export type LeaderRow = { id: string; name: string; lang: string; memberCount: number; buys: number };

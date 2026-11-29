@@ -266,3 +266,152 @@
   font-size: var(--fs-sm);
   white-space: nowrap;
 }
+
+/* ---- The Inspector: bottom sheet on mobile, right drawer on desktop.
+ * The one motion moment in the product (doc 11). ---- */
+.inspectorTrigger {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-size: var(--fs-md);
+  cursor: pointer;
+  line-height: 1;
+}
+
+.inspectorTrigger:hover {
+  color: var(--green-600);
+  border-color: var(--green-300);
+}
+
+.inspectorTrigger:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.inspectorOverlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 13, 12, 0.45);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: flex-end;
+}
+
+.inspectorPanel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  width: min(480px, 100%);
+  max-height: 88vh;
+  overflow-y: auto;
+  padding: var(--sp-4);
+  text-align: left; /* the drawer renders inside table cells — never inherit their alignment */
+  animation: inspector-in var(--dur) var(--ease);
+}
+
+@keyframes inspector-in {
+  from { transform: translateY(12px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+.inspectorHead {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-3);
+}
+
+.inspectorSubject {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-lg);
+}
+
+.inspectorClose {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
+}
+
+.inspectorTabs {
+  display: flex;
+  gap: var(--sp-2);
+  margin-bottom: var(--sp-3);
+}
+
+.inspectorTab,
+.inspectorTabActive {
+  min-height: 40px;
+  padding: var(--sp-1) var(--sp-4);
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--surface);
+  color: var(--text);
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+
+.inspectorTabActive {
+  background: var(--green-800);
+  color: var(--text-invert);
+  border-color: var(--green-800);
+}
+
+.inspectorRow {
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-1);
+}
+
+.inspectorRow:last-of-type {
+  border-bottom: none;
+}
+
+.inspectorApi {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+}
+
+.inspectorLabel {
+  color: var(--text-muted);
+  font-size: var(--fs-xs);
+  text-transform: none;
+}
+
+.inspectorMono {
+  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-size: var(--fs-xs);
+  color: var(--text);
+}
+
+.inspectorDetail {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+.inspectorFoot {
+  margin-top: var(--sp-4);
+  color: var(--text-subtle);
+  font-size: var(--fs-xs);
+}
+
+@media (min-width: 561px) {
+  .inspectorOverlay {
+    align-items: stretch;
+  }
+
+  .inspectorPanel {
+    margin: var(--sp-5);
+    border-radius: var(--r-lg);
+    box-shadow: var(--shadow-2);
+  }
+}

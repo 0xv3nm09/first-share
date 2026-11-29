@@ -8,11 +8,28 @@
 
 export type Verdict = "FRESH" | "STALE" | "PAUSED";
 
+/**
+ * The Inspector's evidence bundle (dashboard spec §9, cut to three tabs per doc 10):
+ * what was called, how the number was derived, and what to verify on chain.
+ * Built server-side from the same facts the view renders — the drawer is a pure
+ * function of this object, no client-side fetching (FR-12 keeps holding).
+ */
+export type Evidence = {
+  subject: string;
+  calls: Array<{ api: string; endpoint: string; detail: string; link?: string }>;
+  derivation: Array<{ label: string; value: string }>;
+  proofs: Array<{ label: string; value: string; link?: string; note?: string }>;
+};
+
 export type ClubView = {
   club: { id: string; name: string; lang: string; memberCount: number };
   holdings: Array<{
     symbol: string;
     contract: `0x${string}`;
+    /** raw summed units behind shareEquivalent — Inspector Derivation input */
+    unitsTotal?: string;
+    /** token decimals as resolved (API or chain) — Inspector Derivation input */
+    decimals?: number | null;
     /** from balanceOfUI — a string, never a float */
     shareEquivalent: string;
     /** WAD */
@@ -31,6 +48,8 @@ export type ClubView = {
     /** identifies the fact set the brief was rendered from (not the commitment) */
     factsHash: string;
   } | null;
+  /** Inspector evidence per subject key: `holding:<SYMBOL>` and `brief` */
+  evidence?: Record<string, Evidence>;
   /** derived non-en rendering; sourceHash must match brief.briefHash or it renders stale-flagged */
   alternate?: {
     lang: string;

@@ -13,7 +13,9 @@
       "multiplier": "1.0005379395763694",
       "navPrice": "129.82480034",
       "navUpdatedAt": "2026-11-20T23:42:40Z",
-      "verdict": "STALE"
+      "verdict": "STALE",
+      "unitsTotal": "3100000",
+      "decimals": 8
     },
     {
       "symbol": "AAPLc",
@@ -22,7 +24,9 @@
       "multiplier": "1.0005003893019802",
       "navPrice": "345.29769685",
       "navUpdatedAt": "2026-11-20T23:12:02Z",
-      "verdict": "STALE"
+      "verdict": "STALE",
+      "unitsTotal": "800000",
+      "decimals": 8
     }
   ],
   "brief": {
@@ -48,5 +52,169 @@
     "body": "کلب کے 14 ممبران نے مل کر انویڈیا کے 0.031 اور ایپل کے 0.008 حصے خریدے ہیں۔ ہر حصہ ہر ممبر کے اپنے والیٹ میں ہے — کلب کے پاس کبھی کسی کا پیسہ نہیں رہتا۔ امریکی مارکیٹ ہفتے کے آخر میں بند ہوتی ہے، اس لیے آخری سرکاری قیمت جمعہ کی ہے اور اب ایک دن سے بھی پرانی ہے۔ سومر کو مارکیٹ کھلنے پر خریداری دوبارہ شروع ہو جائے گی، اور پھر ممبر مل کر ووٹ دیں گے کہ اگلا ڈالر کس کمپنی میں لگے۔",
     "sourceHash": "0x5017160f661586b0ecb9f083e7b7e81ccefe6c0e0cfa443886ac0508a0a3d07d"
   },
-  "replayAt": "2026-11-22T09:00:00Z"
+  "replayAt": "2026-11-22T09:00:00Z",
+  "evidence": {
+    "holding:NVDAc": {
+      "subject": "NVDAc holding",
+      "calls": [
+        {
+          "api": "Coinbase Tokenized Stocks API",
+          "endpoint": "GET /v1/tokenized-stocks?page_size=500",
+          "detail": "root record for NVDAc: multiplier 1.0005379395763694, NAV 129.82480034, updated 2026-11-20T23:42:40Z"
+        },
+        {
+          "api": "Base RPC",
+          "endpoint": "eth_call balanceOf ×14 (multicall) @ 0xb20000000000000000000078ee7ce2fE4908108C",
+          "detail": "summed 14 member balances → 3100000 raw units",
+          "link": "https://basescan.org/token/0xb20000000000000000000078ee7ce2fE4908108C"
+        },
+        {
+          "api": "Base RPC",
+          "endpoint": "eth_call pausedFeatures()",
+          "detail": "no paused features — token tradeable"
+        },
+        {
+          "api": "Base RPC",
+          "endpoint": "eth_call decimals()",
+          "detail": "decimals 8"
+        }
+      ],
+      "derivation": [
+        {
+          "label": "Σ member balances (raw units)",
+          "value": "3100000"
+        },
+        {
+          "label": "Multiplier (current)",
+          "value": "1.0005379395763694"
+        },
+        {
+          "label": "Decimals",
+          "value": "8"
+        },
+        {
+          "label": "Formula",
+          "value": "units × multiplier ÷ 10^decimals = 3100000 × 1.0005379395763694 ÷ 10^8"
+        }
+      ],
+      "proofs": [
+        {
+          "label": "Token contract (B20)",
+          "value": "0xb20000000000000000000078ee7ce2fE4908108C",
+          "link": "https://basescan.org/token/0xb20000000000000000000078ee7ce2fE4908108C",
+          "note": "real ERC-20 issued under Coinbase Onchain SPV Ltd (ADGM)"
+        },
+        {
+          "label": "Official NAV feed (Chainlink)",
+          "value": "captured from GET /nav-feeds at replay time",
+          "note": "the reference value above is that feed's last published answer"
+        },
+        {
+          "label": "NAV freshness",
+          "value": "129.82480034 @ 2026-11-20T23:42:40Z (bound 26h)"
+        }
+      ]
+    },
+    "holding:AAPLc": {
+      "subject": "AAPLc holding",
+      "calls": [
+        {
+          "api": "Coinbase Tokenized Stocks API",
+          "endpoint": "GET /v1/tokenized-stocks?page_size=500",
+          "detail": "root record for AAPLc: multiplier 1.0005003893019802, NAV 345.29769685, updated 2026-11-20T23:12:02Z"
+        },
+        {
+          "api": "Base RPC",
+          "endpoint": "eth_call balanceOf ×14 (multicall) @ 0xb200000000000000000000C2e324d24d7eEcd1fb",
+          "detail": "summed 14 member balances → 800000 raw units",
+          "link": "https://basescan.org/token/0xb200000000000000000000C2e324d24d7eEcd1fb"
+        },
+        {
+          "api": "Base RPC",
+          "endpoint": "eth_call pausedFeatures()",
+          "detail": "no paused features — token tradeable"
+        },
+        {
+          "api": "Base RPC",
+          "endpoint": "eth_call decimals()",
+          "detail": "decimals 8"
+        }
+      ],
+      "derivation": [
+        {
+          "label": "Σ member balances (raw units)",
+          "value": "800000"
+        },
+        {
+          "label": "Multiplier (current)",
+          "value": "1.0005003893019802"
+        },
+        {
+          "label": "Decimals",
+          "value": "8"
+        },
+        {
+          "label": "Formula",
+          "value": "units × multiplier ÷ 10^decimals = 800000 × 1.0005003893019802 ÷ 10^8"
+        }
+      ],
+      "proofs": [
+        {
+          "label": "Token contract (B20)",
+          "value": "0xb200000000000000000000C2e324d24d7eEcd1fb",
+          "link": "https://basescan.org/token/0xb200000000000000000000C2e324d24d7eEcd1fb",
+          "note": "real ERC-20 issued under Coinbase Onchain SPV Ltd (ADGM)"
+        },
+        {
+          "label": "Official NAV feed (Chainlink)",
+          "value": "captured from GET /nav-feeds at replay time",
+          "note": "the reference value above is that feed's last published answer"
+        },
+        {
+          "label": "NAV freshness",
+          "value": "345.29769685 @ 2026-11-20T23:12:02Z (bound 26h)"
+        }
+      ]
+    },
+    "brief": {
+      "subject": "Committee brief commitment",
+      "calls": [
+        {
+          "api": "Vultr committee",
+          "endpoint": "chat/completions (Scout → Explainer)",
+          "detail": "prose only — no model output reaches a transaction (FR-12)"
+        },
+        {
+          "api": "core/hash.ts",
+          "endpoint": "keccak256(toHex('en\\n<title>\\n<body>'))",
+          "detail": "canonical English text hashed; translations share this hash"
+        }
+      ],
+      "derivation": [
+        {
+          "label": "Preimage",
+          "value": "en\\n<title>\\n<body>"
+        },
+        {
+          "label": "briefHash",
+          "value": "0x5017160f661586b0ecb9f083e7b7e81ccefe6c0e0cfa443886ac0508a0a3d07d"
+        },
+        {
+          "label": "On-chain use",
+          "value": "propose(clubId, token, briefHash) fixes the commitment at proposal time"
+        }
+      ],
+      "proofs": [
+        {
+          "label": "Recompute it yourself",
+          "value": "keccak256 over the English title and body above — any byte changed and the hash stops matching"
+        },
+        {
+          "label": "Registry",
+          "value": "ClubRegistry.propose — deploy address pending (G3)",
+          "note": "demo replay: the commitment machinery is live in code, the address arrives with deploy"
+        }
+      ]
+    }
+  }
 }
