@@ -110,15 +110,6 @@ describe("runCommittee — hallucinated symbols never reach a user", () => {
     expect(calls).toBe(2); // scout + explainer only
   });
 
-  it("T-L5: a localiser that changes a figure is rejected — English is served", async () => {
-    const facts = buildFactSet([NVDA, KO], "en");
-    const scout = JSON.stringify([{ symbol: "NVDAc", reason: "r" }]);
-    const brief = "NVIDIA Corporation makes chips. Reference value 129.82. Risks exist.";
-    const badTranslation = "انویڈیا چپ بناتی ہے۔ سرکاری قیمت 999.99 ہے۔";
-    const resUr = await runCommittee(facts, { cfg: CFG, fetcher: fakeModel([scout, brief, badTranslation]), lang: "ur" });
-    expect(resUr.brief.lang).toBe("en"); // degraded to the canonical, never to a wrong figure
-    expect(resUr.brief.body).toBe(brief);
-  });
 
   it("a model outage degrades to the template brief — never nothing", async () => {
     const facts = buildFactSet([NVDA], "en");
@@ -137,19 +128,9 @@ describe("templateBrief — English canonical, derivations share the commitment 
     expect(b.body).toContain("129.82");
     expect(b.body).toContain("1.0005");
   });
-  it("T-L6: the Urdu rendering is a static template, still no model", () => {
-    const facts = buildFactSet([NVDA], "en");
-    const b = templateBrief(facts, "ur");
-    expect(b.lang).toBe("ur");
-    expect(b.body).toContain("129.82");
-    expect(b.body).toContain("1.0005");
-  });
-  it("T-L7: briefHash is identical under both languages — it commits to the EN canonical", () => {
+  it("T-L7: briefHash is the real keccak256 of the canonical preimage", () => {
     const facts = buildFactSet([NVDA], "en");
     const en = templateBrief(facts, "en");
-    const ur = templateBrief(facts, "ur");
-    expect(en.briefHash).toBe(ur.briefHash);
-    // and it is the real keccak256 of the canonical preimage
     expect(en.briefHash).toBe(briefHashOf({ title: en.title, body: en.body }));
   });
 });

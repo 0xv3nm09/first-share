@@ -5,18 +5,16 @@
 // in the wagmi config — never creates new connector instances at render time.
 import { useConnect, useAccount } from "wagmi";
 import { useState } from "react";
-import type { Lang } from "@/core/lang";
 
-export function ConnectButton({ lang, className }: { lang: Lang; className?: string }) {
+export function ConnectButton({ className }: { className?: string }) {
   const { isConnected, address } = useAccount();
   const { connect, connectors } = useConnect();
   const [busy, setBusy] = useState(false);
-  const ur = lang === "ur";
 
   if (isConnected) {
     return (
       <span className={className} style={{ fontSize: "var(--fs-xs)", color: "var(--text-muted)" }}>
-        {ur ? "والیٹ جڑا ہوا" : "Wallet connected"} · {address?.slice(0, 6)}…{address?.slice(-4)}
+        {"Wallet connected"} · {address?.slice(0, 6)}…{address?.slice(-4)}
       </span>
     );
   }
@@ -34,7 +32,7 @@ export function ConnectButton({ lang, className }: { lang: Lang; className?: str
         }
       }}
     >
-      {busy ? "…" : ur ? "والیٹ جوڑیں" : "Connect wallet"}
+      {busy ? "…" : "Connect wallet"}
     </button>
   );
 }

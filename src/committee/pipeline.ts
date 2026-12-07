@@ -264,7 +264,7 @@ export async function runCommittee(
         return {
           brief: {
             lang,
-            title: lang === "ur" ? `${top.symbol} — کلب نے یہ کیوں چنا؟` : `${top.symbol} — club brief`,
+            title: `${top.symbol} — club brief`,
             body: localised,
             briefHash, // the commitment is to the EN canonical, not the rendering (T-L7)
             factsHash: factsHashOf(facts),

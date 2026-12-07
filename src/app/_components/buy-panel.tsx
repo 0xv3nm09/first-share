@@ -28,17 +28,6 @@ type Props = {
   lang: Lang;
 };
 
-const UR = {
-  affirmTitle: "خریداری سے پہلے تصدیق",
-  affirmBody:
-    "میں تصدیق کرتا/کرتی ہوں کہ میں امریکی شہری نہیں اور کسی ایسی ملک میں نہیں رہتا جہاں یہ مصنوعات دستیاب نہیں۔ میں سمجھتا/سمجھتی ہوں کہ یہ سرمایہ کاری کا خطرہ ہے اور اصل حصے میرے اپنے والیٹ میں آئیں گے۔",
-  affirm: "میں تصدیق کرتا/کرتی ہوں",
-  buy: "1 ڈالر کا حصہ خریدیں",
-  sending: "لین دین ہو رہا ہے…",
-  done: "مبارک ہو — حصہ آپ کے والیٹ میں ہے!",
-  connectFirst: "پہلے والیٹ جوڑیں",
-};
-
 const EN = {
   affirmTitle: "One check before your first buy",
   affirmBody:
@@ -58,7 +47,7 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
-  const t = lang === "ur" ? UR : EN;
+  const t = EN;
 
   async function buy() {
     if (!address) return;
@@ -142,7 +131,7 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
         <>
           {!isConnected ? (
             <>
-              <ConnectButton lang={lang} />
+              <ConnectButton />
               <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }} dir="ltr">{t.connectFirst}</span>
             </>
           ) : (
@@ -159,33 +148,27 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
       )}
       {blockedReason === "NO_REFERENCE_PRICE" && (
         <span lang={lang} className="btn__reason">
-          {lang === "ur"
-            ? "کلب صرف وہی حصے خریدتا ہے جن کی سرکاری فیڈ ہو — اس کی فیڈ ابھی نہیں آئی۔"
-            : "The club only buys stocks it can price from an official feed — this one has no feed yet."}
+          {"The club only buys stocks it can price from an official feed — this one has no feed yet."}
         </span>
       )}
       {blockedReason === "STALE_FEED" && (
         <span lang={lang} className="btn__reason">
-          {lang === "ur"
-            ? "امریکی مارکیٹ بند ہے — آخری قیمت جمعہ کی ہے۔ سومر کو دوبارہ کوشش کریں۔"
-            : "The US market is closed — the last official price is from Friday. Try again Monday."}
+          {"The US market is closed — the last official price is from Friday. Try again Monday."}
         </span>
       )}
       {blockedReason === "PAUSED" && (
         <span lang={lang} className="btn__reason">
-          {lang === "ur" ? "یہ حصہ عارضی طور پر روکا گیا ہے۔" : "This token is temporarily paused."}
+          {"This token is temporarily paused."}
         </span>
       )}
       {blockedReason === "PAUSE_UNKNOWN" && (
         <span lang={lang} className="btn__reason">
-          {lang === "ur"
-            ? "ہم ابھی پاز اسٹیٹ کی تصدیق نہیں کر سکے — خریداری روکی ہوئی ہے۔ شک میں رک جانا محفوظ ہے۔"
-            : "We could not verify the pause state just now — the buy is held. Refusing in doubt is the safe direction."}
+          {"We could not verify the pause state just now — the buy is held. Refusing in doubt is the safe direction."}
         </span>
       )}
       {blockedReason === "NO_LIQUIDITY" && (
         <span lang={lang} className="btn__reason">
-          {lang === "ur" ? "ابھی اتنی خریداری کے لیے مارکیٹ تیار نہیں ہے۔" : "Not enough liquidity right now for this size."}
+          {"Not enough liquidity right now for this size."}
         </span>
       )}
       {error && <span lang={lang} className="btn__reason">{error}</span>}

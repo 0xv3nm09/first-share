@@ -19,7 +19,7 @@ contract ClubRegistryTest is Test {
 
     function test_CreateClub_MakesCreatorAMember() public {
         vm.prank(alice);
-        uint256 id = reg.createClub("Lahore Students", "ur");
+        uint256 id = reg.createClub("First Share Club", "en");
 
         assertEq(id, 0);
         assertEq(reg.clubCount(), 1);
@@ -41,14 +41,14 @@ contract ClubRegistryTest is Test {
 
     function test_CreateClub_RevertsOnBadLang() public {
         vm.expectRevert(ClubRegistry.BadLang.selector);
-        reg.createClub("Lahore Students", "");
+        reg.createClub("First Share Club", "");
     }
 
     // ---- join ----
 
     function test_Join_IncrementsMemberCount() public {
         vm.prank(alice);
-        uint256 id = reg.createClub("Lahore Students", "ur");
+        uint256 id = reg.createClub("First Share Club", "en");
 
         vm.prank(bob);
         reg.join(id);
@@ -59,7 +59,7 @@ contract ClubRegistryTest is Test {
 
     function test_Join_RevertsIfAlreadyMember() public {
         vm.prank(alice);
-        uint256 id = reg.createClub("Lahore Students", "ur");
+        uint256 id = reg.createClub("First Share Club", "en");
 
         vm.prank(alice);
         vm.expectRevert(ClubRegistry.AlreadyMember.selector);
@@ -75,7 +75,7 @@ contract ClubRegistryTest is Test {
 
     function test_Propose_RecordsProposal() public {
         vm.startPrank(alice);
-        uint256 id = reg.createClub("Lahore Students", "ur");
+        uint256 id = reg.createClub("First Share Club", "en");
         uint256 pid = reg.propose(id, token, keccak256("brief"));
         vm.stopPrank();
 
@@ -89,7 +89,7 @@ contract ClubRegistryTest is Test {
 
     function test_Propose_RevertsIfNotMember() public {
         vm.prank(alice);
-        uint256 id = reg.createClub("Lahore Students", "ur");
+        uint256 id = reg.createClub("First Share Club", "en");
 
         vm.prank(bob);
         vm.expectRevert(ClubRegistry.NotMember.selector);
@@ -98,7 +98,7 @@ contract ClubRegistryTest is Test {
 
     function test_Propose_RevertsOnZeroToken() public {
         vm.startPrank(alice);
-        uint256 id = reg.createClub("Lahore Students", "ur");
+        uint256 id = reg.createClub("First Share Club", "en");
         vm.expectRevert(ClubRegistry.ZeroToken.selector);
         reg.propose(id, address(0), bytes32(0));
         vm.stopPrank();
@@ -108,7 +108,7 @@ contract ClubRegistryTest is Test {
 
     function test_Vote_CountsOnce() public {
         vm.startPrank(alice);
-        uint256 id  = reg.createClub("Lahore Students", "ur");
+        uint256 id  = reg.createClub("First Share Club", "en");
         uint256 pid = reg.propose(id, token, bytes32(0));
         reg.vote(pid);
         vm.stopPrank();
@@ -119,7 +119,7 @@ contract ClubRegistryTest is Test {
 
     function test_Vote_RevertsOnDoubleVote() public {
         vm.startPrank(alice);
-        uint256 id  = reg.createClub("Lahore Students", "ur");
+        uint256 id  = reg.createClub("First Share Club", "en");
         uint256 pid = reg.propose(id, token, bytes32(0));
         reg.vote(pid);
 
@@ -130,7 +130,7 @@ contract ClubRegistryTest is Test {
 
     function test_Vote_RevertsForNonMember() public {
         vm.startPrank(alice);
-        uint256 id  = reg.createClub("Lahore Students", "ur");
+        uint256 id  = reg.createClub("First Share Club", "en");
         uint256 pid = reg.propose(id, token, bytes32(0));
         vm.stopPrank();
 
@@ -141,7 +141,7 @@ contract ClubRegistryTest is Test {
 
     function test_Vote_RevertsAfterWindow() public {
         vm.startPrank(alice);
-        uint256 id  = reg.createClub("Lahore Students", "ur");
+        uint256 id  = reg.createClub("First Share Club", "en");
         uint256 pid = reg.propose(id, token, bytes32(0));
         vm.stopPrank();
 
@@ -158,7 +158,7 @@ contract ClubRegistryTest is Test {
         vm.assume(voter != address(0) && voter != alice);
 
         vm.startPrank(alice);
-        uint256 id  = reg.createClub("Lahore Students", "ur");
+        uint256 id  = reg.createClub("First Share Club", "en");
         uint256 pid = reg.propose(id, token, bytes32(0));
         vm.stopPrank();
 

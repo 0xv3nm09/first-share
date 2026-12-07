@@ -53,16 +53,16 @@ describe("indexer db — replay-safe upserts", () => {
     const buys = db.prepare("SELECT COUNT(*) AS n FROM buys").get() as { n: number };
     expect(buys.n).toBe(1);
 
-    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "ur", title: "t", body: "b", factsHash: "f", createdAt: 1, briefHash: "0xh1" });
-    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "ur", title: "t2", body: "b2", factsHash: "f2", createdAt: 2, briefHash: "0xh1", sourceHash: "0xh1" });
-    expect(getBrief(db, 0, "NVDAc", "ur")!.title).toBe("t2");
+    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "en", title: "t", body: "b", factsHash: "f", createdAt: 1, briefHash: "0xh1" });
+    upsertBrief(db, { clubId: 0, symbol: "NVDAc", lang: "en", title: "t2", body: "b2", factsHash: "f2", createdAt: 2, briefHash: "0xh1", sourceHash: "0xh1" });
+    expect(getBrief(db, 0, "NVDAc", "en")!.title).toBe("t2");
     expect(getBrief(db, 0, "NVDAc", "en")).toBeNull();
   });
 
   it("leaderboard orders by member count", () => {
     const db = getTestDb();
     upsertClub(db, { id: 0, name: "A", lang: "en", creator: "0xa", createdAt: 1, memberCount: 5 });
-    upsertClub(db, { id: 1, name: "B", lang: "ur", creator: "0xb", createdAt: 2, memberCount: 14 });
+    upsertClub(db, { id: 1, name: "B", lang: "en", creator: "0xb", createdAt: 2, memberCount: 14 });
     const rows = listClubs(db);
     expect(rows[0]!.id).toBe(1);
   });

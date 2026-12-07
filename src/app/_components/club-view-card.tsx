@@ -39,30 +39,24 @@ function fmtWhen(iso: string): string {
   return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}, ${hh}:${mm} UTC`;
 }
 
-const REASONS: Record<string, { en: string; ur: string }> = {
+const REASONS: Record<string, { en: string }> = {
   NO_REFERENCE_PRICE: {
     en: "The club only buys stocks it can price from an official feed — {sym} has no feed yet. When Coinbase publishes one, this unlocks.",
-    ur: "کلب صرف وہی حصے خریدتا ہے جن کی سرکاری فیڈ سے قیمت معلوم ہو۔ {sym} کی فیڈ ابھی نہیں آئی — جب آئے گی تو یہ کھل جائے گا۔",
   },
   STALE_FEED: {
     en: "The US market is closed for the weekend. The last official price is {h} hours old. Buying reopens Monday.",
-    ur: "امریکی مارکیٹ ہفتے کے آخر میں بند ہے۔ آخری سرکاری قیمت {h} گھنٹے پرانی ہے۔ سومر کو مارکیٹ کھلنے پر خریداری دوبارہ شروع ہو جائے گی۔",
   },
   PAUSED: {
     en: "This token is temporarily paused.",
-    ur: "یہ حصہ عارضی طور پر روکا گیا ہے۔",
   },
   PAUSE_UNKNOWN: {
     en: "We could not verify this token's pause state just now — buying is held until we can. This is the safe direction: we refuse rather than guess.",
-    ur: "ہم ابھی یہ تصدیق نہیں کر سکے کہ یہ حصہ روکا گیا ہے یا نہیں — اس لیے خریداری روکی ہوئی ہے۔ یہ محفوظ سمت ہے: شک میں رک جانا۔",
   },
   INELIGIBLE: {
     en: "One confirmation is required before your first buy.",
-    ur: "خریداری سے پہلے تصدیق ضروری ہے۔",
   },
   NO_LIQUIDITY: {
     en: "Not enough liquidity right now for this size.",
-    ur: "ابھی اتنی خریداری کے لیے مارکیٹ تیار نہیں ہے۔",
   },
 };
 
@@ -78,7 +72,6 @@ export function ClubViewCard({
   const oldestNav = view.holdings
     .map((h) => (h.navUpdatedAt ? ageHours(h.navUpdatedAt, now) : Infinity))
     .reduce((a, b) => Math.max(a, b), 0);
-  const ur = lang === "ur";
 
   // the brief in the resolved language, with the stale-derivation check (T-L7)
   const brief =
@@ -157,7 +150,7 @@ export function ClubViewCard({
               {view.holdings.length === 0 && (
                 <tr>
                   <td colSpan={5} className={styles.muted}>
-                    {ur ? "کلب نے ابھی خریداری شروع نہیں کی" : "The club has not bought its first share yet"}
+                    {"The club has not bought its first share yet"}
                   </td>
                 </tr>
               )}
@@ -178,9 +171,7 @@ export function ClubViewCard({
             </p>
             {translationStale && (
               <span className={styles.staleTranslation} lang={lang}>
-                {lang === "ur"
-                  ? "یہ ترجمہ انگریزی متن کے پرانے ورژن سے ہے — اصل انگریزی متن معیاری ہے۔"
-                  : "This translation is derived from an earlier English version — the canonical English text above is authoritative."}
+                {"This translation is derived from an earlier English version — the canonical English text above is authoritative."}
               </span>
             )}
             <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-3)", flexWrap: "wrap" }}>
@@ -216,11 +207,11 @@ export function ClubViewCard({
         <h2 className={styles.sectionTitle}>Buy $1 of the club&apos;s pick</h2>
         <div className={styles.card + " " + styles.buyPanel}>
           <button className="btn btn--primary" disabled aria-disabled>
-            {view.canBuy ? "Buy $1" : ur ? "خریداری اس وقت بند ہے" : "Buying is disabled right now"}
+            {view.canBuy ? "Buy $1" : "Buying is disabled right now"}
           </button>
           {view.blockedReason && (
-            <span lang={ur ? "ur" : "en"} className="btn__reason">
-              {(REASONS[view.blockedReason]?.[ur ? "ur" : "en"] ?? "")
+            <span lang="en" className="btn__reason">
+              {(REASONS[view.blockedReason]?.en ?? "")
                 .replace("{h}", Number.isFinite(oldestNav) ? Math.floor(oldestNav).toString() : "—")
                 .replace("{sym}", view.proposals[0]?.symbol ?? view.holdings[0]?.symbol ?? "this token")}
             </span>

@@ -1,5 +1,5 @@
 /* Hissa design tokens
- * Built for cheap Android screens in bright sunlight, and for Urdu/Arabic script.
+ * Built for cheap Android screens in bright sunlight.
  * Every status colour in the product reads from a semantic token here — never ad-hoc hex.
  * Contrast targets: >=4.5:1 body, >=7:1 small print. Verified against --bg.
  */
@@ -85,11 +85,8 @@
   --fs-2xl: 1.728rem;   /* 27.6px */
   --fs-3xl: 2.074rem;   /* 33.2px */
 
-  /* Latin line-height vs Nastaliq/Arabic script, which needs far more room.
-   * Apply --lh-script on [lang="ur"], [lang="ar"], [lang="fa"]. */
   --lh-tight:  1.25;
   --lh-body:   1.5;
-  --lh-script: 1.75;
 
   --fw-regular: 400;
   --fw-medium:  500;
@@ -165,15 +162,6 @@
   --focus-ring: 0 0 0 3px var(--green-700);
 }
 
-/* ---- Script handling. Urdu is the first-class case, not an afterthought. ---- */
-[lang="ur"], [lang="ar"], [lang="fa"] {
-  line-height: var(--lh-script);
-  direction: rtl;
-  text-align: right;
-  /* Nastaliq where available, falling back to a readable Naskh. */
-  font-family: "Noto Nastaliq Urdu", "Noto Naskh Arabic", system-ui, sans-serif;
-  font-size: calc(var(--fs-md) * 1.0625); /* Urdu reads small at matched px */
-}
 
 /* ---- Verdict pills. The most important component in the product:
  * this is how a member learns the market is shut. ---- */

@@ -62,7 +62,7 @@ export default function CreatePage() {
         <div className={styles.card + " " + styles.buyPanel}>
           {!isConnected ? (
             <>
-              <ConnectButton lang="en" />
+              <ConnectButton />
               <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }}>
                 Connect with a passkey — no seed phrase.
               </span>

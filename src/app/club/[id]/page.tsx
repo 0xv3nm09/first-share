@@ -48,10 +48,8 @@ export default async function ClubPage({ params, searchParams }: Props) {
   }
 
   const lang = resolveLang({ query: sp.lang });
-  const ur = lang === "ur";
   // the toggle's second option is the club's OTHER language — a constant, never
-  // swapped with the current one (swapping rendered "English · English" in Urdu view)
-  const toggleAlt = (view.alternate?.lang ?? alternateFor(view.club.lang, "en")) as Lang | null;
+  const toggleAlt = (view.alternate?.lang ?? alternateFor()) as Lang | null;
 
   // a replayed fixture renders as of the moment it was captured, not the wall clock
   const shownAt = demo && view.replayAt ? new Date(view.replayAt) : now;
@@ -63,7 +61,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
     : null;
 
   return (
-    <main className={styles.page} lang={lang} dir={ur ? "rtl" : "ltr"}>
+    <main className={styles.page} lang={lang} dir={"ltr"}>
       <header className={styles.header}>
         <p className={styles.brand}>Hissa</p>
         <h1 className={styles.clubName}>{view.club.name}</h1>
@@ -77,13 +75,13 @@ export default async function ClubPage({ params, searchParams }: Props) {
       <ClubViewCard view={view} now={shownAt} lang={lang} />
 
       <section>
-        <h2 className={styles.sectionTitle}>{ur ? "کارروائی" : "Act"}</h2>
+        <h2 className={styles.sectionTitle}>{"Act"}</h2>
         <div className={styles.card + " " + styles.buyPanel}>
           <ClubActions
             registryAddress={registryAddress}
             clubId={viewId}
             isMember={false}
-            lang={ur ? "ur" : "en"}
+            lang="en"
             briefHash={view.brief?.briefHash ?? null}
             briefSymbol={briefSymbol}
             briefToken={
@@ -97,7 +95,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
       </section>
 
       <section>
-        <h2 className={styles.sectionTitle}>{ur ? "خریداری پر عمل" : "Execute the buy"}</h2>
+        <h2 className={styles.sectionTitle}>{"Execute the buy"}</h2>
         <div className={styles.card}>
           <BuyPanel
             symbol={view.proposals.sort((a, b) => b.votes - a.votes)[0]?.symbol ?? view.holdings[0]?.symbol ?? null}
@@ -105,7 +103,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
             blockedReason={view.blockedReason}
             registryConfigured={!demo}
             clubId={viewId}
-            lang={ur ? "ur" : "en"}
+            lang="en"
           />
         </div>
       </section>

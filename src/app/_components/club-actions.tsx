@@ -38,7 +38,6 @@ export function ClubActions({
   registryAddress,
   clubId,
   isMember,
-  lang,
   briefHash,
   briefSymbol,
   briefToken,
@@ -51,8 +50,6 @@ export function ClubActions({
   const [joined, setJoined] = useState(isMember);
   const [voted, setVoted] = useState<Record<string, boolean>>({});
   const code = builderCodePublic();
-
-  const ur = lang === "ur";
 
   async function write(label: string, functionName: "join" | "vote" | "propose", args: readonly unknown[]) {
     if (!registryAddress) return;
@@ -83,11 +80,9 @@ export function ClubActions({
   if (!isConnected) {
     return (
       <div className={styles.buyPanel}>
-        <ConnectButton lang={ur ? "ur" : "en"} />
+        <ConnectButton />
         <span className={styles.muted} style={{ fontSize: "var(--fs-xs)", unicodeBidi: "plaintext" }}>
-          {ur
-            ? "جوڑنے کے بعد شامل ہوں، ووٹ دیں، خریداری کریں — ہر عمل ایک attributed لین دین ہے۔"
-            : "Connect to join, vote, and buy — every action is one attributed transaction."}
+          {"Connect to join, vote, and buy — every action is one attributed transaction."}
         </span>
       </div>
     );
@@ -97,12 +92,10 @@ export function ClubActions({
     return (
       <div className={styles.buyPanel}>
         <button className="btn btn--secondary" disabled aria-disabled>
-          {ur ? "کلب رجسٹری ابھی تعینات نہیں ہوئی" : "Registry not deployed yet"}
+          {"Registry not deployed yet"}
         </button>
         <span className="btn__reason">
-          {ur
-            ? "ڈیمو موڈ: رجسٹری Base پر تعینات ہونے کے بعد جوڑنا اور ووٹ دینا حقیقی لین دین بن جائے گا۔"
-            : "Demo mode: once ClubRegistry is deployed on Base, these become real attributed transactions."}
+          {"Demo mode: once ClubRegistry is deployed on Base, these become real attributed transactions."}
         </span>
       </div>
     );
@@ -114,10 +107,10 @@ export function ClubActions({
     <div className={styles.buyPanel}>
       {!joined ? (
         <button className="btn btn--primary" disabled={busy != null} onClick={() => write("join", "join", [BigInt(clubId)])}>
-          {busy === "join" ? "…" : ur ? "کلب میں شامل ہوں" : `Join club #${clubId}`}
+          {busy === "join" ? "…" : `Join club #${clubId}`}
         </button>
       ) : (
-        <span className={styles.muted}>{ur ? "آپ اس کلب کے رکن ہیں" : "You are a member"}</span>
+        <span className={styles.muted}>{"You are a member"}</span>
       )}
 
       {joined && openProposals.length > 0 && (
@@ -132,7 +125,7 @@ export function ClubActions({
                 disabled={busy != null || voted[p.id]}
                 onClick={() => write(p.id, "vote", [BigInt(p.id)])}
               >
-                {voted[p.id] ? (ur ? "ووٹ دے دیا" : "Voted") : ur ? "ووٹ دیں" : "Vote"}
+                {voted[p.id] ? ("Voted") : "Vote"}
               </button>
             </div>
           ))}
@@ -150,16 +143,12 @@ export function ClubActions({
         >
           {busy === "propose"
             ? "…"
-            : ur
-              ? `${briefSymbol ?? ""} تجویز کریں`
               : `Propose ${briefSymbol ?? "next buy"} for the club`}
         </button>
       )}
       {joined && !canPropose && (
         <span className={styles.muted} style={{ fontSize: "var(--fs-xs)", unicodeBidi: "plaintext" }}>
-          {ur
-            ? "تجویز دینے کے لیے پہلے کمیٹی کا مختصر جائزہ درکار ہے — وہی متن جس کا ہیش چین پر لگے گا۔"
-            : "Proposing needs the committee brief first — the proposal commits to its hash on-chain."}
+          {"Proposing needs the committee brief first — the proposal commits to its hash on-chain."}
         </span>
       )}
 

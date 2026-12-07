@@ -3,12 +3,11 @@
 // Deliberately NOT falling back to the club's language or Accept-Language.
 
 export const DEFAULT_LANG = "en" as const;
-export const SUPPORTED = ["en", "ur"] as const;
+export const SUPPORTED = ["en"] as const;
 export type Lang = (typeof SUPPORTED)[number];
 
 export const NATIVE_NAME: Record<Lang, string> = {
   en: "English",
-  ur: "اردو",
 };
 
 export function isSupported(x: string | null | undefined): x is Lang {
@@ -28,7 +27,7 @@ export function resolveLang(input: { query?: string | null; saved?: string | nul
 }
 
 /** The club's own language, offered as the toggle's second option when it differs. */
-export function alternateFor(clubLang: string, current: Lang): Lang | null {
-  if (isSupported(clubLang) && clubLang !== current) return clubLang;
-  return current === "en" ? null : "en";
+export function alternateFor(): Lang | null {
+  // Single-language product. Kept so callers need no change.
+  return null;
 }
