@@ -11,7 +11,10 @@ Zero to running. Everything here works with **no credentials** — that is the p
 ## 1. Install and run
 
 ```bash
+make setup           # npm install + fetches forge-std for the contracts
+# or by hand:
 npm install          # ~60s
+cd contracts && forge install foundry-rs/forge-std --no-git && cd ..
 cp .env.example .env.local   # already done if .env.local exists
 npm run dev          # http://localhost:3000
 ```

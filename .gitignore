@@ -46,3 +46,6 @@ contracts/out/
 contracts/cache/
 hissa-indexer.db
 .env.local
+
+# stale foundry submodule config — superseded by `make setup`
+.gitmodules
