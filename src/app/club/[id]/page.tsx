@@ -22,8 +22,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   // FR-13 — shareable URL with a preview card (the OG image route draws it)
   return {
-    title: `Hissa club #${id}`,
-    openGraph: { title: `Hissa club #${id}`, description: "A shareholders' club on Base mainnet." },
+    title: `First Share club #${id}`,
+    openGraph: { title: `First Share club #${id}`, description: "A shareholders' club on Base mainnet." },
   };
 }
 
@@ -32,7 +32,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const now = new Date();
   const demo = isDemoMode();
-  // demo mode serves the seeded fixture for its string id ("demo-first-share");
+  // demo mode serves the seeded fixture for its string id ("demo-dollar-club");
   // live mode requires a numeric club id from the registry
   const clubId = Number(id);
   if (!demo && (!Number.isInteger(clubId) || clubId < 0)) notFound();
@@ -63,7 +63,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   return (
     <main className={styles.page} lang={lang} dir={"ltr"}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa</p>
+        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>{view.club.name}</h1>
         <p className={styles.clubMeta} dir="ltr">
           {memberCount} members · {view.holdings.length} holdings · every share sits in a member&apos;s own wallet

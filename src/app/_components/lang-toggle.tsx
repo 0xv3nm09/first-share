@@ -17,7 +17,7 @@ export function LangToggle({
   if (!alternate) return null;
   function set(lang: Lang) {
     try {
-      localStorage.setItem("hissa.lang", lang);
+      localStorage.setItem("first-share.lang", lang);
     } catch {
       // private mode — the URL param still carries it
     }

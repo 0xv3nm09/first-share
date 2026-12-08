@@ -217,7 +217,7 @@ export function ClubViewCard({
             </span>
           )}
           <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }} dir="ltr">
-            Hissa never holds your money. Tokens land in your own wallet; the club&apos;s holdings are the sum of its
+            First Share never holds your money. Tokens land in your own wallet; the club&apos;s holdings are the sum of its
             members.
           </span>
         </div>

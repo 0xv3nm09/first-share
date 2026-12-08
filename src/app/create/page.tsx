@@ -52,7 +52,7 @@ export default function CreatePage() {
   return (
     <main className={styles.page} lang="en">
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa</p>
+        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>Start a club</h1>
         <p className={styles.clubMeta}>
           A city, a language, a workplace, a university. The club holds no funds — members do.

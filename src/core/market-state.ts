@@ -1,4 +1,4 @@
-// Market-state core — the deterministic heart of Hissa (workbook §2, §8, §20).
+// Market-state core — the deterministic heart of First Share (workbook §2, §8, §20).
 //
 // FR-12 boundary (enforced by eslint): this file imports NO LLM client, ever.
 // Code owns the facts; models only write prose about them.

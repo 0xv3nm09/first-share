@@ -11,7 +11,7 @@ import type { ReactNode } from "react";
 const config = createConfig({
   chains: [base],
   connectors: [
-    baseAccount({ appName: "Hissa" }),
+    baseAccount({ appName: "First Share" }),
     injected({ shimDisconnect: true }),
   ],
   transports: {

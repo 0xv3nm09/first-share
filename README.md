@@ -1,10 +1,10 @@
-# Hissa — حصّہ
+# First Share — حصّہ
 
 **Shareholder clubs for people who were never allowed to be shareholders.**
 
 A club — a city, a language, a workplace — collectively accumulates real tokenized-stock
 holdings on Base mainnet. Members contribute from $1 in USDC, propose and vote on the next
-buy, and each member executes from **their own wallet into their own wallet**. Hissa never
+buy, and each member executes from **their own wallet into their own wallet**. First Share never
 holds anyone's money: the club's holdings are the verifiable, multiplier-true sum of its
 members' onchain balances.
 

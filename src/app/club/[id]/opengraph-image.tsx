@@ -42,7 +42,7 @@ export default async function Image({ params }: { params: Promise<{ id: string }
         }}
       >
         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 0 }}>Hissa</div>
+          <div style={{ fontSize: 30, fontWeight: 700, letterSpacing: 0 }}>First Share</div>
           <div style={{ fontSize: 24, opacity: 0.8 }}>Base mainnet</div>
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>

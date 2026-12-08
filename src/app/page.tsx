@@ -17,14 +17,13 @@ export default function Home() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa</p>
+        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>
-          Own a share of the world, together, from $1.
+          Buy real shares together, from $1.
         </h1>
         <p className={styles.clubMeta}>
-          A club — a city, a language, a workplace — buys real tokenized stocks on Base mainnet. Members decide; each
-          buys from their own wallet; Hissa never holds the money. Every action is an onchain, Builder-Code-attributed
-          transaction.
+          A club is any group: friends, a team, a community. The club votes on what to buy. Each member buys from
+          their own wallet, and the shares stay there. First Share never holds anyone&rsquo;s money.
         </p>
         <nav className={styles.navRow}>
           <Link className="btn btn--primary" href="/create">

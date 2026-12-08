@@ -2,7 +2,7 @@
 pragma solidity 0.8.28;
 
 /// @title ClubRegistry
-/// @notice Coordination layer for Hissa shareholder clubs.
+/// @notice Coordination layer for First Share shareholder clubs.
 /// @dev HOLDS NO FUNDS BY DESIGN. No payable functions, no token transfers,
 ///      no external calls. Members hold their own assets in their own wallets;
 ///      a club's "holdings" are computed off-chain by summing member balances.

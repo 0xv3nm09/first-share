@@ -1,5 +1,5 @@
 // Builder Code attribution (ERC-8021) — FR-08.
-// Every transaction Hissa originates MUST carry this suffix on its calldata.
+// Every transaction First Share originates MUST carry this suffix on its calldata.
 // An un-attributed transaction is a transaction that did not happen, as far as the
 // rubric is concerned (T-08 asserts the suffix in CI — a miss is a build break).
 //

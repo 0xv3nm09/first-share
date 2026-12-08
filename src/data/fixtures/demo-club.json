@@ -1,7 +1,7 @@
 {
   "club": {
-    "id": "demo-first-share",
-    "name": "First Share Club",
+    "id": "demo-dollar-club",
+    "name": "The Dollar Club",
     "lang": "en",
     "memberCount": 14
   },
@@ -34,7 +34,7 @@
     "title": "A plain look at the club’s next share",
     "body": "The club’s 14 members own 0.031 of NVIDIA (NVDAc) and 0.008 of Apple (AAPLc) between them. Every share sits in a member’s own wallet — the club never holds anyone’s money. The US market is closed for the weekend, so the last official prices are from Friday and are more than a day old. Buying opens again on Monday, and members then vote on where the next dollar goes.",
     "briefHash": "0x5017160f661586b0ecb9f083e7b7e81ccefe6c0e0cfa443886ac0508a0a3d07d",
-    "factsHash": "replay-fixture-v1-demo-first-share"
+    "factsHash": "replay-fixture-v1-demo-dollar-club"
   },
   "proposals": [
     {

@@ -1,4 +1,4 @@
-/* Hissa design tokens
+/* First Share design tokens
  * Built for cheap Android screens in bright sunlight.
  * Every status colour in the product reads from a semantic token here — never ad-hoc hex.
  * Contrast targets: >=4.5:1 body, >=7:1 small print. Verified against --bg.

@@ -1,4 +1,4 @@
-# ClubRegistry — the only contract Hissa deploys
+# ClubRegistry — the only contract First Share deploys
 
 **HOLDS NO FUNDS BY DESIGN.** No payable functions, no token transfers, no external
 calls, no owner, no proxy. Members hold their own assets; a club's holdings are

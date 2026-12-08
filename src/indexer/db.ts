@@ -72,7 +72,7 @@ function migrateBriefs(d: DatabaseSync): void {
   if (!names.has("sourceHash")) d.exec("ALTER TABLE briefs ADD COLUMN sourceHash TEXT");
 }
 
-export function getDb(path = process.env.INDEXER_DB ?? "hissa-indexer.db"): DatabaseSync {
+export function getDb(path = process.env.INDEXER_DB ?? "firstshare-indexer.db"): DatabaseSync {
   if (!db) {
     db = new DatabaseSync(path);
     db.exec(SCHEMA);

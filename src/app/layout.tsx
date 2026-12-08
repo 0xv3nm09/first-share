@@ -4,9 +4,9 @@ import { Providers } from "./wallet";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "Hissa — shareholder clubs",
+  title: "First Share — buy real shares together",
   description:
-    "Hissa lets a group of people who have never been allowed to own US equities become shareholders together, one dollar at a time, on Base mainnet.",
+    "A group buys real tokenized stocks together on Base. The club votes on what to buy; every member holds their own shares.",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

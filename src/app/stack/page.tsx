@@ -44,7 +44,7 @@ export default async function StackPage() {
       what: "Reference-price gate",
       state: `${universe.filter((t) => t.navFeedAddress).length} of ${universe.length} tokens with a feed`,
       ok: true,
-      note: "Hissa only buys what an official Chainlink NAV feed prices — the other names are refused with NO_REFERENCE_PRICE, not guessed at",
+      note: "First Share only buys what an official Chainlink NAV feed prices — the other names are refused with NO_REFERENCE_PRICE, not guessed at",
     },
     {
       what: "Multiplier drift",
@@ -86,7 +86,7 @@ export default async function StackPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>Hissa</p>
+        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>System state</h1>
         <p className={styles.clubMeta}>Live configuration, gate status, and the dependency contract — timestamps UTC.</p>
       </header>
