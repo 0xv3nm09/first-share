@@ -1,126 +1,142 @@
 # REPO-SPEC — First Share
 
-**Tier: T1 Showcase.** A judged hackathon submission read cold by people who will not talk to us.
-**Brief:** Base "Stocks Maxxing Season" — https://www.base.org/stocksmaxxing · Official Rules at /stocksmaxxing/rules
+**Tier: T1 Showcase.** A judged hackathon submission, read cold by people who
+will not talk to us.
+**Brief:** Base "Stocks Maxxing Season" — <https://www.base.org/stocksmaxxing> ·
+Official Rules at `/stocksmaxxing/rules`
 **Deadline:** 12 Dec 2026, 23:59 UTC
 **Judged state tag:** `v1.0-submission` — TODO(evidence): `git tag v1.0-submission && git push --tags`
 
-**Positioning:** A group buys real tokenized stocks together on Base; the club votes, every member
-buys from their own wallet, and no model can move a dollar — code decides, the LLM only explains.
+**Positioning:** A group buys real tokenised stocks together on Base. The club
+votes, every member buys from their own wallet, and no model can move a dollar
+— code decides, the model only explains.
+
+**Last audited:** 11 Dec 2026, against commit `HEAD`.
 
 ---
 
 ## 1. Hard requirements → status → evidence
 
-Requirements lifted from the event page, the FAQ and the Official Rules.
+The full table, quoted from the brief rather than paraphrased, lives in
+[`competition/requirements-checklist.md`](competition/requirements-checklist.md).
+Summarised here:
 
-| # | Requirement (from brief) | Status | Satisfied by | Verify with |
-|---|---|---|---|---|
-| R1 | Public X post containing a video demo, tagging @buildonbase | ❌ | — | — |
-| R2 | Official Submission Form completed by 11:59 PM UTC, 12 Dec 2026 | ❌ | — | — |
-| R3 | Public repo, original work | ⚠️ repo is local only; **no git remote exists** | this repo | `git remote -v` |
-| R4 | Open-source licence at root | ✅ | `LICENSE` (MIT) | GitHub About sidebar shows "MIT" |
-| R5 | Reachable demo a judge can open cold | ❌ not deployed | — | — |
-| R6 | **50% — Traction: real usage, verified onchain** | ❌ **0 clubs, 0 members, 0 buys** | — | `sqlite3 firstshare-indexer.db "select count(*) from buys"` |
-| R7 | Builder Code (ERC-8021) attribution on every transaction | ⚠️ implemented, **never exercised** — no `BUILDER_CODE` set, nothing broadcast | `src/lib/attribution.ts`, `src/core/tx-builder.ts` | `npm test -- attribution` |
-| R8 | **25% — Product: utility, creativity, execution** | ✅ | Inspector, fail-closed gate, chain-verified receipts | `npm test` (85 tests) |
-| R9 | **25% — Build in public: dated progress posts + community growth** | ❌ no public posts; 8 commits, unpushed | — | — |
-| R10 | Contract deployed and verified | ❌ never deployed to any chain | `contracts/src/ClubRegistry.sol` | `ls contracts/broadcast` |
-| R11 | Must not enable trading for US users | ✅ | eligibility gate before first buy | `npm test -- buy-intent` |
-| R12 | Team has not previously launched a token | ✅ | n/a | — |
-| R13 | Entrant 18+, not OFAC-sanctioned | ✅ | — | — |
-| R14 | One submission per track; track chosen on the form | ⚠️ **track decision open** — see `../stocksmaxxing-13-prize-eligibility-finding.md` | — | — |
-| R15 | Testnet permitted, not judged less favourably | ✅ available as fallback | — | — |
+| Group | Status |
+| --- | --- |
+| Licence, original work, US-user restriction, no prior token, eligibility | ✅ 6 of 6 |
+| Product (25%) — utility, creativity, execution | ✅ |
+| Zero-key path a judge can run cold | ✅ locally; ⚠️ no public URL yet |
+| Repository public | ⚠️ private until submission |
+| Builder Code attribution | ⚠️ implemented and asserted, **never exercised** |
+| Build in public (25%) | ⚠️ in-repo dated log genuine; public cadence not kept |
+| **Traction (50%)** | ❌ **zero — the registry is not deployed** |
+| Deployed + verified contract, live URL, demo video, X post, form | ❌ 5 of 5 |
 
-**Seven of fifteen are ❌, and six of those are one unblocking session: remote → keys → deploy → first buy → post → form.**
+**The shape of the remaining work is one unblocking session:** builder code →
+deploy → first buys → public → video → form. Everything else is done, and is
+built to render itself the moment those exist.
 
 ---
 
 ## 2. Required-file manifest (T1)
 
 | Path | Why it exists | Status |
-|---|---|---|
-| `README.md` | The only document most readers open | ⚠️ 77 lines; blueprint wants 250–330 |
+| --- | --- | --- |
+| `README.md` | The only document most readers open | ✅ 281 lines, blueprint order, every figure traced |
 | `LICENSE` | MIT at root so GitHub detects it | ✅ |
-| `.gitignore` | No secrets, no build output | ✅ verified: no `.env`, `.db`, `node_modules` in history |
-| `.env.example` | A reader configures without asking | ✅ every variable commented |
-| `Makefile` | One command per intent | ❌ |
-| `.github/workflows/ci.yml` | A badge that means something — must assert the core guarantee | ❌ |
-| `.github/workflows/pages.yml` | The demo outlives the event | ❌ |
-| `SYSTEM_CARD.md` | Agent identity, hard boundaries, limitations | ❌ **high value — the boundaries here are code-enforced, which is the whole pitch** |
-| `THIRD-PARTY-NOTICES.md` | Licence hygiene | ❌ |
-| `docs/ARCHITECTURE.md` | How it works, with file references | ❌ |
-| `docs/EVIDENCE.md` | Criteria → proof | ❌ |
-| `docs/RESULTS.md` | Measured outcome, rendered from artifacts | ❌ |
-| `docs/FEEDBACK.md` | Build retrospective — sponsors score this, almost nobody writes it | ❌ **cheapest credibility available; the material already exists** |
-| `docs/DIAGRAMS.md` | Mermaid, renders on GitHub | ❌ |
-| `docs/MODEL_CARD.md` | Which model does what, and what it may not do | ❌ |
-| `docs/RUN-GUIDE.md` | Zero to running | ❌ |
-| `docs/COMPLIANCE.md` | Reviewer-facing rules checklist with links | ❌ |
-| `docs/screenshots/` | `cover.png`, `poster.png`, claimed UI states | ❌ — `scripts/shoot.mjs` and `shoot-inspector.mjs` exist to generate them |
-| `evidence/` | Raw machine artifacts the docs render from | ❌ |
-| `eval_cases/` + `eval_results/` | Benchmark source of truth and raw output | ❌ |
-| `index.html` | Pages entry stub | ❌ |
-
-**Dropped with reason:** `docs/<SPONSOR>.md` — no sponsor tool is wired yet. Becomes required the
-moment o1 or Vultr is called live; then it is `docs/O1.md` and `docs/VULTR.md` with literal payloads.
+| `.gitignore` | No secrets, no build output | ✅ history verified clean: no `.env`, `.db`, `node_modules` |
+| `.env.example` | Configure without asking us | ✅ every variable commented with its degraded behaviour |
+| `Makefile` | One command per intent | ✅ `setup`, `dev`, `check`, `test`, `deploy-*` |
+| `.github/workflows/ci.yml` | A badge that means something | ✅ **asserts the guarantees**, not just lint — see §3 |
+| `SYSTEM_CARD.md` | Agent identity, hard boundaries, limitations | ✅ 9 boundaries, each with a one-command check |
+| `THIRD-PARTY-NOTICES.md` | Licence hygiene | ✅ 20 packages + the regeneration command |
+| `docs/ARCHITECTURE.md` | How it works, with file references | ✅ trust zones + gate diagram |
+| `docs/EVIDENCE.md` | Criteria → proof | ✅ |
+| `docs/FEEDBACK.md` | Build retrospective | ✅ 7 platform findings, 8 own defects |
+| `docs/RUN-GUIDE.md` | Zero to running | ✅ |
+| `docs/DEPLOY-VERCEL.md` | The runbook actually followed | ✅ incl. the honest serverless constraint |
+| `docs/BUILD_LOG.md` | Dated trail | ✅ |
+| `competition/` | The brief's rules and judging | ✅ 4 documents |
+| `evidence/` | Machine artifacts documents render from | ⚠️ `tests.json` only; `attribution.json` lands with the first buys |
+| `docs/media/` | Banner + technical poster | ✅ both, SVG + PNG at 4800px |
+| `scripts/facts.py` | No figure typed by hand | ✅ raises rather than print a stale number |
+| `docs/screenshots/` | Claimed UI states | ❌ `scripts/shoot.mjs` exists; needs a running app |
+| `docs/MODEL_CARD.md` | Per-role model detail | ⚠️ **folded into `SYSTEM_CARD.md` §3** — a separate card would be two sources of truth for three roles |
+| `docs/COMPLIANCE.md` | Reviewer-facing rules checklist | ⚠️ **is `competition/requirements-checklist.md`** — same reason |
+| `docs/RESULTS.md` | Measured outcome | ❌ nothing measured yet; `evidence/tests.json` is the only real artifact and the README renders it |
+| `eval_cases/` + `eval_results/` | Benchmark | ❌ **dropped with reason:** there is no classification task here to benchmark. The analogue is the gate's refusal matrix, which is unit-tested |
+| `.github/workflows/pages.yml` | The demo outlives the event | ❌ **dropped with reason:** Pages cannot build this Next.js app usefully, and Pages on a private repo needs a paid plan. Vercel's demo deploy serves the same purpose — see `docs/DEPLOY-VERCEL.md` |
+| `docs/<SPONSOR>.md` | One doc per sponsor tool | ❌ **dropped with reason:** no sponsor tool is wired live yet. Becomes required the moment o1 or Vultr is called with a real key; then it is `docs/O1.md` / `docs/VULTR.md` with literal payloads |
 
 ---
 
-## 3. Evidence map plan — `docs/EVIDENCE.md`
+## 3. What CI asserts
 
-| Criterion (weight) | What First Share does | Proof |
-|---|---|---|
-| Traction (50%) | Each member generates join + vote + buy; voting recurs | `evidence/attribution.json` — every tx hash with its decoded Builder Code suffix. **Currently empty.** |
-| Product (25%) | One fail-closed gate; Inspector shows the call, the maths and the proof behind every number | `evidence/UC-05-refusal.json`, `npm test` |
-| Build in public (25%) | Dated posts + commit log | `docs/FEEDBACK.md` + the X thread |
+Beyond types, lint and tests, the workflow asserts the three claims the product
+makes. Any of them failing fails the build.
 
-**60-second tour** (write once there is a live URL):
-1. Open the club page cold — holdings render with no wallet.
-2. Tap `⌃` on a holding — Inspector shows the Coinbase API call, the multiplier arithmetic, the BaseScan link.
-3. Open it on a weekend — the buy is refused, in plain words, with the timestamp that caused it.
-4. Open `/stack` — rule-hit counters show the gates firing, and the suffix-coverage meter reads 100%.
+| # | Guarantee | How it is asserted |
+| --- | --- | --- |
+| 1 | The club cannot hold or move value | greps `ClubRegistry.sol` for payable functions, transfers/external calls/`delegatecall`, and any owner or upgrade surface; non-zero fails |
+| 2 | No model can reach a transaction | `npx eslint .` — the `no-restricted-imports` boundaries are the enforcement, named as such in the step |
+| 3 | Documented figures still match source | `scripts/facts.py`, which raises if a source moved or the recorded run was not green |
+| + | The suite stays hermetic | fails if any test reaches the network directly, so the fix for D7 cannot regress on a connected runner |
+| + | A fresh clone can build the contracts | the contracts job fetches `forge-std` itself |
 
 ---
 
 ## 4. Gap list, ranked by what a reviewer notices first
 
 | # | Gap | Cost | Why this order |
-|---|---|---|---|
-| 1 | **No git remote** | 10 min | R3 unmet; the repo cannot be submitted at all |
-| 2 | **Not deployed; zero transactions** | 3 h | R6 is 50% of the score and reads zero |
-| 3 | **No build-in-public posts** | 20 min/day | R9 is 25% + a separate $6,000 community-voted award |
-| 4 | **Track decision open** | 15 min | Meme pays $10k; Agentic pays $20k and the partner money is unreachable either way |
-| 5 | No demo video | 3 h | R1 — hard requirement |
-| 6 | `SYSTEM_CARD.md` | 1 h | States the code-enforced boundary; it is the differentiator in writing |
-| 7 | `docs/FEEDBACK.md` | 1 h | Material already exists: `pausedFeatures()` reverting, the wall-clock replay bug, the NAV-feed discovery |
-| 8 | README to blueprint | 2 h | Written last, from the finished docs |
-| 9 | CI that asserts the guarantee | 1 h | Assert no model output reaches a tx parameter — not just lint |
-| 10 | Screenshots / poster | 1 h | Scripts exist; needs a running app |
-| 11 | `docs/ARCHITECTURE.md` + `DIAGRAMS.md` | 2 h | Zone diagram already specified in the workbook |
-| 12 | `evidence/`, `eval_*`, Pages, Makefile, notices | 3 h | Only meaningful once there are real runs to record |
+| --- | --- | --- | --- |
+| 1 | **Register the Builder Code**, set `BUILDER_CODE` | 5 min | Nothing below counts without it; an unattributed transaction scores zero |
+| 2 | **Deploy + verify `ClubRegistry` on Base mainnet** | 30 min | Traction is 50% of the score and reads zero |
+| 3 | **First real attributed buys** | 1 h | One wallet is a demo; several members is traction |
+| 4 | **Deploy the demo to Vercel** | 10 min | Zero env vars, and it gives judges a live cold-start URL *today* |
+| 5 | **Make the repo public** + About, topics, social preview | 10 min | R3; §6 below |
+| 6 | Demo video + X post tagging @buildonbase | 2 h | Hard requirement |
+| 7 | Submission form | 15 min | Hard requirement; the track is chosen here |
+| 8 | `docs/screenshots/` | 30 min | Harness exists; needs the app running |
+| 9 | Exercise the Aerodrome fallback | 1 h | Retires the honest ⚠️ |
 
 ---
 
 ## 5. The honest ⚠️
 
-Per the standard, one real miss, named rather than hidden:
+One real miss, named rather than hidden:
 
-> **The Aerodrome fallback has never been exercised against live liquidity.** The ABI was rewritten
-> against the real `IRouter.sol` and the degraded path is wired with `degradedFrom: "o1"`, but no
-> swap has gone through it. `/stack` says so on the page rather than claiming a working fallback.
+> **The Aerodrome fallback has never been exercised against live liquidity.**
+> The ABI was rewritten against the real `IRouter.sol` — `Route{from,to,stable,factory}`
+> structs, not the parallel arrays a first guess produces — and the degraded
+> path is wired with `degradedFrom: "o1"`, but no swap has gone through it.
+> `/stack` says so on the page rather than claiming a working fallback.
 
-This stays stated in `SYSTEM_CARD.md` and in the README's "Known gaps — documented not hidden".
+Stated identically in `SYSTEM_CARD.md`, `docs/EVIDENCE.md`,
+`competition/requirements-checklist.md` and the README's "Known gaps".
 
 ---
 
-## 6. GitHub surface — to set at push
+## 6. GitHub surface — to set when the repo goes public
 
-- **About:** "A group buys real tokenized stocks together on Base. The club votes; everyone holds their own shares." (<120 chars, no emoji)
-- **Topics:** `base` `onchain` `tokenized-stocks` `erc8021` `builder-codes` `nextjs` `foundry` `ai-agents` `stocks-maxxing`
-- **Website:** the live demo URL once deployed
-- **Pages:** enabled via `pages.yml`; goes live when the repo is public
-- **Social preview:** `docs/screenshots/poster.png`
+- **About:** "A club buys real tokenised stocks together on Base. Everyone holds
+  their own shares." (<120 chars, no emoji)
+- **Topics:** `base` `onchain` `tokenized-stocks` `erc8021` `builder-codes`
+  `nextjs` `foundry` `solidity` `stocks-maxxing`
+- **Website:** the Vercel demo URL
+- **Social preview:** `docs/media/first-share-banner.png`
 - **License detected:** confirm the sidebar reads "MIT"
 - **Release:** tag `v1.0-submission` at the judged commit
-- **Default branch:** `main`, clean history — verified: no archives, no build output, no secrets
+- **Default branch:** `master`, clean history — verified: no archives, no build
+  output, no secrets, no committed `node_modules`
+
+---
+
+## 7. Open decision
+
+**Which track.** The Meme track was chosen in November for its prize pool and
+partners; both reasons weakened once the partner money turned out to be
+launch-gated. Agentic Stock Finance pays double the Base pool and is arguably
+the better fit for a product whose central claim is that a model proposes while
+code authorises. The track is chosen on the submission form and nothing has been
+submitted, so it remains live. Analysis in
+[`competition/prizes.md`](competition/prizes.md).
