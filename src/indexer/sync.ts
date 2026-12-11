@@ -22,9 +22,42 @@ export type SyncResult = {
   joins: number;
   proposals: number;
   votes: number;
+  /** false when the per-invocation budget ran out before reaching head */
+  caughtUp?: boolean;
+  /** how many blocks still unscanned — surfaced on /stack rather than hidden */
+  behindBlocks?: number;
 };
 
+/**
+ * Tuning, because the defaults are sized for a free public RPC and a free
+ * public RPC cannot keep up with this chain.
+ *
+ * Base produces a block roughly every 2 seconds — about 43,200 a day. Scanning
+ * from the deploy block in 100-block windows with a 300 ms pause between them
+ * costs ~430 requests and over two minutes of sleeping per DAY of elapsed
+ * chain, and it grows every day. On an ephemeral filesystem (Vercel), where a
+ * cold instance has no database to resume from, that work restarts on every
+ * cold start and never converges.
+ *
+ * So: the window and the pause are configurable, and the work done per
+ * invocation is BOUNDED. A partial sync was already safe — meta only advances
+ * to the last contiguous successful window — so stopping early is a shorter
+ * sync, never a wrong one, and the next call resumes from there.
+ *
+ * With a provider that allows wide ranges (set INDEXER_WINDOW=10000 and
+ * INDEXER_SYNC_DELAY_MS=0), the same gap is a handful of requests.
+ */
+const WINDOW_BLOCKS = BigInt(process.env.INDEXER_WINDOW ?? "100");
+const SYNC_DELAY_MS = Number(process.env.INDEXER_SYNC_DELAY_MS ?? "300");
+const MAX_WINDOWS = Number(process.env.INDEXER_MAX_WINDOWS ?? "40");
+const RESYNC_AFTER_MS = Number(process.env.INDEXER_RESYNC_MS ?? "15000");
+
+/** In-process memo: one instance serving many requests syncs once, not once
+ *  per request. Does not survive a cold start, and is not meant to. */
+let lastRun: { at: number; result: SyncResult } | null = null;
+
 export async function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
+  if (lastRun && Date.now() - lastRun.at < RESYNC_AFTER_MS) return lastRun.result;
   const db = getDb();
   const client = createPublicClient({ chain: base, transport: fallback([http(cfg.rpcUrl), http('https://base.drpc.org')]) });
 
@@ -32,18 +65,23 @@ export async function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
   const fromBlock = lastSynced ? BigInt(lastSynced) + 1n : cfg.fromBlock;
   const toBlock = await client.getBlockNumber();
   if (toBlock < fromBlock) {
-    return { fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), clubs: 0, joins: 0, proposals: 0, votes: 0 };
+    return { fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), clubs: 0, joins: 0, proposals: 0, votes: 0, caughtUp: true, behindBlocks: 0 };
   }
 
   // Chunked log fetch — free public RPCs cap getLogs ranges (drpc: 100 blocks)
   // and the public default rate-limits bursts. Per-window failure is tolerated:
   // meta only advances to the last contiguous successful window, so a partial
   // sync is a *shorter* sync, never a wrong one.
-  const WINDOW = 100n; // drpc free plan caps getLogs ranges at 100 blocks // large windows: the public RPC rate-limits requests/second, not range size
+  const WINDOW = WINDOW_BLOCKS;
   const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+  let windowsUsed = 0;
   const logs: Array<{ eventName: string; args: Record<string, unknown>; blockNumber: bigint }> = [];
   let safeTo = fromBlock;
   for (let start = fromBlock; start <= toBlock; start += WINDOW) {
+    // Bounded work per invocation: never risk the serverless timeout. What is
+    // not covered now is covered by the next call, which resumes from safeTo.
+    if (windowsUsed >= MAX_WINDOWS) break;
+    windowsUsed++;
     const end = start + WINDOW - 1n > toBlock ? toBlock : start + WINDOW - 1n;
     let done = false;
     for (const wait of [0, 1200, 3000]) {
@@ -58,7 +96,7 @@ export async function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
         logs.push(...windowLogs);
         safeTo = end;
         done = true;
-        await sleep(300); // stay under the per-second request limit
+        if (SYNC_DELAY_MS > 0) await sleep(SYNC_DELAY_MS); // free RPCs rate-limit per second
         break;
       } catch {
         /* retry with backoff; after the last attempt, stop at the last safe block */
@@ -140,14 +178,18 @@ export async function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
   }
 
   setMeta(db, "lastSyncedBlock", effectiveTo.toString());
-  return {
+  const result: SyncResult = {
     fromBlock: fromBlock.toString(),
     toBlock: effectiveTo.toString(),
     clubs,
     joins,
     proposals,
     votes,
+    caughtUp: effectiveTo >= toBlock,
+    behindBlocks: Number(toBlock - effectiveTo),
   };
+  lastRun = { at: Date.now(), result };
+  return result;
 }
 
 const tsCache = new Map<bigint, number>();

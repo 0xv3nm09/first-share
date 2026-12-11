@@ -3,12 +3,23 @@
   "framework": "nextjs",
   "buildCommand": "next build",
   "env": {
-    "INDEXER_DB": "/tmp/firstshare-indexer.db"
+    "INDEXER_DB": "/tmp/firstshare-indexer.db",
+    "INDEXER_WINDOW": "10000",
+    "INDEXER_SYNC_DELAY_MS": "0",
+    "INDEXER_MAX_WINDOWS": "40"
   },
   "functions": {
-    "src/app/api/clubs/route.ts": { "maxDuration": 60 },
-    "src/app/api/clubs/[id]/route.ts": { "maxDuration": 60 },
-    "src/app/api/buy-intent/route.ts": { "maxDuration": 30 },
-    "src/app/api/buy-complete/route.ts": { "maxDuration": 30 }
+    "src/app/api/clubs/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/clubs/[id]/route.ts": {
+      "maxDuration": 60
+    },
+    "src/app/api/buy-intent/route.ts": {
+      "maxDuration": 30
+    },
+    "src/app/api/buy-complete/route.ts": {
+      "maxDuration": 30
+    }
   }
 }

@@ -1,0 +1,131 @@
+name: Deploy to Vercel
+
+# Why this exists: the deploy had to be run by hand from a laptop, which meant
+# the public URL drifted days behind the repository without anyone noticing.
+# This makes every push to master deploy itself.
+#
+# ── One-time setup (about a minute) ───────────────────────────────────────────
+# Prefer the dashboard if you can: Vercel → the project → Settings → Git →
+# connect 0xv3nm09/first-share. That needs no tokens at all and does the same
+# job, and you can then delete this workflow.
+#
+# Use this workflow instead when you want the deploy to be part of CI, or when
+# the Git integration is not an option. Add three repository secrets under
+# GitHub → Settings → Secrets and variables → Actions:
+#
+#   VERCEL_TOKEN        Vercel → Account Settings → Tokens → Create
+#   VERCEL_ORG_ID       from .vercel/project.json after `vercel link`,
+#   VERCEL_PROJECT_ID   or from the project's Settings → General page
+#
+# Runtime configuration (REGISTRY_ADDRESS and the rest) lives in the Vercel
+# project's own Environment Variables, not here — secrets in a workflow file
+# would end up in build logs, and the app reads them at request time anyway.
+#
+# ⚠️ REGISTRY_ADDRESS is the one that takes the app out of demo mode.
+# registryConfigFromEnv() reads the UNPREFIXED name; NEXT_PUBLIC_REGISTRY_ADDRESS
+# is only used client-side for the write calls. Setting just the public one
+# redeploys a site that still serves the replay, with no error to explain it.
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Deploy target
+        type: choice
+        options: [production, preview]
+        default: production
+
+concurrency:
+  group: deploy-vercel
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Build and deploy
+    runs-on: ubuntu-latest
+    # Skips cleanly on a fork or before the secrets exist, rather than failing
+    # the checks tab with a red cross nobody can act on.
+    if: ${{ github.repository == '0xv3nm09/first-share' }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Check the secrets are present
+        id: guard
+        run: |
+          if [ -z "${{ secrets.VERCEL_TOKEN }}" ]; then
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::notice::VERCEL_TOKEN is not set — skipping deploy. See the header of this file for the one-time setup."
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Install Vercel CLI
+        if: steps.guard.outputs.ready == 'true'
+        run: npm i -g vercel@latest
+
+      - name: Pull the project's environment
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: >
+          vercel pull --yes
+          --environment=${{ inputs.environment == 'preview' && 'preview' || 'production' }}
+          --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Build
+        if: steps.guard.outputs.ready == 'true'
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: >
+          vercel build
+          ${{ inputs.environment == 'preview' && ' ' || '--prod' }}
+          --token=${{ secrets.VERCEL_TOKEN }}
+
+      - name: Deploy
+        if: steps.guard.outputs.ready == 'true'
+        id: deploy
+        env:
+          VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+        run: |
+          URL=$(vercel deploy --prebuilt \
+            ${{ inputs.environment == 'preview' && ' ' || '--prod' }} \
+            --token=${{ secrets.VERCEL_TOKEN }})
+          echo "url=$URL" >> "$GITHUB_OUTPUT"
+          echo "Deployed: $URL"
+
+      - name: Check the deployment is actually serving the app
+        if: steps.guard.outputs.ready == 'true'
+        run: |
+          URL="${{ steps.deploy.outputs.url }}"
+          for i in 1 2 3 4 5; do
+            CODE=$(curl -s -o /tmp/body -w '%{http_code}' "$URL" || true)
+            if [ "$CODE" = "200" ] && grep -qi "First Share" /tmp/body; then
+              echo "ok: $URL returned 200 and rendered"
+              exit 0
+            fi
+            echo "attempt $i: HTTP $CODE — retrying"
+            sleep 6
+          done
+          echo "::error::deployment at $URL did not return a rendered page"
+          exit 1
+
+      - name: Summary
+        if: always()
+        run: |
+          if [ "${{ steps.guard.outputs.ready }}" != "true" ]; then
+            echo "### Deploy skipped" >> "$GITHUB_STEP_SUMMARY"
+            echo "\`VERCEL_TOKEN\` is not set. See the header of \`.github/workflows/deploy-vercel.yml\`." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Deployed" >> "$GITHUB_STEP_SUMMARY"
+            echo "${{ steps.deploy.outputs.url }}" >> "$GITHUB_STEP_SUMMARY"
+          fi

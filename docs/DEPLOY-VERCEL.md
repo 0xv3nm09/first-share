@@ -87,7 +87,51 @@ query layer. Nothing else in the app knows what the storage is.
 
 ---
 
-## 4. What not to do
+## 4. Keeping it deployed — do not deploy by hand
+
+Deploying from a laptop is how the public URL ends up days behind the
+repository with nobody noticing. Two ways to stop that, both about a minute:
+
+**Connect the repository (preferred).** Vercel → the project → Settings → Git →
+connect `0xv3nm09/first-share`, branch `master`. Every push deploys. No tokens
+anywhere.
+
+**Or use the workflow in this repo.** `.github/workflows/deploy-vercel.yml`
+deploys on every push to `master` once three repository secrets exist —
+`VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`. Without them it skips
+with a notice rather than failing the checks tab. It also curls the resulting
+URL and fails if the deployment does not return a rendered page, so a green
+tick means the site is actually up rather than that a command exited zero.
+
+Runtime configuration stays in the Vercel project's own Environment Variables
+either way — not in the workflow file, where it would land in build logs.
+
+## 5. The indexer will not keep up on the public RPC
+
+Base produces a block about every 2 seconds — roughly 43,200 a day — and the
+read model scans from `DEPLOY_BLOCK` to head. With the shipped defaults sized
+for a free endpoint (100-block windows, a 300 ms pause between them) a single
+day of elapsed chain costs about 430 requests and over two minutes of waiting,
+and it grows every day. On an ephemeral filesystem a cold instance has no
+database to resume from, so that work restarts on every cold start and never
+converges: the club list would read empty or stale indefinitely.
+
+So on any real deployment, use a provider that allows wide ranges and tell the
+indexer about it:
+
+| Variable | Public RPC default | With a real provider |
+| --- | --- | --- |
+| `INDEXER_WINDOW` | `100` | `10000` |
+| `INDEXER_SYNC_DELAY_MS` | `300` | `0` |
+| `INDEXER_MAX_WINDOWS` | `40` | `40` |
+
+`vercel.json` already ships the right-hand column. `INDEXER_MAX_WINDOWS` is a
+hard budget per request so a function can never hit its timeout — a partial
+sync is a *shorter* sync, never a wrong one, because the stored high-water mark
+only advances to the last contiguous successful window and the next call
+resumes from there.
+
+## 6. What not to do
 
 - **Do not put a private key in a Vercel environment variable.** The server
   never signs anything — it returns *unsigned* transactions and the member's
