@@ -94,7 +94,7 @@ describe("runCommittee — hallucinated symbols never reach a user", () => {
     expect(res.brief.body).not.toContain("999.99");
   });
 
-  it("T-L9: the default path (en) makes no Localiser call", async () => {
+  it("the committee makes exactly two model calls — scout and explainer", async () => {
     const facts = buildFactSet([NVDA, KO], "en");
     const scout = JSON.stringify([{ symbol: "NVDAc", reason: "r" }]);
     const brief = "NVIDIA Corporation makes chips. Reference value 129.82.";
@@ -107,7 +107,9 @@ describe("runCommittee — hallucinated symbols never reach a user", () => {
     }) as unknown as typeof fetch;
     const res = await runCommittee(facts, { cfg: CFG, fetcher: counting });
     expect(res.brief.lang).toBe("en");
-    expect(calls).toBe(2); // scout + explainer only
+    // Two, not three: there is one language and so no rendering step. A third
+    // call here would mean dead machinery had crept back in.
+    expect(calls).toBe(2);
   });
 
 
