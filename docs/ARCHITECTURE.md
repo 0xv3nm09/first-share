@@ -143,7 +143,7 @@ buying reopens Monday."
 ## 4. Code owns the facts; the model owns the language
 
 The committee (`src/committee/pipeline.ts`) runs
-**Scout → Validate → Explainer → numeric check → Localiser**:
+**Scout → Validate → Explainer → numeric check**:
 
 1. **Scout** shortlists from a `FactSet` that *code* built from the
    deterministic market state. The model never fetches anything.
@@ -157,7 +157,9 @@ The committee (`src/committee/pipeline.ts`) runs
    an error where a brief should be.
 
 The brief's keccak256 becomes `briefHash`, fixed on-chain at proposal time. The
-words cannot be rewritten afterwards while the commitment still matches.
+words cannot be rewritten afterwards while the commitment still matches, and
+because the product ships one language there is no second rendering that could
+disagree with what was committed.
 
 **And the boundary is a lint rule, not a convention** (`eslint.config.mjs`):
 

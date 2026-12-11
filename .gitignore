@@ -32,6 +32,10 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+# ...but the example MUST ship: the README's quickstart says `cp .env.example
+# .env.local`, and a judge cloning the repo could not follow it (the `.env*`
+# rule above had silently excluded it).
+!.env.example
 
 # vercel
 .vercel

@@ -66,7 +66,7 @@ export default async function StackPage() {
       state: modelCfg ? "CONFIGURED" : "TEMPLATE-ONLY",
       ok: true,
       note: modelCfg
-        ? `scout=${MODELS.scout} · explainer=${MODELS.explainer} · localiser=${MODELS.localiser}`
+        ? `scout=${MODELS.scout} · explainer=${MODELS.explainer}`
         : "VULTR_API_KEY unset — briefs come from the deterministic template",
     },
     {

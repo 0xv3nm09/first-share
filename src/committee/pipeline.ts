@@ -1,13 +1,11 @@
-// Committee pipeline — Scout → Validate → Explainer → numeric check → (Localiser).
+// Committee pipeline — Scout → Validate → Explainer → numeric check.
 // (workbook §8 + stocksmaxxing-09 guide): facts are produced by code; models
 // produce prose; every number a model writes is checked against the fact set.
 //
-// Language model (09 guide §2–4): the ENGLISH brief is canonical and its
-// keccak256 (`briefHash`) is the on-chain commitment — identical under every
-// rendering (T-L7). The Localiser runs ONLY for a non-default language, its
-// output re-passes the numeric check, and any translation failure degrades to
-// English, never to an error. Any pipeline failure degrades to the
-// deterministic template brief — the product never shows nothing.
+// Single language by design. The brief's keccak256 (`briefHash`) is the
+// on-chain commitment, so there is exactly one canonical text and nothing can
+// disagree with it. Any pipeline failure degrades to the deterministic
+// template brief — the product never shows nothing.
 import { validateShortlist, type MarketToken } from "@/core/market-state";
 import { briefHashOf } from "@/core/hash";
 import { DEFAULT_LANG, type Lang } from "@/core/lang";
@@ -16,7 +14,6 @@ import { chat, modelClientConfig, ModelUnavailableError, type ModelClientConfig 
 export const MODELS = {
   scout: process.env.SCOUT_MODEL ?? "deepseek-v4-flash",
   explainer: process.env.EXPLAINER_MODEL ?? "glm-5.3",
-  localiser: process.env.LOCALISER_MODEL ?? "glm-5.3",
 };
 
 export type FactSet = {
@@ -121,15 +118,11 @@ const EXPLAIN_SYSTEM =
   "what could go wrong. Absolutely no jargon and no ticker symbols in the body. " +
   "Use ONLY the numbers given in the facts — never any other figure.";
 
-const LOCALISE_SYSTEM =
-  "You are the Localiser. Rewrite the brief in the requested language for a first-time " +
-  "investor. Keep every number EXACTLY as given. No jargon. Keep it under 160 words.";
-
 export type CommitteeBrief = {
   lang: string;
   title: string;
   body: string;
-  /** keccak256 of the ENGLISH canonical text — identical across renderings (T-L7) */
+  /** keccak256 of the canonical text — this is the on-chain commitment */
   briefHash: string;
   /** identifies the fact set version (not the commitment) */
   factsHash: string;
@@ -238,33 +231,6 @@ export async function runCommittee(
 
     const title = `${top.symbol} — why the club shortlisted it`;
     const briefHash = briefHashOf({ title, body });
-
-    // 4. Localiser — runs ONLY for a non-default language (09 guide §3):
-    //    it saves a model call on the path 95% of visitors take, and a
-    //    translation failure degrades to English, never to an error.
-    if (lang !== DEFAULT_LANG) {
-      const localised = await chat(cfg, MODELS.localiser, [
-        { role: "system", content: LOCALISE_SYSTEM },
-        { role: "user", content: `Language: ${lang}\nBrief:\n${body}` },
-      ], { fetcher: opts.fetcher, maxTokens: 500, temperature: 0.2 });
-      const badLocal = unknownNumbersIn(localised, facts.allowedNumbers);
-      if (badLocal.length === 0) {
-        return {
-          brief: {
-            lang,
-            title: `${top.symbol} — club brief`,
-            body: localised,
-            briefHash, // the commitment is to the EN canonical, not the rendering (T-L7)
-            factsHash: factsHashOf(facts),
-            usedFallback: false,
-          },
-          shortlist: validated,
-          droppedByValidation,
-        };
-      }
-      // a translated figure that disagrees with the English is a worse failure
-      // than no translation — serve English (T-L5)
-    }
 
     return {
       brief: { lang: DEFAULT_LANG, title, body, briefHash, factsHash: factsHashOf(facts), usedFallback: false },

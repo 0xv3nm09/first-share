@@ -50,20 +50,20 @@ the build.
 
 ## 3. What the models do
 
-Three roles, all of them writing prose and none of them deciding anything.
+Two roles, both writing prose and neither deciding anything.
 
 | Role | Job | May not |
 | --- | --- | --- |
 | **Scout** | Shortlist candidates from a fact set that code built | Fetch anything; invent a ticker (validated against the real universe and dropped if absent) |
 | **Explainer** | Write a short brief for someone who has never owned a share | Introduce a number not in the fact set |
-| **Localiser** | Re-render the brief | Change any figure; its output re-passes the numeric check |
 
 Every failure path degrades to a deterministic template brief. The product never
 shows an error where a brief should be, and never shows unverified prose.
 
-The English brief is canonical, and its keccak256 is the on-chain commitment, so
-the wording cannot be changed after a proposal while the commitment still
-matches.
+The product ships a single language, so there is exactly one canonical brief and
+its keccak256 is the on-chain commitment: the wording cannot be changed after a
+proposal while the commitment still matches, and no second rendering exists that
+could disagree with it.
 
 ---
 

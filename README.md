@@ -51,7 +51,7 @@ boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
 | **Smart wallets** (`@base-org/account`) | Passkey sign-in — no seed phrase for a first-time owner |
 | **o1 Exchange** | Primary execution route: returns unsigned transactions plus a Permit2 EIP-712 payload, signed locally. Non-custodial, MEV-protected |
 | **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ⚠️ ABI-correct against the real `IRouter.sol` (`Route{from,to,stable,factory}` structs, not parallel arrays) but **unproven against live liquidity** |
-| **Vultr Serverless Inference** | The three-model committee. Optional: without a key, briefs fall back to a deterministic template that has its own tests |
+| **Vultr Serverless Inference** | The two-model committee (Scout, Explainer). Optional: without a key, briefs fall back to a deterministic template that has its own tests |
 
 ---
 
@@ -63,10 +63,10 @@ market state (code)  →  committee (prose, checked)  →  briefHash on chain
                      →  member signs  →  receipt verified on chain  →  indexed
 ```
 
-**Code owns the facts; the model owns the language.** A three-model committee
-(Scout → Validate → Explainer → numeric check → Localiser) reads a fact set that
-*code* built, drops any ticker that is not in the real universe, and writes a
-short brief whose every number is re-checked against the facts. Its output is
+**Code owns the facts; the model owns the language.** A two-model committee
+(Scout → Validate → Explainer → numeric check) reads a fact set that *code*
+built, drops any ticker that is not in the real universe, and writes a short
+brief whose every number is re-checked against the facts. Its output is
 prose and only prose — hashed into the on-chain proposal commitment, never
 parsed into a transaction parameter.
 

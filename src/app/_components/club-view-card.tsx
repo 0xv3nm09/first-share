@@ -1,8 +1,6 @@
-// Shared ClubView renderer — server component. Pure function of the ClubView
-// object (workbook §20) plus the resolved language (09 guide): English is what
-// a stranger sees; the alternate rendering appears only when toggled, and a
-// derived brief whose sourceHash no longer matches the canonical commitment
-// renders with a stale-translation flag instead of silently disagreeing.
+// The club's holdings, brief and proposals. Single language: there is one
+// canonical rendering and its keccak256 is the on-chain commitment, so nothing
+// shown here can disagree with what was committed.
 import type { ClubView } from "@/core/types";
 import { InspectorTrigger } from "./inspector";
 import styles from "../page.module.css";

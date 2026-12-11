@@ -1,6 +1,6 @@
-// T-L1..T-L3 — the language resolver (09 guide §1).
+// The language resolver, and the single-language invariant.
 import { describe, expect, it } from "vitest";
-import { alternateFor, resolveLang } from "./lang";
+import { DEFAULT_LANG, resolveLang, SUPPORTED } from "./lang";
 
 describe("resolveLang — English is what a stranger sees", () => {
   it("returns en when nothing is supplied", () => {
@@ -17,8 +17,9 @@ describe("resolveLang — English is what a stranger sees", () => {
   });
 });
 
-describe("alternateFor — single-language product", () => {
-  it("never offers an alternate, so the control never renders", () => {
-    expect(alternateFor()).toBeNull();
+describe("single language — the product ships one rendering", () => {
+  it("supports exactly one language, so nothing can disagree with the commitment", () => {
+    expect(SUPPORTED).toEqual(["en"]);
+    expect(DEFAULT_LANG).toBe("en");
   });
 });
