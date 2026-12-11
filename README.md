@@ -19,6 +19,12 @@ Base **Stocks Maxxing Season** entry · Meme and Community Economies track · De
 
 ## Try it in two minutes
 
+**Judges:** everything below works without a wallet, account or install. To see both faces of the
+product in 30 seconds: open the [demo club](/club/demo-dollar-club) — tap **⌃** on NVDAc to see
+where its number comes from, then scroll to the disabled buy panel to watch the gate refuse in
+writing (`STALE_FEED`, the replay was captured on a Sunday). After the registry deploy, the same
+panel flips to a real $1 buy.
+
 **With no wallet and no keys** (the demo replay — real mainnet data captured Sun 22 Nov 09:00 UTC,
 and the page says so):
 
