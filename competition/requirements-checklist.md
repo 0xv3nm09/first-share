@@ -16,14 +16,14 @@ command or link that proves it.
 | R2 | "complete the submission form by 11:59 PM UTC on December 12, 2026" | ❌ | — | — |
 | R3 | Public repository, original work | ⚠️ repo exists and is **private**; it goes public at submission | this repository | `gh repo view --json visibility` |
 | R4 | Open-source licence at repository root | ✅ | [`../LICENSE`](../LICENSE) (MIT) | GitHub's About sidebar reads "MIT" |
-| R5 | A judge can open it cold and see it work | ⚠️ runs locally with **zero keys**; **not yet deployed** to a public URL | [`../docs/RUN-GUIDE.md`](../docs/RUN-GUIDE.md) | `npm install && npm run start` |
+| R5 | A judge can open it cold and see it work | ⚠️ runs locally with **zero keys**; the contract is live but the public URL is still serving an older build | [`../docs/RUN-GUIDE.md`](../docs/RUN-GUIDE.md) | `npm install && npm run start` |
 | R6 | One submission per track; the track is chosen on the form | ⚠️ **open decision** — see [`prizes.md`](prizes.md) | — | — |
 
 ## B. Scored criteria
 
 | # | Criterion | Status | Satisfied by | Verify with |
 | --- | --- | --- | --- | --- |
-| R7 | **Traction (50%)** — real usage, verified onchain | ❌ **zero**: the registry is not deployed, so there are no clubs, members or buys | — | `sqlite3 firstshare-indexer.db "select count(*) from buys"` |
+| R7 | **Traction (50%)** — real usage, verified onchain | ⚠️ **live but small**: 1 club, 1 member, 1 proposal, 1 vote, **0 buys**, across 8 attributed transactions | [`../evidence/attribution.json`](../evidence/attribution.json) | open any hash at `basescan.org/tx/<hash>` |
 | R8 | **Product (25%)** — utility, creativity, execution | ✅ | one fail-closed gate, structural custody guarantee, Inspector, chain-verified receipts | `npm run evidence` → 82 passed |
 | R9 | **Build in public (25%)** — dated progress posts | ⚠️ in-repo dated log is genuine; **public posting cadence was not kept** | [`../docs/BUILD_LOG.md`](../docs/BUILD_LOG.md) | `git log --date=short --format='%ad %s'` |
 
@@ -40,7 +40,7 @@ command or link that proves it.
 
 | # | Requirement | Status | Satisfied by | Verify with |
 | --- | --- | --- | --- | --- |
-| R14 | ERC-8021 Builder Code attribution on every transaction | ⚠️ **implemented and asserted, never exercised** — no `BUILDER_CODE` is configured and nothing has been broadcast | `src/lib/attribution.ts`, `src/core/tx-builder.ts`, per-call `dataSuffix` in `create/page.tsx` and `club-actions.tsx` | `npm test -- attribution` |
+| R14 | ERC-8021 Builder Code attribution on every transaction | ✅ **exercised on mainnet** — 8 attributed transactions; the marker is visible at the end of each calldata | `src/lib/attribution.ts`, `src/core/tx-builder.ts`, per-call `dataSuffix` in `create/page.tsx` and `club-actions.tsx` | `npm test -- attribution` |
 | R15 | Build on Base | ✅ targets Base mainnet (8453); B20 tokenised stocks; Aerodrome and o1 routes | `src/core/pause.ts`, `src/core/route-builder.ts` | `grep -rn 'viem/chains' src/` |
 | R16 | Testnet permitted and "won't be judged less favorably" | ✅ available as a fallback — `make deploy-sepolia` | [`../Makefile`](../Makefile) | — |
 
@@ -48,14 +48,13 @@ command or link that proves it.
 
 ## The gap list, in the order a reviewer notices
 
-1. **Deploy `ClubRegistry` to Base mainnet and verify it.** R7 is the largest
-   single component of the score and currently reads zero. Everything else in
-   this repository is arranged to render itself the moment this exists.
-2. **Register the Builder Code** at `dashboard.base.org` and set it. Until it is
-   set, R14 is machinery that has never run, and an unattributed transaction
-   scores nothing.
-3. **The first real attributed buys.** One wallet is a demo; a handful of real
-   members is traction.
+1. **Redeploy the public URL on the current commit**, with `REGISTRY_ADDRESS`
+   set (not only `NEXT_PUBLIC_REGISTRY_ADDRESS` — `registryConfigFromEnv()`
+   reads the unprefixed one, so the public variant alone leaves the site in
+   demo mode). R5 is the gap a judge hits first.
+2. **The first executed buy.** The path is approved and allowanced;
+   `buys_executed` is still 0.
+3. **More members.** One wallet proves the machinery; several prove traction.
 4. **Make the repository public** (R3) and set its About, topics and social
    preview — see [`../REPO-SPEC.md`](../REPO-SPEC.md) §6.
 5. **Demo video and X post** (R1), then **the form** (R2).

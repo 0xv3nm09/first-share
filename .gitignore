@@ -53,3 +53,7 @@ hissa-indexer.db
 
 # stale foundry submodule config — superseded by `make setup`
 .gitmodules
+
+# python bytecode from scripts/
+__pycache__/
+*.pyc

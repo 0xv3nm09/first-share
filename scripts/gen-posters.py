@@ -77,9 +77,11 @@ def banner():
 
     rx = 1600 - X
     pw = lambda t, size=16: measure(t, size, 700, mono=True, ls=0.6) + 32
-    s1, s2 = "BASE MAINNET · B20", "STOCKS MAXXING SEASON"
-    p.pill(rx - pw(s1), 42, s1, col=BRIGHT, h=38, size=16)
-    p.pill(rx - pw(s1) - 14 - pw(s2), 42, s2, col=ACCENT, h=38, size=16, solid=True)
+    s1 = "LIVE ON BASE MAINNET" if F["deployed"] else "BASE MAINNET · B20"
+    s2 = "STOCKS MAXXING SEASON"
+    p.pill(rx - pw(s1), 42, s1, col=BRIGHT, h=38, size=16, dot=F["deployed"])
+    p.pill(rx - pw(s1) - (12 if F["deployed"] else 0) - 14 - pw(s2), 42, s2,
+           col=ACCENT, h=38, size=16, solid=True)
 
     # --- headline + standfirst (left) ------------------------------------
     y = 200
@@ -96,7 +98,7 @@ def banner():
 
     # --- the proof (right) ------------------------------------------------
     bx, bw = 880, 680
-    p.rect(bx, 178, bw, 268, fill=PANEL, stroke=EDGE, sw=1.4, r=12)
+    p.rect(bx, 178, bw, 296, fill=PANEL, stroke=EDGE, sw=1.4, r=12)
     p.txt(bx + 28, 222, "CLUBREGISTRY.SOL — THE WHOLE CUSTODY STORY",
           size=17, fill=MUTED, weight=700, font=MONO, ls="1.3")
     for i, (val, label) in enumerate([
@@ -107,8 +109,10 @@ def banner():
         ry = 282 + i * 52
         p.txt(bx + 28, ry, val, size=42, fill=ACCENT, weight=800, font=DISPLAY)
         p.txt(bx + 76, ry - 3, label, size=24, fill=INK, weight=500)
-    p.txt(bx + 28, 428, "checkable in one grep each — and asserted in CI",
+    p.txt(bx + 28, 424, "checkable in one grep each — and asserted in CI",
           size=19, fill=MUTED)
+    if F["deployed"]:
+        p.txt(bx + 28, 454, f"live at {F['registry']}", size=16, fill=BRIGHT, font=MONO)
 
     # --- refusal line -----------------------------------------------------
     p.txt(X, 528, f"{F['stated_refusals']} NAMED REFUSALS · ONE GATE · UNKNOWN FAILS CLOSED",
@@ -123,7 +127,7 @@ def banner():
         (F["ts_tests"], "TypeScript tests", ACCENT),
         (F["sol_tests"], "Solidity tests", BRIGHT),
         ("$1", "minimum buy", LIME),
-        (f"{F['staleness_hours']} h", "freshness bound", AMBER),
+        (F["attributed_txs"], "attributed mainnet txs", AMBER),
         ("0", "dollars ever held", INK),
     ]
     colw = CW / len(stats)
@@ -179,7 +183,7 @@ def poster():
         (str(F["rule_count"]), "ENFORCED RULES", "see the rules table", B),
         (str(F["ts_tests"]), "TYPESCRIPT TESTS", "hermetic, no network", G),
         (str(F["sol_tests"]), "SOLIDITY TESTS", "Foundry", B),
-        (f"{F['staleness_hours']} h", "FRESHNESS BOUND", "then STALE_FEED", A),
+        (str(F["attributed_txs"]), "ATTRIBUTED TXS", "on Base mainnet", A),
     ]
     for i, (v, label, sub, col) in enumerate(tiles):
         cx = tx + (i % 3) * (tw + gap)
@@ -301,9 +305,12 @@ def poster():
 
     # --- footer ------------------------------------------------------------
     p.hair(X, 1024, CW, col=L_EDGE)
-    p.txt(X, 1050, "docs/ARCHITECTURE.md · docs/EVIDENCE.md · docs/COMPLIANCE.md · "
-                   "competition/judging-criteria.md · figures rendered from the repo by scripts/facts.py",
-          size=12.5, fill=L_MUTED, font=MONO, ls="0.4")
+    foot = (f"ClubRegistry {F['registry']} · block {F['deploy_block']} · "
+            "evidence/attribution.json · figures rendered from the repo by scripts/facts.py"
+            if F["deployed"] else
+            "docs/ARCHITECTURE.md · docs/EVIDENCE.md · competition/judging-criteria.md · "
+            "figures rendered from the repo by scripts/facts.py")
+    p.txt(X, 1050, foot, size=12.5, fill=L_MUTED, font=MONO, ls="0.4")
     p.txt(1600 - X, 1050, REPO, size=12.5, fill=L_MUTED, font=MONO, anchor="end", ls="0.4")
 
     return p.done()

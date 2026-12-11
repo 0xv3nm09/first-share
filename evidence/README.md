@@ -15,6 +15,7 @@ npm run posters      # re-renders both posters from tests.json + source
 | File | What it proves |
 | --- | --- |
 | `tests.json` | The TypeScript suite was executed in full at `generated_at`, with that outcome. Carries per-file pass/fail counts, the command, the Node version and the duration |
+| `attribution.json` | The registry is live on Base mainnet and the club lifecycle has been exercised against it. Nine transaction hashes with what each one proves — and an explicit `buys_executed: 0`, because no buy has run yet |
 
 ## How to verify independently
 
@@ -46,9 +47,16 @@ anything — that is finding D7 in [`../docs/FEEDBACK.md`](../docs/FEEDBACK.md).
 `the recorded test run was not green` and renders nothing. Then restore it with
 `npm run evidence`.
 
-## Not here yet
+## A note on provenance — the two files are not equally verifiable
 
-`attribution.json` — every transaction hash with its decoded Builder Code
-suffix — lands once the registry is deployed and the first buys are made. Until
-then the traction row in [`../docs/EVIDENCE.md`](../docs/EVIDENCE.md) reads
-zero, which is the honest number.
+`tests.json` is produced by a command in this repository: run `npm run evidence`
+and you regenerate it yourself. `attribution.json` is **not**, and cannot be —
+the CI runner has no chain access. It is a record of hashes read from BaseScan
+by the team, and it says so in its own `provenance` block.
+
+That difference matters, so it is stated rather than smoothed over. Nothing in
+`attribution.json` should be believed because the file asserts it. Believe it
+because the hash resolves: open `https://basescan.org/tx/<hash>` and check the
+sender, the target and the calldata yourself. `scripts/facts.py` does enforce
+one thing — that the `transactions` list and the `counts` block agree, so the
+summary cannot drift from the rows it summarises.

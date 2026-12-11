@@ -197,6 +197,6 @@ weeks ago and forgot.
 ## Known gaps — documented not hidden
 
 - The Aerodrome fallback is unproven against live liquidity.
-- The registry is not deployed, so traction is zero.
+- The registry is live, but no buy has executed yet — the path is approved and allowanced only.
 - The public build-in-public cadence was not kept; the in-repo dated log is
   real, but it is not an audience.

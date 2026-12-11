@@ -69,6 +69,32 @@ def facts(root):
     # --- Solidity tests: declared here, run by Foundry ---------------------
     sol_tests = len(re.findall(r"function test", sol_t))
 
+    # --- deployment + on-chain activity ------------------------------------
+    # Optional: absent, the documents render the honest pre-deploy state rather
+    # than failing. Present, the figures come from the recorded artifacts and
+    # never from a sentence someone typed.
+    dep_path = os.path.join(root, "contracts", "deployments", "base-mainnet.json")
+    attr_path = os.path.join(root, "evidence", "attribution.json")
+    deployed, registry, deploy_block, attributed, buys = False, None, None, 0, 0
+    if os.path.exists(dep_path):
+        with open(dep_path, encoding="utf-8") as fh:
+            dep = json.load(fh)
+        deployed = True
+        registry = dep["address"]
+        deploy_block = dep["deployBlock"]
+    if os.path.exists(attr_path):
+        with open(attr_path, encoding="utf-8") as fh:
+            attr = json.load(fh)
+        c = attr.get("counts", {})
+        attributed = c.get("attributed_since_deploy", 0)
+        buys = c.get("buys_executed", 0)
+        listed = len(attr.get("transactions", []))
+        if listed != c.get("total_transactions"):
+            raise SystemExit(
+                f"facts: attribution.json lists {listed} transactions but counts says "
+                f"{c.get('total_transactions')} — fix the artifact, do not fix the doc"
+            )
+
     # --- TypeScript tests: from a real run, never counted statically -------
     ev = os.path.join(root, "evidence", "tests.json")
     if not os.path.exists(ev):
@@ -79,6 +105,11 @@ def facts(root):
         raise SystemExit("facts: the recorded test run was not green — fix the suite, re-run, then render")
 
     return {
+        "deployed": deployed,
+        "registry": registry,
+        "deploy_block": deploy_block,
+        "attributed_txs": attributed,
+        "buys_executed": buys,
         "payable_fns": payable,
         "external_calls": external,
         "owner_refs": owner,

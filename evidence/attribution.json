@@ -1,0 +1,85 @@
+{
+  "generated_at": "2026-12-12",
+  "network": "Base Mainnet",
+  "chainId": 8453,
+  "registry": "0x69920F147E4b6DAe1694fD278854B89C70500d34",
+  "wallet": "0xFf54BDBE47ddf41F32f130fcF14D98503ea825a6",
+  "proves": "The ClubRegistry is live on Base mainnet and the club lifecycle has been exercised against it with real transactions, each carrying the ERC-8021 Builder Code suffix.",
+  "provenance": {
+    "source": "Read from BaseScan by the team on 12 Dec 2026.",
+    "independently_reverified": false,
+    "note": "Unlike evidence/tests.json, this file is NOT produced by a command in this repository — the CI runner has no chain access. It is a record of transaction hashes, and every row is checkable in one click at the url below. Nothing here should be believed because this file says it; believe it because the hash resolves."
+  },
+  "explorer": "https://basescan.org/tx/",
+  "how_to_verify": [
+    "Open any hash below at https://basescan.org/tx/<hash>.",
+    "Confirm 'From' is the wallet above and 'To' is the registry (or the token/Permit2 contract for the approval rows).",
+    "Open 'Input Data' and switch to the raw view: the ERC-8021 marker is the repeating 8021 pattern at the end of the calldata, after the function arguments.",
+    "Read the registry's verified source at the explorer link in contracts/deployments/base-mainnet.json and check for yourself that it has no payable function, no transfer and no owner."
+  ],
+  "transactions": [
+    {
+      "role": "deploy",
+      "hash": "0x4be4e5d48b0bf9749fe4d8eeaf32f928fc512e38f5dd421004596c408e00d98f",
+      "proves": "ClubRegistry exists on Base mainnet at block 69147077."
+    },
+    {
+      "role": "createClub",
+      "hash": "0x5216144954e94c3e7dd0feb3fcd53d5ea96b3e73d3e02d1f7bf8762e02612c1b",
+      "detail": "club 0 — \"First Share Club\"",
+      "proves": "A club can be created on chain, and the creator is recorded as its first member."
+    },
+    {
+      "role": "propose",
+      "hash": "0x26ec299d4b363b99c0f57e9d3585101a2049096cb4ef9fe72f4a671b452bace1",
+      "detail": "proposal 0: NVDAc, briefHash 0x5017160f…",
+      "proves": "The committee brief's keccak256 is committed on chain at proposal time, so the wording cannot be changed afterwards while the commitment still matches."
+    },
+    {
+      "role": "vote",
+      "hash": "0x67e03aff5550dfa322484b50bb10534651777b45877d147d65129280d2030d60",
+      "detail": "1 vote counted",
+      "proves": "One member, one vote, recorded against the proposal."
+    },
+    {
+      "role": "approve",
+      "hash": "0xbb96f8a4e3a586c1e3f56864fd9be1d690130f2efcaa00d346b947fff951f0b4",
+      "detail": "USDC → SwapRouter02",
+      "proves": "Buy-path approval. Preparation for execution, not an executed buy."
+    },
+    {
+      "role": "approve",
+      "hash": "0xb1c0f71c0492f23b33bd0428fe314366403d250f5e1a00f7188b32abfaa76ca7",
+      "detail": "USDC → Permit2",
+      "proves": "Buy-path approval. Preparation for execution, not an executed buy."
+    },
+    {
+      "role": "permit2",
+      "hash": "0x2c4fd20947797ec64a1fd118820c976998ca2a549946a3f5d6c766f79b3ef0d4",
+      "detail": "router allowance",
+      "proves": "Permit2 allowance set for the router."
+    },
+    {
+      "role": "permit2",
+      "hash": "0xdcb14b7468cecf0858deb3a40a5920a3a4a39a5f2bc059645c11189cc546a9b7",
+      "detail": "UniversalRouter allowance",
+      "proves": "Permit2 allowance set for UniversalRouter."
+    },
+    {
+      "role": "permit2",
+      "hash": "0x31bdc6fa0ec999933cbb3620c42a0b9747531f0b4012d2266171834015c24e48",
+      "detail": "max-expiry fix",
+      "proves": "Permit2 allowance re-set after the first expiry value was rejected — see docs/FEEDBACK.md."
+    }
+  ],
+  "counts": {
+    "total_transactions": 9,
+    "attributed_since_deploy": 8,
+    "clubs": 1,
+    "members": 1,
+    "proposals": 1,
+    "votes": 1,
+    "buys_executed": 0
+  },
+  "honest_status": "The club lifecycle — create, propose, vote — is exercised on mainnet. The buy path is approved and allowanced but NO BUY HAS EXECUTED YET, so buys_executed is 0. Any claim that a share has been purchased would not be supported by the hashes in this file."
+}

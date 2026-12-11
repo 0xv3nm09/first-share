@@ -230,8 +230,9 @@ Stated here rather than discovered by a reader:
   correct against the real `IRouter.sol` — `Route{from,to,stable,factory}`
   structs, not the parallel arrays a first guess produces — and the degraded
   path is wired, but no swap has gone through it. `/stack` says so on the page.
-- **The registry is not deployed**, so the indexer has no events to read and
-  traction is zero.
+- **No buy has executed yet.** The registry is live at `0x69920F147E4b6DAe1694fD278854B89C70500d34` and the club
+  lifecycle — create, propose, vote — has run on mainnet, but the buy path is
+  only approved and allowanced so far.
 - **The committee needs a Vultr key.** Without one it degrades to the
   deterministic template brief, which is a real path with its own tests — not a
   stub.

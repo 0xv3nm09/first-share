@@ -27,14 +27,15 @@ Summarised here:
 | Product (25%) — utility, creativity, execution | ✅ |
 | Zero-key path a judge can run cold | ✅ locally; ⚠️ no public URL yet |
 | Repository public | ⚠️ private until submission |
-| Builder Code attribution | ⚠️ implemented and asserted, **never exercised** |
+| Builder Code attribution | ✅ exercised on mainnet — 8 attributed transactions |
 | Build in public (25%) | ⚠️ in-repo dated log genuine; public cadence not kept |
-| **Traction (50%)** | ❌ **zero — the registry is not deployed** |
-| Deployed + verified contract, live URL, demo video, X post, form | ❌ 5 of 5 |
+| **Traction (50%)** | ⚠️ **live but small** — deployed and verified; 1 club, 1 member, 1 proposal, 1 vote, **0 buys**, 8 attributed txs |
+| Deployed + verified contract | ✅ [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34), block 69147077 |
+| Live URL, demo video, X post, form | ❌ 4 of 4 — the public URL is still on an older build |
 
-**The shape of the remaining work is one unblocking session:** builder code →
-deploy → first buys → public → video → form. Everything else is done, and is
-built to render itself the moment those exist.
+**Deploy and attribution are done.** What remains: a Vercel redeploy on the
+current commit with the registry configured, the first executed buy, then
+public → video → form.
 
 ---
 
@@ -89,10 +90,9 @@ makes. Any of them failing fails the build.
 
 | # | Gap | Cost | Why this order |
 | --- | --- | --- | --- |
-| 1 | **Register the Builder Code**, set `BUILDER_CODE` | 5 min | Nothing below counts without it; an unattributed transaction scores zero |
-| 2 | **Deploy + verify `ClubRegistry` on Base mainnet** | 30 min | Traction is 50% of the score and reads zero |
-| 3 | **First real attributed buys** | 1 h | One wallet is a demo; several members is traction |
-| 4 | **Deploy the demo to Vercel** | 10 min | Zero env vars, and it gives judges a live cold-start URL *today* |
+| 1 | **Redeploy Vercel on the current commit, with `REGISTRY_ADDRESS` set** | 15 min | The public URL is serving an older build in demo mode; `NEXT_PUBLIC_REGISTRY_ADDRESS` alone does **not** flip it — `registryConfigFromEnv()` reads the unprefixed one |
+| 2 | **The first executed buy** | 1 h | The buy path is approved and allowanced but `buys_executed` is 0 |
+| 3 | **More members** | — | One wallet is a demo; several real members is traction |
 | 5 | **Make the repo public** + About, topics, social preview | 10 min | R3; §6 below |
 | 6 | Demo video + X post tagging @buildonbase | 2 h | Hard requirement |
 | 7 | Submission form | 15 min | Hard requirement; the track is chosen here |

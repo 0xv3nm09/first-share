@@ -11,7 +11,7 @@ can run or a file you can open.
 
 | Criterion | What First Share does | Proof | Status |
 | --- | --- | --- | --- |
-| **Traction (50%)** — real usage, verified onchain | Every action is an onchain transaction (create, join, propose, vote, buy) and every one carries an asserted ERC-8021 suffix. Non-custodial design multiplies transactions: 30 members produce 30 joins, 30 votes, 30 buys — not one pooled buy | `npm test -- attribution`; `src/core/tx-builder.ts` | ❌ **zero** until the registry is deployed |
+| **Traction (50%)** — real usage, verified onchain | Live on mainnet: registry [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) deployed and verified, club 0 created, proposal committed with its brief hash, vote recorded — 8 attributed transactions. Non-custodial design multiplies transactions: 30 members produce 30 joins, 30 votes, 30 buys, not one pooled buy | [`../evidence/attribution.json`](../evidence/attribution.json); open any hash on BaseScan | ⚠️ **live but small** — 1 club, 1 member, **0 buys** |
 | **Product (25%)** — utility, creativity, execution | One fail-closed gate with seven named refusals; custody impossible by contract shape; model/transaction boundary enforced by lint | `npm run evidence` → 82 passed; `npx eslint .` | ✅ |
 | **Build in public (25%)** | Dated in-repo log written as the work happened, with the days things were found to be wrong | [`BUILD_LOG.md`](BUILD_LOG.md); `git log --date=short --format='%ad %s'` | ⚠️ in-repo log genuine; public cadence not kept |
 
@@ -43,7 +43,7 @@ without reading the code.
 | Public repository with setup instructions | this repo · [`RUN-GUIDE.md`](RUN-GUIDE.md) | ⚠️ private until submission |
 | Open-source licence at root | [`../LICENSE`](../LICENSE) — MIT | ✅ |
 | Zero-key path a judge can run cold | `npm install && npm run start` | ✅ |
-| Deployed contract, verified | `contracts/deployments/` | ❌ |
+| Deployed contract, verified | [`../contracts/deployments/base-mainnet.json`](../contracts/deployments/base-mainnet.json) | ✅ [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) |
 | Live demo URL | — | ❌ |
 | Demo video + X post tagging @buildonbase | — | ❌ |
 | Submission form | — | ❌ |
@@ -51,7 +51,7 @@ without reading the code.
 | System card with code-enforced boundaries | [`../SYSTEM_CARD.md`](../SYSTEM_CARD.md) | ✅ |
 | Build retrospective | [`FEEDBACK.md`](FEEDBACK.md) | ✅ 7 platform findings, 8 own defects |
 | Rules and judging, with provenance | [`../competition/`](../competition/) | ✅ |
-| Machine artifacts documents render from | [`../evidence/`](../evidence/) | ⚠️ tests only until there are runs to record |
+| Machine artifacts documents render from | [`../evidence/`](../evidence/) | ✅ `tests.json` + `attribution.json` |
 
 ---
 
@@ -90,8 +90,12 @@ That zero is the whole custody story.
 
 ## 5. What we are not claiming
 
-- **No live traction.** Zero clubs, zero members, zero buys. The machinery is
-  complete and asserted; it has not run on mainnet.
+- **No buy has executed.** The lifecycle is live on mainnet and the buy path is
+  approved and allowanced, but `buys_executed` is 0 and nothing here says
+  otherwise.
+- **One club, one member.** The machinery is proven; it is not yet a crowd.
+- **`attribution.json` is not independently re-verified by CI** — the runner has
+  no chain access. Every hash is one click from BaseScan; check it there.
 - **The Aerodrome fallback has never executed against live liquidity.**
 - **Foundry tests are declared, not verified in CI yet** — 16 test functions in
   `contracts/test/ClubRegistry.t.sol`, run with `make test-contracts`.

@@ -1,0 +1,24 @@
+{
+  "network": "Base Mainnet",
+  "chainId": 8453,
+  "contract": "ClubRegistry",
+  "address": "0x69920F147E4b6DAe1694fD278854B89C70500d34",
+  "deployBlock": 69147077,
+  "deployedAt": "2026-12-11",
+  "deployTx": "0x4be4e5d48b0bf9749fe4d8eeaf32f928fc512e38f5dd421004596c408e00d98f",
+  "deployer": "0xFf54BDBE47ddf41F32f130fcF14D98503ea825a6",
+  "holdsFunds": false,
+  "note": "No payable function, no token transfer, no external call, no owner and no upgrade path. Read the verified source at the link above rather than taking that on trust.",
+  "env": {
+    "REGISTRY_ADDRESS": "0x69920F147E4b6DAe1694fD278854B89C70500d34",
+    "NEXT_PUBLIC_REGISTRY_ADDRESS": "0x69920F147E4b6DAe1694fD278854B89C70500d34",
+    "DEPLOY_BLOCK": "69147077"
+  },
+  "verification": {
+    "status": "partial",
+    "via": "sourcify",
+    "job": "23c37009-9859-41ef-bb24-144c839bc9dc",
+    "note": "Partial verification submitted. Do not describe this as 'verified on BaseScan' until it resolves; the source is in this repo and is short enough to compile and compare."
+  },
+  "explorer": "https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34"
+}

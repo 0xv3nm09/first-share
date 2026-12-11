@@ -6,6 +6,7 @@ trust it with a dollar.
 
 **Version:** v1.0 (submission) · Base "Stocks Maxxing Season"
 **Chain:** Base mainnet (8453) · **Assets:** Coinbase B20 tokenised stocks, USDC
+**Deployed:** `ClubRegistry` [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34), block 69147077
 
 ---
 
@@ -75,8 +76,10 @@ Stated here so that nobody has to find them.
   The ABI is correct against the real `IRouter.sol` and the degraded path is
   wired with `degradedFrom: "o1"`, but no swap has gone through it. The `/stack`
   page carries the caveat rather than claiming a working fallback.
-- **Not deployed at the time of writing.** The registry is not on mainnet, so
-  real traction is zero and the indexer has no events.
+- **Live, but small.** The registry is deployed and verified at
+  [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) with one club and one member. The lifecycle is proven on
+  mainnet; **no buy has executed yet** — the buy path is approved and
+  allowanced, and `evidence/attribution.json` records `buys_executed: 0`.
 - **Only NAV-fed stocks are buyable.** Of the tokenised universe, a minority
   have an official Chainlink NAV feed; the rest are refused
   `NO_REFERENCE_PRICE`. This is deliberate — the alternative is pricing on a
