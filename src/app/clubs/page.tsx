@@ -9,9 +9,15 @@ export const dynamic = "force-dynamic";
 
 export default async function ClubsPage() {
   const demo = isDemoMode();
+  let liveError: string | null = null;
   if (!demo) {
-    const cfg = registryConfigFromEnv()!;
-    await syncRegistry(cfg);
+    try {
+      const cfg = registryConfigFromEnv()!;
+      await syncRegistry(cfg);
+    } catch (err) {
+      // dependency-down: show what the read model has, say why nothing moved
+      liveError = err instanceof Error ? err.message : "sync unavailable";
+    }
   }
   const clubs = demo ? [] : buildLeaderboard();
 
@@ -27,7 +33,9 @@ export default async function ClubsPage() {
             <p className={styles.muted}>
               {demo
                 ? "Demo mode — the leaderboard fills with real clubs once ClubRegistry is deployed and configured."
-                : "No clubs yet — create the first one."}
+                : liveError
+                  ? `Live sync is unavailable right now (${liveError.slice(0, 60)}…) — clubs still exist onchain; retry shortly.`
+                  : "No clubs yet — create the first one."}
             </p>
           ) : (
             <table className={styles.table}>

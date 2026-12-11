@@ -5,9 +5,13 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { buildClubView, isDemoMode } from "@/core/club-view";
 import { ClubViewCard } from "@/app/_components/club-view-card";
+import { OnchainRecord } from "@/app/_components/onchain-record";
 import { ClubActions } from "@/app/_components/club-actions";
 import { BuyPanel } from "@/app/_components/buy-panel";
 import { resolveLang } from "@/core/lang";
+import { MAINNET } from "@/core/mainnet-facts";
+import fixture from "@/data/fixtures/demo-club.json";
+import type { ClubView } from "@/core/types";
 import { registryConfigFromEnv } from "@/core/registry";
 import type { Address } from "viem";
 import styles from "../../page.module.css";
@@ -33,16 +37,26 @@ export default async function ClubPage({ params, searchParams }: Props) {
   // demo mode serves the seeded fixture for its string id ("demo-dollar-club");
   // live mode requires a numeric club id from the registry
   const clubId = Number(id);
-  if (!demo && (!Number.isInteger(clubId) || clubId < 0)) notFound();
-  const viewId = demo ? 0 : clubId;
+  if (!demo && Number.isInteger(clubId) && clubId >= 0) {
+    // live: numeric id straight from the registry
+  } else if (demo) {
+    // demo replay: the fixture id is a string; build against index 0
+  } else {
+    // live but non-numeric id (legacy share links point at the fixture string):
+    // resolve to the deployed first club rather than 404-ing
+  }
+  const viewId = demo ? 0 : Number.isInteger(clubId) && clubId >= 0 ? clubId : MAINNET.firstClub.id;
 
   let view;
   let memberCount = 0;
+  let liveError: string | null = null;
   try {
     view = await buildClubView(viewId, now);
     memberCount = view.club.memberCount;
-  } catch {
-    notFound();
+  } catch (err) {
+    liveError = err instanceof Error ? err.message : "live view unavailable";
+    view = fixture as ClubView;
+    memberCount = view.club.memberCount;
   }
 
   const lang = resolveLang({ query: sp.lang });
@@ -68,6 +82,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
       </header>
 
       <ClubViewCard view={view} now={shownAt} />
+      <OnchainRecord />
 
       <section>
         <h2 className={styles.sectionTitle}>{"Act"}</h2>

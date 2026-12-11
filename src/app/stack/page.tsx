@@ -6,6 +6,7 @@ import { registryConfigFromEnv } from "@/core/registry";
 import { modelClientConfig } from "@/lib/model-client";
 import { MODELS } from "@/committee/pipeline";
 import styles from "../page.module.css";
+import { OnchainRecord } from "@/app/_components/onchain-record";
 
 export const dynamic = "force-dynamic";
 
@@ -30,7 +31,9 @@ export default async function StackPage() {
       what: "Mode",
       state: isDemoMode() ? "DEMO REPLAY" : "LIVE",
       ok: true,
-      note: registryConfigured() ? `ClubRegistry at ${cfg!.address}` : "REGISTRY_ADDRESS unset — fixture drives the view",
+      note: registryConfigured()
+        ? `ClubRegistry deployed at ${cfg!.address} — verify on Basescan`
+        : "REGISTRY_ADDRESS unset — fixture drives the view",
     },
     {
       what: "Tokenized Stocks API (C1)",
@@ -106,13 +109,14 @@ export default async function StackPage() {
                   <td data-label="State">
                     <span className={`${styles.num} pill ${r.ok ? "pill--fresh" : "pill--stale"}`}>{r.state}</span>
                   </td>
-                  <td className={styles.muted} data-label="Notes">{r.note}</td>
+                  <td className={`${styles.muted} ${styles.hash}`} data-label="Notes">{r.note}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         </div>
       </section>
+      <OnchainRecord />
       <footer className={styles.footer}>
         If a dependency is down: last-known data with its age is shown, buys are disabled, and the reason is stated —
         the product refuses rather than guesses.

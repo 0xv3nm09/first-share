@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ClubView } from "@/core/types";
 import fixture from "@/data/fixtures/demo-club.json";
 import { ClubViewCard } from "./_components/club-view-card";
+import { OnchainRecord } from "./_components/onchain-record";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -36,6 +37,7 @@ export default function Home() {
       </header>
 
       <ClubViewCard view={view} now={now} />
+      <OnchainRecord />
 
       <footer className={styles.footer}>
         Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021). Demo replay of a live
