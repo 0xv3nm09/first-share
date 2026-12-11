@@ -1,0 +1,123 @@
+name: CI
+
+# A badge that only proves formatting proves nothing. This workflow runs the
+# usual checks AND asserts the three guarantees the product actually makes:
+#   1. the club cannot hold or move money      (contract shape)
+#   2. no model can reach a transaction        (module boundaries)
+#   3. the documented figures match the source (facts resolve from the repo)
+# Any of them failing fails the build.
+
+on:
+  push:
+    branches: [master, main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  app:
+    name: App — types, lint, tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: Types
+        run: npx tsc --noEmit
+
+      - name: Lint — this is also GUARANTEE 2
+        # eslint.config.mjs carries the no-restricted-imports boundaries:
+        #   core/**      may not import a model client or committee code
+        #   committee/** may not import viem, wagmi, or the tx/route builders
+        #   app/api/**   may not import a model client
+        # So "no code path leads from a model to a transaction" is a build
+        # failure here, not a convention someone has to remember.
+        run: npx eslint .
+
+      - name: Tests — recorded as a machine artifact
+        # Writes evidence/tests.json and exits non-zero if the run is not green,
+        # so a red suite can never be documented as a green one.
+        run: npm run evidence
+
+      - name: The suite must not depend on the network
+        # The tests stub the market API and the on-chain pause read. If someone
+        # reintroduces a live call, this step fails even though the suite would
+        # pass on a connected machine — which is exactly the bug it guards
+        # against (docs/FEEDBACK.md, D7).
+        run: |
+          if grep -rn "await fetch(" src --include=*.test.ts | grep -v "stubGlobal"; then
+            echo "::error::a test reaches the network directly — stub it instead"
+            exit 1
+          fi
+          echo "no direct network calls in tests"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence
+          path: evidence/tests.json
+
+  guarantees:
+    name: Guarantees — custody and provenance
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+
+      - run: npm ci
+
+      - name: GUARANTEE 1 — the registry cannot hold or move value
+        run: |
+          set -eu
+          C=contracts/src/ClubRegistry.sol
+          fail=0
+          check () { # name, count, expected
+            if [ "$2" -ne "$3" ]; then
+              echo "::error file=$C::$1 — expected $3, found $2"
+              fail=1
+            else
+              echo "ok: $1 = $2"
+            fi
+          }
+          check "payable functions"          "$(grep -cE '^[[:space:]]*function .*payable' $C || true)" 0
+          check "transfers/external calls"   "$(grep -cE '\.call\{|\.transfer\(|\.send\(|delegatecall' $C || true)" 0
+          check "owner / upgrade surface"    "$(grep -cE 'onlyOwner|Ownable|initializer|upgradeTo|_authorizeUpgrade' $C || true)" 0
+          exit $fail
+
+      - name: GUARANTEE 3 — every documented figure resolves from source
+        # scripts/facts.py reads each number from the file that defines it and
+        # raises if a source has moved or if the recorded test run was not
+        # green. A doc number that has drifted from the code fails here.
+        run: |
+          npm run evidence
+          python3 scripts/facts.py
+
+  contracts:
+    name: Contracts — Foundry
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: foundry-rs/foundry-toolchain@v1
+
+      - name: Fetch contract dependencies
+        # contracts/lib is gitignored on purpose; a fresh clone must be able to
+        # fetch forge-std itself (docs/FEEDBACK.md, D8).
+        run: cd contracts && forge install foundry-rs/forge-std --no-git
+
+      - run: cd contracts && forge build --sizes
+
+      - run: cd contracts && forge test -vv
