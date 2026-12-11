@@ -10,7 +10,8 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "evidence": "node scripts/collect-evidence.mjs",
-    "posters": "python3 scripts/gen-posters.py"
+    "posters": "python3 scripts/gen-posters.py",
+    "shots": "node scripts/shoot.mjs"
   },
   "dependencies": {
     "@base-org/account": "^2.6.0",

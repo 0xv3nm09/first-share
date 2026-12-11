@@ -5,7 +5,6 @@
 // returns already carry the Builder Code suffix (FR-08), so the wallet sends
 // the data verbatim — no second suffix is added here.
 import { useAccount, useSendTransaction } from "wagmi";
-import { ConnectButton } from "./connect-button";
 import { useState } from "react";
 import styles from "../page.module.css";
 import type { Address } from "viem";
@@ -36,7 +35,7 @@ const EN = {
   buy: "Buy $1 of this stock",
   sending: "Signing…",
   done: "Done — the share is in your wallet!",
-  connectFirst: "Connect your wallet first",
+  connectFirst: "Connect your wallet in “Act” above — one wallet covers joining, voting and buying.",
 };
 
 export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, clubId, lang }: Props) {
@@ -130,8 +129,14 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
       ) : (
         <>
           {!isConnected ? (
+            // One connect control per page. "Act" above already carries it, and
+            // two identical Connect-wallet buttons in adjacent sections read as
+            // a bug rather than a choice. The disabled primary keeps the
+            // affordance visible and says where the control is.
             <>
-              <ConnectButton />
+              <button className="btn btn--primary" disabled aria-disabled>
+                {t.buy}
+              </button>
               <span className={styles.muted} style={{ fontSize: "var(--fs-xs)" }} dir="ltr">{t.connectFirst}</span>
             </>
           ) : (

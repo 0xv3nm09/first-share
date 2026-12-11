@@ -30,4 +30,26 @@ day-by-day narrative lives alongside the code in the project doc set. Newest las
   README rewritten; private repo published; deploy runbook and submission pack written. The
   mainnet deploy and the first attributed transactions are the final step.
 
-Tests at time of writing: 80 TypeScript + 16 Solidity, all green.
+- **2026-12-11 (later)** — Repo audit against the house standard, with the
+  toolchain finally running in a clean environment rather than only on the
+  build machine. That immediately paid: the suite was 79/80, not 80/80, because
+  one test reached the live Coinbase API and so passed or failed depending on
+  where it ran. Behind it was a real defect — a market-data outage fell past
+  every handled case to a generic 500 that also relayed the raw upstream error
+  to the client, in a product whose whole claim is that it refuses in writing.
+  Fixed: `MarketDataError` on every failure path, `503 MARKET_DATA_UNAVAILABLE`
+  with plain-language copy, internal text logged rather than returned. Suite is
+  now 82 and hermetic. Added the banner and technical poster (every figure read
+  from source by `scripts/facts.py`, which refuses to render from a red run),
+  the `competition/` folder, architecture, system card, evidence map and
+  feedback docs, a CI workflow that asserts the custody and model-boundary
+  guarantees rather than just lint, and an honest Vercel runbook. Fixed the
+  screenshot harness, which was hardcoded to one laptop's filesystem and
+  pointed at a club id and a language page that no longer exist — and which
+  cheerfully photographed Next's error boundary and reported ok, because an
+  error page does not overflow. It now asserts each page really rendered. Ten
+  screenshots, zero horizontal overflow at 1280 px and 360 px. Removed the
+  duplicate Connect-wallet button from the club page.
+
+Tests at time of writing: **82 TypeScript** (`npm run evidence`, recorded in
+`evidence/tests.json`) + 16 Solidity, all green.
