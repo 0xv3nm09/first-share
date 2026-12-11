@@ -56,7 +56,24 @@ const RESYNC_AFTER_MS = Number(process.env.INDEXER_RESYNC_MS ?? "15000");
  *  per request. Does not survive a cold start, and is not meant to. */
 let lastRun: { at: number; result: SyncResult } | null = null;
 
-export async function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
+// Background-friendly: concurrent callers share one run, and a successful sync
+// within the last 60 s short-circuits so page loads never block on 100+ RPC windows.
+let inflight: Promise<SyncResult> | null = null;
+let lastOk = 0;
+const THROTTLE_MS = 60_000;
+
+export function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
+  if (inflight) return inflight;
+  if (Date.now() - lastOk < THROTTLE_MS) {
+    return Promise.resolve({ fromBlock: "cached", toBlock: "cached", clubs: 0, joins: 0, proposals: 0, votes: 0 });
+  }
+  inflight = runSync(cfg)
+    .then((r) => { lastOk = Date.now(); return r; })
+    .finally(() => { inflight = null; });
+  return inflight;
+}
+
+async function runSync(cfg: RegistryConfig): Promise<SyncResult> {
   if (lastRun && Date.now() - lastRun.at < RESYNC_AFTER_MS) return lastRun.result;
   const db = getDb();
   const client = createPublicClient({ chain: base, transport: fallback([http(cfg.rpcUrl), http('https://base.drpc.org')]) });

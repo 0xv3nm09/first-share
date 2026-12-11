@@ -81,6 +81,11 @@ export default async function ClubPage({ params, searchParams }: Props) {
         {demo && <span className={styles.replayTag}>Real mainnet data, recorded 22 Nov 2026</span>}
       </header>
 
+      {liveError && (
+        <span className={styles.replayTag} style={{ borderColor: "var(--warn-border)", color: "var(--warn)" }}>
+          {`Live view unavailable right now — showing the replay; acting stays disabled.`}
+        </span>
+      )}
       <ClubViewCard view={view} now={shownAt} />
       <OnchainRecord />
 

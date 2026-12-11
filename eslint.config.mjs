@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // the Solidity workspace is linted by its own toolchain, not by ESLint
     "contracts/**",
+    // Vercel CLI build output — generated, never hand-edited
+    ".vercel/**",
   ]),
   // FR-12 module boundaries (workbook §20) — "that import rule IS FR-12, made testable":
   // core is deterministic — no model client, no committee prose path.

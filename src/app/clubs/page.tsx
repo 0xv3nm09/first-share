@@ -1,6 +1,7 @@
 // Club leaderboard (UC-03 referral loop) — clubs by member count with buy counts.
 import Link from "next/link";
 import { buildLeaderboard, isDemoMode } from "@/core/club-view";
+import { getDb, getMeta } from "@/indexer/db";
 import { syncRegistry } from "@/indexer/sync";
 import { registryConfigFromEnv } from "@/core/registry";
 import styles from "../page.module.css";
@@ -9,17 +10,16 @@ export const dynamic = "force-dynamic";
 
 export default async function ClubsPage() {
   const demo = isDemoMode();
-  let liveError: string | null = null;
+  const liveError: string | null = null;
   if (!demo) {
-    try {
-      const cfg = registryConfigFromEnv()!;
-      await syncRegistry(cfg);
-    } catch (err) {
-      // dependency-down: show what the read model has, say why nothing moved
-      liveError = err instanceof Error ? err.message : "sync unavailable";
-    }
+    // sync runs in the background (throttled inside syncRegistry) — the page
+    // renders the read model instantly; the next visit sees chain updates
+    const cfg = registryConfigFromEnv()!;
+    void syncRegistry(cfg).catch(() => {});
   }
   const clubs = demo ? [] : buildLeaderboard();
+  const liveSyncWarmed = demo ? true : getDb().prepare("SELECT COUNT(*) AS n FROM clubs").get() !== null &&
+    (getDb().prepare("SELECT COUNT(*) AS n FROM clubs").get() as { n: number }).n > 0;
 
   return (
     <main className={styles.page}>
@@ -33,8 +33,8 @@ export default async function ClubsPage() {
             <p className={styles.muted}>
               {demo
                 ? "Demo mode — the leaderboard fills with real clubs once ClubRegistry is deployed and configured."
-                : liveError
-                  ? `Live sync is unavailable right now (${liveError.slice(0, 60)}…) — clubs still exist onchain; retry shortly.`
+                : clubs.length === 0 && !liveSyncWarmed
+                  ? "Syncing the first clubs from Base mainnet… (this page fills within a minute of the first visit)"
                   : "No clubs yet — create the first one."}
             </p>
           ) : (
