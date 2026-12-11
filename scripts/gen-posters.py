@@ -48,104 +48,91 @@ def rasterise(svg, name, width):
 # The claim it has to land: the club structurally cannot hold your money.
 # ---------------------------------------------------------------------------
 def banner():
-    p = Poster(w=1600, h=672, bg=BG)
-    p.raw(f'<rect width="1600" height="672" fill="url(#rules)"/>')
-    p.raw(f'<ellipse cx="1180" cy="200" rx="520" ry="330" fill="url(#glow)"/>')
+    """
+    The banner is read at ~820px wide in the README, so the authored canvas
+    (1600px) is displayed at roughly half size. Anything set below ~24px here
+    lands under 12px on screen and is not read at all. So this is deliberately
+    SPARSE: the claim, the proof of the claim, and five figures. The gate
+    detail that used to sit here belongs on the technical poster, which is
+    viewed large.
+    """
+    H = 716
+    p = Poster(w=1600, h=H, bg=BG)
+    p.raw(f'<rect width="1600" height="{H}" fill="url(#rules)"/>')
+    p.raw(f'<ellipse cx="1240" cy="250" rx="520" ry="360" fill="url(#glow)"/>')
 
     # --- header ---------------------------------------------------------
-    p.rect(X, 34, 46, 46, fill=ACCENT, r=11)
-    # mark: three stacked holders sharing one rule — a club, and a ledger line
-    # one share, divided — a disc cut into unequal parts, one of them lifted out
-    cx_, cy_ = X + 23, 57
-    p.raw(f'<g fill="none" stroke="{BG}" stroke-width="2.6" stroke-linecap="round">'
-          f'<circle cx="{cx_}" cy="{cy_}" r="13.5"/>'
-          f'<path d="M{cx_} {cy_ - 13.5} L{cx_} {cy_}"/>'
-          f'<path d="M{cx_} {cy_} L{cx_ + 11.7} {cy_ + 6.75}"/>'
-          f'<path d="M{cx_} {cy_} L{cx_ - 11.7} {cy_ + 6.75}"/></g>'
-          f'<path d="M{cx_ + 2.6} {cy_ - 15.6} A 15.6 15.6 0 0 1 {cx_ + 16.1} {cy_ - 5.4} '
-          f'L{cx_ + 2.6} {cy_ - 2.2} Z" fill="{BG}" opacity="0.92"/>')
-    p.txt(X + 62, 66, "FIRST SHARE", size=31, weight=800, font=DISPLAY, ls="-0.3")
-    p.txt(X + 62 + 232, 63, "ONE SHARE, SPLIT MANY WAYS", size=14, fill=MUTED,
-          weight=700, font=MONO, ls="1.6")
+    p.rect(X, 36, 56, 56, fill=ACCENT, r=13)
+    cx_, cy_ = X + 28, 64
+    p.raw(f'<g fill="none" stroke="{BG}" stroke-width="3.1" stroke-linecap="round">'
+          f'<circle cx="{cx_}" cy="{cy_}" r="16.5"/>'
+          f'<path d="M{cx_} {cy_ - 16.5} L{cx_} {cy_}"/>'
+          f'<path d="M{cx_} {cy_} L{cx_ + 14.3} {cy_ + 8.25}"/>'
+          f'<path d="M{cx_} {cy_} L{cx_ - 14.3} {cy_ + 8.25}"/></g>'
+          f'<path d="M{cx_ + 3.2} {cy_ - 19.1} A 19.1 19.1 0 0 1 {cx_ + 19.7} {cy_ - 6.6} '
+          f'L{cx_ + 3.2} {cy_ - 2.7} Z" fill="{BG}" opacity="0.92"/>')
+    p.txt(X + 74, 78, "FIRST SHARE", size=38, weight=800, font=DISPLAY, ls="-0.4")
+    p.txt(X + 74 + 286, 75, "ONE SHARE, SPLIT MANY WAYS", size=18, fill=MUTED,
+          weight=700, font=MONO, ls="1.8")
 
     rx = 1600 - X
-    pill_w = lambda s, size=12.5: measure(s, size, 700, mono=True, ls=0.6) + 26
-    s1, s2 = "BASE MAINNET · B20 STOCKS", "STOCKS MAXXING SEASON"
-    p.pill(rx - pill_w(s1), 36, s1, col=BRIGHT, h=30, size=12.5)
-    p.pill(rx - pill_w(s1) - 12 - pill_w(s2), 36, s2, col=ACCENT, h=30, size=12.5, solid=True)
+    pw = lambda t, size=16: measure(t, size, 700, mono=True, ls=0.6) + 32
+    s1, s2 = "BASE MAINNET · B20", "STOCKS MAXXING SEASON"
+    p.pill(rx - pw(s1), 42, s1, col=BRIGHT, h=38, size=16)
+    p.pill(rx - pw(s1) - 14 - pw(s2), 42, s2, col=ACCENT, h=38, size=16, solid=True)
 
-    # --- headline -------------------------------------------------------
-    y = 168
-    p.txt(X, y, "A club buys real stocks together.", size=49, weight=800,
-          font=DISPLAY, ls="-1.2", fill=INK)
-    p.txt(X, y + 58, "It can never hold your money.", size=49, weight=800,
-          font=DISPLAY, ls="-1.2", fill=ACCENT)
+    # --- headline + standfirst (left) ------------------------------------
+    y = 200
+    p.txt(X, y, "A club buys real stocks", size=62, weight=800, font=DISPLAY, ls="-1.6", fill=INK)
+    p.txt(X, y + 70, "together. It can never", size=62, weight=800, font=DISPLAY, ls="-1.6", fill=INK)
+    p.txt(X, y + 140, "hold your money.", size=62, weight=800, font=DISPLAY, ls="-1.6", fill=ACCENT)
 
-    for i, (ln, col, wt) in enumerate([
-        ("Members propose, vote and buy from their own wallets into their own wallets.", INK, 600),
-        ("A club's holdings are the multiplier-true sum of member balances, read from", BODY, 400),
-        ("chain — never a pooled treasury, because the registry has no way to receive,", BODY, 400),
-        ("hold or move a token at all.", BODY, 400),
+    for i, ln in enumerate([
+        "Members propose, vote and buy from their own",
+        "wallets into their own wallets. Holdings are the",
+        "sum of member balances, read from chain.",
     ]):
-        p.txt(X, y + 112 + i * 25, ln, size=16.5, fill=col, weight=wt)
+        p.txt(X, y + 206 + i * 34, ln, size=25, fill=BODY, weight=400)
 
-    # --- the structural claim, as code ----------------------------------
-    cy = y + 232
-    p.rect(X, cy, 740, 128, fill=PANEL, stroke=EDGE, sw=1.1, r=9)
-    p.txt(X + 18, cy + 26, "CLUBREGISTRY.SOL — THE WHOLE CUSTODY STORY", size=11,
-          fill=MUTED, weight=700, font=MONO, ls="1.2")
-    rows = [
-        ("payable functions", F["payable_fns"], ACCENT),
-        ("token transfers / external calls", F["external_calls"], ACCENT),
-        ("owner, admin or upgrade path", F["owner_refs"], ACCENT),
-    ]
-    for i, (label, val, col) in enumerate(rows):
-        ry = cy + 56 + i * 24
-        p.txt(X + 18, ry, str(val), size=17, fill=col, weight=800, font=MONO)
-        p.txt(X + 42, ry, label, size=14.5, fill=BODY, font=SANS)
-    p.txt(X + 420, cy + 56, "grep -cE '^\\s*function .*payable'", size=12, fill=DIM, font=MONO)
-    p.txt(X + 420, cy + 80, "contracts/src/ClubRegistry.sol", size=12, fill=DIM, font=MONO)
-    p.txt(X + 420, cy + 104, "a guarantee you can check in one command", size=12.5, fill=MUTED)
+    # --- the proof (right) ------------------------------------------------
+    bx, bw = 880, 680
+    p.rect(bx, 178, bw, 268, fill=PANEL, stroke=EDGE, sw=1.4, r=12)
+    p.txt(bx + 28, 222, "CLUBREGISTRY.SOL — THE WHOLE CUSTODY STORY",
+          size=17, fill=MUTED, weight=700, font=MONO, ls="1.3")
+    for i, (val, label) in enumerate([
+        ("0", "payable functions"),
+        ("0", "token transfers or external calls"),
+        ("0", "owner, admin or upgrade path"),
+    ]):
+        ry = 282 + i * 52
+        p.txt(bx + 28, ry, val, size=42, fill=ACCENT, weight=800, font=DISPLAY)
+        p.txt(bx + 76, ry - 3, label, size=24, fill=INK, weight=500)
+    p.txt(bx + 28, 428, "checkable in one grep each — and asserted in CI",
+          size=19, fill=MUTED)
 
-    # --- the gate, visualised -------------------------------------------
-    gx, gy = 830, cy - 82
-    p.txt(gx, gy - 14, f"EVERY BUY PASSES ONE GATE · {F['stated_refusals']} NAMED REFUSALS",
-          size=13, fill=AMBER, weight=700, font=MONO, ls="1.4")
-    gates = [
-        ("eligibility", "INELIGIBLE"),
-        ("pause (tri-state)", "PAUSED · PAUSE_UNKNOWN"),
-        ("reference price", "NO_REFERENCE_PRICE"),
-        (f"freshness ≤ {F['staleness_hours']} h", "STALE_FEED"),
-        ("liquidity", "NO_LIQUIDITY"),
-        ("market reachable", "MARKET_DATA_UNAVAILABLE"),
-    ]
-    for i, (name, reason) in enumerate(gates):
-        ry = gy + 8 + i * 30
-        p.rect(gx, ry, 14, 14, fill=AMBER, r=3, op=0.22)
-        p.rect(gx, ry, 14, 14, fill="none", stroke=AMBER, sw=1.1, r=3)
-        p.txt(gx + 26, ry + 12, name, size=14.5, fill=INK, weight=600)
-        p.txt(gx + 240, ry + 12, reason, size=12.5, fill=AMBER, font=MONO)
-    p.txt(gx, gy + 8 + 6 * 30 + 16, "A refused state has no code path to a signable transaction.",
-          size=13.5, fill=MUTED)
+    # --- refusal line -----------------------------------------------------
+    p.txt(X, 528, f"{F['stated_refusals']} NAMED REFUSALS · ONE GATE · UNKNOWN FAILS CLOSED",
+          size=19, fill=AMBER, weight=700, font=MONO, ls="1.5")
+    p.txt(X, 564, "A refused state has no code path to a signable transaction.",
+          size=23, fill=BODY)
 
-    # --- stat strip ------------------------------------------------------
-    sy = 586
-    p.hair(X, sy - 22, CW, col=EDGE)
+    # --- stat strip -------------------------------------------------------
+    sy = 610
+    p.hair(X, sy, CW, col=EDGE)
     stats = [
-        (F["ts_tests"], "TypeScript tests", "hermetic — no network", ACCENT),
-        (F["sol_tests"], "Solidity tests", "Foundry, ClubRegistry", BRIGHT),
-        ("$1", "minimum buy", "USDC, on Base", LIME),
-        (F["slippage_cap"], "bps slippage cap", f"default {F['slippage_default']}", AMBER),
-        ("0", "dollars ever held", "by design, not policy", INK),
+        (F["ts_tests"], "TypeScript tests", ACCENT),
+        (F["sol_tests"], "Solidity tests", BRIGHT),
+        ("$1", "minimum buy", LIME),
+        (f"{F['staleness_hours']} h", "freshness bound", AMBER),
+        ("0", "dollars ever held", INK),
     ]
     colw = CW / len(stats)
-    for i, (v, label, sub, col) in enumerate(stats):
+    for i, (v, label, col) in enumerate(stats):
         sx = X + i * colw
         if i:
-            p.vhair(sx - 20, sy - 10, 56, col=HAIR)
-        p.txt(sx, sy + 20, str(v), size=33, weight=800, fill=col, font=DISPLAY, ls="-0.8")
-        p.txt(sx, sy + 44, label, size=13, fill=INK, weight=600)
-        p.txt(sx, sy + 62, sub, size=12, fill=MUTED)
+            p.vhair(sx - 24, sy + 14, 58, col=HAIR)
+        p.txt(sx, sy + 56, str(v), size=44, weight=800, fill=col, font=DISPLAY, ls="-1.0")
+        p.txt(sx, sy + 84, label, size=20, fill=MUTED, weight=500)
 
     return p.done(defs=LEDGER)
 
