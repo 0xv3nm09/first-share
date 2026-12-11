@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "evidence": "node scripts/collect-evidence.mjs",
+    "posters": "python3 scripts/gen-posters.py"
   },
   "dependencies": {
     "@base-org/account": "^2.6.0",
