@@ -1,294 +1,119 @@
-# First Share — a club buys real stocks together, and never holds your money
+# First Share
 
-[![CI](https://github.com/0xv3nm09/first-share/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/first-share/actions/workflows/ci.yml)
-![tests 82 passing](https://img.shields.io/badge/tests-82%20passing-1f8a63)
-![custody impossible](https://img.shields.io/badge/payable%20functions-0-1f8a63)
-![refusals named](https://img.shields.io/badge/refusals-7%20named-b8860b)
-![model to transaction paths](https://img.shields.io/badge/model%E2%86%92transaction%20paths-0-1f8a63)
-![license MIT](https://img.shields.io/badge/license-MIT-444)
+**Shareholder clubs for people who were never allowed to be shareholders.**
 
-<p align="center">
-  <img src="docs/media/first-share-banner.png" width="820"
-       alt="First Share banner. Headline: a club buys real stocks together — it can never hold your money. Members propose, vote and buy from their own wallets into their own wallets; a club's holdings are the multiplier-true sum of member balances read from chain, never a pooled treasury, because the registry has no way to receive, hold or move a token at all. A panel titled CLUBREGISTRY.SOL — THE WHOLE CUSTODY STORY shows zero payable functions, zero token transfers or external calls, and zero owner, admin or upgrade path, each checkable with a single grep. Beside it, every buy passes one gate with seven named refusals: eligibility, pause (tri-state), reference price, freshness within 26 hours, liquidity, and market reachable. Figures across the bottom: 82 TypeScript tests, 16 Solidity tests, $1 minimum buy, 300 bps slippage cap, and zero dollars ever held." />
-</p>
+A club — a city, a workplace, a group of friends — collectively accumulates **real tokenized
+stocks on Base mainnet**. Members contribute from **$1 in USDC**, propose and vote on the next
+buy, and each member executes from **their own wallet into their own wallet**. First Share never
+holds anyone's money: a club's holdings are the verifiable, multiplier-true sum of its members'
+onchain balances.
 
-A single share of a company people actually want to own can cost a week's pay.
-**First Share** lets a group buy one together without anybody having to trust
-anybody. A club is created, members join, someone proposes a stock, members
-vote — and each member who wants in executes their own buy from their own
-wallet. The club's holdings are not a balance we keep. They are computed: the
-multiplier-true sum of the members' own on-chain balances, read fresh from Base.
+Base **Stocks Maxxing Season** entry · Meme and Community Economies track · Deadline 12 Dec 2026.
 
-What makes that safe is not a promise. `ClubRegistry.sol` has **no payable
-function, no token transfer, no external call, and no owner or upgrade path** —
-so there is nothing to drain, nothing to rug, and nobody to trust, including us.
-And a buy that should not happen does not happen quietly: one gate, seven named
-refusals, each rendered as a sentence a person can act on.
+- **App:** _live URL lands here after deploy (runbook step 3) — every page also runs from a
+  local `npm run start` with zero keys_
+- **Demo video (2 min):** _lands here_
+- **Build log (dated):** [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md)
+- **Contract addresses:** [`contracts/deployments/`](contracts/deployments)
+- **Test harness:** `npm test` (80 TypeScript) · `cd contracts && forge test` (16 Solidity)
 
-> Built for Base **Stocks Maxxing Season**, 22 Nov – 12 Dec 2026. Tokenised
-> equities are Coinbase B20 instruments issued by Coinbase Onchain SPV Ltd
-> (ADGM) under Reg S — not available to US persons, which this app enforces as
-> the first condition in the gate rather than as a checkbox.
+## Try it in two minutes
 
-**Docs:** [Architecture](docs/ARCHITECTURE.md) (trust zones, the gate, the model
-boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
-[Evidence](docs/EVIDENCE.md) (every claim with a command) ·
-[Feedback](docs/FEEDBACK.md) (what broke, and what it cost) ·
-[Run guide](docs/RUN-GUIDE.md) · [Deploy](docs/DEPLOY-VERCEL.md) ·
-[Rules & judging](competition/) · [Build log](docs/BUILD_LOG.md)
+**Judges:** everything below works without a wallet, account or install. To see both faces of the
+product in 30 seconds: open the [demo club](/club/demo-dollar-club) — tap **⌃** on NVDAc to see
+where its number comes from, then scroll to the disabled buy panel to watch the gate refuse in
+writing (`STALE_FEED`, the replay was captured on a Sunday). After the registry deploy, the same
+panel flips to a real $1 buy.
 
----
+**With no wallet and no keys** (the demo replay — real mainnet data captured Sun 22 Nov 09:00 UTC,
+and the page says so):
 
-## The Base surface, and how First Share uses it
+1. Open the club page (`/club/demo-dollar-club`). Holdings render with live-computed ages,
+   verdict pills, and a **verify on BaseScan ↗** link on every token.
+2. Tap **⌃** on any holding → the **Inspector**: *Calls* (the exact RPC and API calls that
+   produced the number), *Derivation* (units × multiplier ÷ 10^decimals, step by step),
+   *Proof* (token contract, Chainlink feed, freshness bound).
+3. Scroll to the buy panel. It is **disabled with a written reason** — the replay was captured on
+   a Sunday, so the gate refuses with `STALE_FEED` and says when buying reopens. Refusing in
+   writing is the feature, not a bug.
+4. Open `/stack` — every layer's live status: what's configured, what's degraded, and why.
 
-| Capability | How it is used here |
-| --- | --- |
-| **Coinbase Tokenized Stocks API** (`api.coinbase.com/v1/tokenized-stocks`) | The whole universe, paginated at `page_size=500` until exhausted — a truncated market must never look complete. `multiplier` and `decimals` drive all share arithmetic; `nav_price` is treated as a reference value, never as an executable price |
-| **`GET /nav-feeds`** | Folded into the universe fetch as additive enrichment. A token without an official Chainlink NAV feed is refused `NO_REFERENCE_PRICE` — not given a false weekend story |
-| **B20 token contracts** (on-chain) | `pausedFeatures()` read per token via `eth_call`. **`paused()` does not exist on B20 and reverts** — finding F1 in the feedback log; it had silently blocked every token |
-| **Builder Codes (ERC-8021)** | `Attribution.toDataSuffix` from `ox/erc8021`, passed **per call** on every `useWriteContract` — wagmi's `createConfig`-level `dataSuffix` is silently not applied to connector transactions (#5248). `assertAttributed` then decodes it back and throws rather than send an unattributed transaction |
-| **Base mainnet (8453)** | `ClubRegistry` for coordination; members' own wallets for value. The server holds no key and signs nothing |
-| **Smart wallets** (`@base-org/account`) | Passkey sign-in — no seed phrase for a first-time owner |
-| **o1 Exchange** | Primary execution route: returns unsigned transactions plus a Permit2 EIP-712 payload, signed locally. Non-custodial, MEV-protected |
-| **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ⚠️ ABI-correct against the real `IRouter.sol` (`Route{from,to,stable,factory}` structs, not parallel arrays) but **unproven against live liquidity** |
-| **Vultr Serverless Inference** | The two-model committee (Scout, Explainer). Optional: without a key, briefs fall back to a deterministic template that has its own tests |
+**With a wallet** (after the registry deploy): Start a club → Join → Propose (commits the brief's
+keccak256 hash on-chain) → Vote → Buy $1 of a NAV-fed stock. Every action is one
+Builder-Code-attributed transaction and lands in **your** wallet.
 
----
-
-## How it works
-
-```
-market state (code)  →  committee (prose, checked)  →  briefHash on chain
-                     →  vote  →  THE GATE  →  attributed unsigned tx
-                     →  member signs  →  receipt verified on chain  →  indexed
-```
-
-**Code owns the facts; the model owns the language.** A two-model committee
-(Scout → Validate → Explainer → numeric check) reads a fact set that *code*
-built, drops any ticker that is not in the real universe, and writes a short
-brief whose every number is re-checked against the facts. Its output is
-prose and only prose — hashed into the on-chain proposal commitment, never
-parsed into a transaction parameter.
-
-That boundary is a lint rule, not a convention. `core/**` and `app/api/**`
-cannot import the model client; `committee/**` cannot import viem, wagmi, or the
-transaction and route builders. `npx eslint .` fails the build if any of those
-is crossed. This is the structural answer to the prompt-injection class of
-failure that drained an agent wallet of ~$150,000 in May 2026: the module that
-can sign cannot import the module that can be talked to.
-
-Full diagrams in [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md).
-
----
+> Not investment advice. Coinbase tokenized stocks are not available to US persons and First
+> Share is not offered to US persons. Tokenized stocks are securities issued under Coinbase
+> Onchain SPV Ltd (ADGM); club membership does not change that.
 
 ## The rules, and what each one stops
 
 | Rule (enforced by the deterministic core) | What it stops |
 | --- | --- |
-| **One gate.** Every buy goes through `buyState`: eligibility → market readable → pause → reference price → freshness → liquidity, in that order. A refused state has no code path to a transaction. | The UI, or a model, or a stale fact talking the app into a bad buy. |
-| **Tri-state pause, fail closed.** `pausedFeatures()` read from the token contract. `true` → refused; `null` (RPC failed) → refused as `PAUSE_UNKNOWN`. | A transient RPC failure silently converting a possibly-paused token into a buyable one. |
-| **Official pricing only.** No Chainlink NAV feed → `NO_REFERENCE_PRICE`. Feed older than 26 h → `STALE_FEED`, with the age that caused it. | Buying on vibes, and weekend explanations about tokens that never had a price at all. |
-| **An unreadable market is a refusal, not a 500.** Any upstream failure raises `MarketDataError` → `503 MARKET_DATA_UNAVAILABLE`, in plain words, with no internal error text crossing the API edge. | The one refusal that doesn't refuse in writing — and leaking server internals to a client. |
-| **Chain-verified receipts.** A claimed buy is recorded only after fetching the receipt: sender must be the member, units come from the `Transfer` logs, share-equivalent recomputed server-side. | Anyone curling fake buys into the ledger — and us shipping an open traction-forging endpoint. |
-| **Real brief commitments.** `briefHash` = keccak256 of the canonical brief, fixed on chain at proposal time. | Rewriting the committee's words after the fact while the commitment still matches. |
-| **No model → transaction path.** ESLint module boundaries, enforced in CI. | Prompt injection ever causing a transfer. |
-| **Attribution asserted, not hoped.** Every outbound transaction passes `assertAttributed` before signing. | A transaction that happened but scored zero traction. |
-| **Bounded slippage.** Default 100 bps, hard cap 300, below 10 bps rejected visibly. | A bad fill, or a sandwich winning because nobody set a bound. |
-
----
+| **One gate.** Every buy goes through `buyState`: eligibility → pause → freshness → liquidity, in that order. A refused state has no code path to a transaction. | The UI, or a model, or a stale fact talking the app into a bad buy. |
+| **Tri-state pause, fail closed.** `pausedFeatures()` is read from the token contract (`paused()` reverts on B20 — we checked). `true` → refused, `null` (RPC error) → refused as `PAUSE_UNKNOWN`. | A transient RPC failure silently converting a possibly-paused token into a buyable one. |
+| **Official pricing only.** A token without a Chainlink NAV feed is refused as `NO_REFERENCE_PRICE`; a feed older than 26 h is `STALE_FEED`. Today 13 named stocks pass; the rest are refused with the reason stated. | Buying on vibes, and weekend explanations about tokens that never had a price at all. |
+| **Chain-verified receipts.** A claimed buy is recorded only after fetching the receipt: sender must be the member, units come from the `Transfer` logs, share-equivalent is recomputed server-side with the current multiplier. | Anyone curling fake buys into the club ledger — and us shipping an open traction-forging endpoint. |
+| **Real brief commitments.** `briefHash` = keccak256 of the English canonical brief; a proposal fixes it on-chain at proposal time. | Rewriting the committee's words after the fact while the commitment still matches. |
+| **No model → transaction path.** ESLint-enforced module boundaries: `core/**` and `app/api/**` cannot import the model client; `committee/**` cannot import viem/wagmi/route-builder. Models write prose; code writes transactions. | Prompt injection ever causing a transfer — the failure that drained an agent wallet of ~$150k in May 2026. |
+| **Attribution asserted, not hoped.** Every outbound transaction passes `assertAttributed` — the ERC-8021 Builder Code suffix is appended and verified before anything is signed. | A transaction that happened but scored zero traction. |
+| **Bounded slippage.** Default 100 bps, hard cap 300, values below 10 bps rejected visibly. | A bad fill or a sandwich winning because nobody set a bound. |
 
 ## What happened in practice
 
-Real outcomes, each found by running against reality rather than against tests.
+Real outcomes from this build, each found by running against reality:
 
-- **`paused()` reverts on B20.** The fail-closed gate was silently refusing all
-  415 tokens, because the standard OZ `paused()` view doesn't exist on these
-  contracts — the real surface is `pausedFeatures()`. The gate was working
-  perfectly and the product was entirely non-functional. Tests passed
-  throughout; they stubbed the read.
-- **The demo replay aged against the wall clock.** On Wednesday 25 Nov, with
-  the market open, the landing page claimed "closed for the weekend, 113 hours
-  old" — true of the capture, false of the moment. Replays now render as of
-  `replayAt`, pinned by a test.
-- **An unreadable market returned an opaque 500.** Found on 11 Dec by running
-  the suite with the network blocked: one test was reaching the live Coinbase
-  API, so it passed or failed depending on where it ran. Behind it, a real
-  defect — a market-data outage fell past every handled case to a generic 500
-  that also relayed the raw error message to the client.
-- **Invented figures get caught.** The committee's numeric check rejects any
-  brief containing a number that was not in the fact set.
+- **`paused()` reverts on B20.** The fail-closed gate was silently refusing all 415 tokens
+  because the standard OZ `paused()` view doesn't exist on these contracts — the real surface is
+  `pausedFeatures()`. Found by probing mainnet, not by tests.
+- **The demo replay aged against the wall clock.** On Wednesday 25 Nov, with the market open,
+  the landing page claimed "the market is closed for the weekend, 113 hours old". Replays now
+  render as of their capture moment (`replayAt`), pinned by a test.
+- **The weekend refusal is real.** On Sunday 22 Nov the gate refused NVDAc with
+  `STALE_FEED, navAgeHours 38` — the Friday close held past the 26 h bound, exactly the
+  behaviour the spec demanded, verified live.
+- **Invented figures get caught.** The committee's numeric-consistency check rejects any brief
+  containing a number not in the fact set (one regeneration, then a deterministic template).
 
-The full list, with severities and what each cost, is in
-[`docs/FEEDBACK.md`](docs/FEEDBACK.md) — 7 platform findings, 8 of our own.
+## How it works
 
----
+**Code owns the facts; models own the language.** A three-model committee (Vultr inference)
+scouts candidates from the deterministic market state, is validated against the token universe
+(hallucinated tickers are dropped), writes a plain-language brief whose every number is checked
+against the facts, and localises it. Its output is prose and only prose — hashed into the
+proposal commitment, never parsed into a transaction parameter.
 
-## Try it in two minutes — no wallet, no keys, no account
+- `src/core/` — market state, gate, route builders, receipts, registry ABI (no model client, lint-enforced)
+- `src/committee/` — Scout → Validate → Explainer → numeric check → Localiser
+- `src/indexer/` — SQLite read model over ClubRegistry events (`node:sqlite`, zero deps)
+- `contracts/` — `ClubRegistry.sol`: holds no funds by design; no payable functions, no owner, no proxy
+- `src/app/` — club pages, Inspector, create flow, gated buy flow, `/stack` system-state page
+
+## Run locally
 
 ```bash
-git clone https://github.com/0xv3nm09/first-share && cd first-share
 npm install
-npm run dev          # http://localhost:3000
+cp .env.example .env.local   # every key optional — the app degrades honestly without them
+npm run start                # production build on :3000 (npm run dev for dev)
+npm test                     # 80 vitest tests
+cd contracts && forge test   # 16 Foundry tests
 ```
 
-Every key in `.env.example` is optional — copy it to `.env.local` if you want
-to set any, or skip it entirely. (For a production build instead of dev:
-`npm run build && npm run start`.) With no keys set, the app runs the demo
-replay: real mainnet data captured Sun 22 Nov 09:00 UTC, dated to its capture
-rather than to your clock.
+## Honest status
 
-### For judges — the 60-second tour
-
-1. **Open `/club/demo-dollar-club`.** Holdings render cold, with no wallet.
-2. **Tap `⌃` on any holding** → the Inspector: *Calls* (the exact API and RPC
-   calls behind the number), *Derivation* (units × multiplier ÷ 10^decimals,
-   step by step), *Proof* (token contract, NAV feed, freshness bound).
-3. **Scroll to the buy panel.** It is **disabled with a written reason** — the
-   replay was captured on a Sunday, so the gate refuses `STALE_FEED` and says
-   when buying reopens. *Refusing in writing is the feature, not a bug.*
-4. **Open `/stack`** — every layer's live status: configured, degraded, and why.
-
-Then the single strongest claim in one command:
-
-```bash
-grep -cE '^\s*function .*payable' contracts/src/ClubRegistry.sol   # → 0
-```
-
-That zero is the whole custody story.
-
-<p align="center">
-  <img src="docs/screenshots/club-desktop.png" width="820"
-       alt="The Dollar Club page in First Share. A header reads 14 members, 2 holdings, every share sits in a member&apos;s own wallet, with a badge saying this is a demo replay of real mainnet data recorded 22 November 2026. A holdings table lists NVDAc and AAPLc with their share-equivalent, multiplier and NAV age, each marked STALE and each with a verify-on-BaseScan link and an inspector toggle. Below it a committee brief explains in plain language that the club&apos;s 14 members own 0.031 of NVIDIA and 0.008 of Apple between them, that every share sits in a member&apos;s own wallet, and that the US market is closed for the weekend; the brief carries its keccak256 briefHash. The buy panel is disabled and states the reason in writing: the US market is closed for the weekend, the last official price is 33 hours old, buying reopens Monday." />
-</p>
-
-*The buy panel is disabled on purpose. The replay was captured on a Sunday, so
-the gate refuses — and says which of the seven conditions stopped it, with the
-figure that caused it. Every screenshot in [`docs/screenshots/`](docs/screenshots)
-is generated by `npm run shots`, which also fails the build if any page
-overflows horizontally or does not actually render.*
-
----
-
-## Verify it yourself
-
-Nothing here asks to be taken on trust.
-
-```bash
-npm run evidence    # runs the suite, writes evidence/tests.json → 82/82
-npx eslint .        # also the model→transaction boundary; a breach fails CI
-python3 scripts/facts.py   # every documented figure, next to its source
-make test-contracts        # 16 Foundry tests
-```
-
-| Claim | Check | Expected |
-| --- | --- | --- |
-| Cannot hold your money | `grep -cE '^\s*function .*payable' contracts/src/ClubRegistry.sol` | `0` |
-| Cannot move a token | `grep -cE '\.call\{\|\.transfer\(\|\.send\(\|delegatecall' contracts/src/ClubRegistry.sol` | `0` |
-| Nobody can seize or upgrade it | `grep -ci 'onlyOwner\|Ownable\|initializer\|upgradeTo' contracts/src/ClubRegistry.sol` | `0` |
-| The suite doesn't need the network | disconnect, then `npm test` | still 82 passing |
-
-More, including how to check that the renderer refuses to print numbers from a
-red test run, in [`evidence/README.md`](evidence/README.md).
-
----
-
-## At a glance
-
-- ✅ **Custody is impossible, not merely absent** — 0 payable functions, 0
-  transfers, 0 owner. Checkable in one grep each, asserted in CI.
-- ✅ **No model can cause a transaction** — three ESLint module boundaries,
-  enforced on every push.
-- ✅ **Seven named refusals**, each with plain-language copy and the figure that
-  caused it. Unknown fails closed.
-- ✅ **Traction cannot be forged** — buys are recorded only from a fetched
-  receipt, with units read from `Transfer` logs.
-- ✅ **82 hermetic TypeScript tests + 16 Foundry tests.** The suite stubs the
-  market API and the chain, so it proves the same thing offline as in CI.
-- ✅ **Every documented figure renders from source** — `scripts/facts.py`
-  raises rather than print a stale number.
-- ⚠️ **The Aerodrome fallback has never run against live liquidity.** The ABI is
-  right and the path is wired; no swap has gone through it. `/stack` says so on
-  the page.
-
-### Known gaps — documented not hidden
-
-- **Not deployed at the time of writing**, so real traction is zero. The
-  registry address and live URL land in `contracts/deployments/` and at the top
-  of this file as the final step.
-- The Aerodrome fallback, above.
-- The **public** build-in-public cadence was not kept. The dated in-repo log is
-  genuine and was written as the work happened; it is not an audience, and the
-  $6,000 community-voted award is not winnable this season. Said plainly in
-  [`competition/judging-criteria.md`](competition/judging-criteria.md).
-
----
-
-## Repository layout
-
-```
-contracts/src/ClubRegistry.sol   coordination only — no funds, no owner, no proxy
-contracts/test/                  16 Foundry tests
-src/core/                        facts, THE gate, routes, receipts, registry ABI
-                                 (lint-enforced: no model client in here)
-src/committee/                   Scout → Validate → Explainer → numeric check
-src/indexer/                     SQLite read model over registry events (node:sqlite)
-src/lib/attribution.ts           ERC-8021 suffix build, decode and assertion
-src/app/                         club pages, Inspector, create, gated buy, /stack
-scripts/                         facts.py, gen-posters.py, collect-evidence.mjs
-evidence/                        machine artifacts every document renders from
-competition/                     the brief's rules and judging, with provenance
-docs/                            architecture, evidence, feedback, run, deploy
-```
-
-## Roadmap
-
-1. **Deploy and verify `ClubRegistry` on Base mainnet**, register the Builder
-   Code, and make the first attributed buys. Everything here renders itself the
-   moment those exist.
-2. **Persistent indexer.** `src/indexer/db.ts` is the only module that opens a
-   database; swapping `node:sqlite` for hosted Postgres is one file.
-3. **Exercise the Aerodrome fallback against live liquidity** and retire the ⚠️.
-4. **Recurring club cadence** — a scheduled proposal window, so a club acts
-   weekly rather than once.
-
-## Rules compliance
-
-Each requirement, quoted rather than paraphrased, with its status and the
-artifact that satisfies it, lives in
-[`competition/requirements-checklist.md`](competition/requirements-checklist.md).
-The short version: licence ✅, original work ✅, US-user restriction enforced in
-code ✅, no token ever launched ✅ (and none possible — the contract has no mint),
-Builder Code implemented and asserted ⚠️ never exercised, repo public ⚠️ at
-submission, deployed ❌, video and form ❌.
-
-## Documentation map
-
-| Document | What it covers |
-| --- | --- |
-| [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | **Trust zones** with the real payload on every edge, the seven-refusal gate as a decision diagram, and the three lint boundaries |
-| [`SYSTEM_CARD.md`](SYSTEM_CARD.md) | **Hard boundaries** — nine guarantees with their enforcement and a one-command check each; what the models may not do; eight known limits |
-| [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | **Criterion → claim → command.** The 60-second tour, and an explicit list of what is *not* claimed |
-| [`docs/FEEDBACK.md`](docs/FEEDBACK.md) | **What broke.** 7 platform findings, 8 of our own defects, with severity and cost |
-| [`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md) | **Zero to running**, zero-key path first, with the blank-key behaviour table |
-| [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Deploying**, and the honest constraint: demo deploys completely, live only partly |
-| [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) | **Dated trail**, including the days something was found to be wrong |
-| [`competition/`](competition/) | **The brief** — rules, judging weights *and their provenance*, requirements checklist, prize map |
-| [`evidence/README.md`](evidence/README.md) | **What each artifact proves**, and four ways to verify it without us |
-| [`REPO-SPEC.md`](REPO-SPEC.md) | The gate document this repository is held to |
-
----
+- **`ClubRegistry` is deployed on Base mainnet: [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34)** (deploy tx `0x4be4e5d4…`, block 69147077). First real club, proposal (brief-hash commitment) and vote are live and Builder-Code-attributed.
+- **The first $1 buy is routed through whitelisted venues (o1) by design.** Discovered while executing the first buy: B20 tokens revert transfers initiated by non-whitelisted venues — SwapRouter02, UniversalRouter and a direct-pool route all revert with empty data on USDC→NVDAc, while QuoterV2's internal simulation of the identical swap succeeds. In other words, the onchain venue restriction is real and visible, and First Share's answer is the product's answer: route through the whitelisted venue (G1) or refuse. The contract address + app URL land in `contracts/deployments/`.
+- The Aerodrome fallback route is ABI-correct (checked against `IRouter.sol`) but **unproven
+  against live liquidity** — the `/stack` page carries the caveat.
+- 2 remaining npm-audit criticals are dev-only (vitest/tinypool tooling); the runtime zod
+  advisory is patched via overrides.
 
 ## AI disclosure
 
-Built with AI assistance throughout; every commit is reviewed by a human.
-Committee prose is model-generated and numerically verified by deterministic
-code before display. The demo video narration will disclose AI assistance the
-same way.
-
-> Not investment advice. First Share refuses buys; it never recommends one.
-> Coinbase tokenised stocks are not available to US persons, and First Share is
-> not offered to US persons. Club membership does not change that.
+Built with AI assistance (ZCode) throughout; every commit is reviewed by a human. Committee prose
+is model-generated and numerically verified by deterministic code before display. The demo video
+narration, once published, will disclose AI assistance the same way.
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+MIT.

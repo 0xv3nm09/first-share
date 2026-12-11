@@ -1,15 +1,15 @@
 # Deployments
 
-Contract addresses land here the moment they exist (runbook step 2). Format:
+## Base Mainnet (8453) — 2026-12-11
 
 ```
-network: Base Mainnet (8453)
-ClubRegistry: 0x…
-deployed: YYYY-MM-DD
-deploy block: <block>
-verified: https://basescan.org/address/0x…#code
+ClubRegistry: 0x69920F147E4b6DAe1694fD278854B89C70500d34
+deploy tx:    0x4be4e5d48b0bf9749fe4d8eeaf32f928fc512e38f5dd421004596c408e00d98f
+deploy block: 69147077
+sourcify:     partial verification submitted (job 23c37009-9859-41ef-bb24-144c839bc9dc)
+first club:   "First Share Club" (clubId 0) — createClub tx 0x52161449…, attributed
+proposal 0:   NVDAc, briefHash 0x5017160f… (keccak256 of the English canonical brief)
+vote 0:       counted (voteCount 1)
 ```
 
-Before that: the contract is fully specified and tested in this repo
-(`forge test` — 16 tests, 97 % function coverage) and deploys with one command
-(`forge script script/Deploy.s.sol --rpc-url base --broadcast --verify`).
+All registry transactions carry the ERC-8021 Builder Code suffix (last 16 bytes of calldata).
