@@ -5,7 +5,6 @@
 // renders with a stale-translation flag instead of silently disagreeing.
 import type { ClubView } from "@/core/types";
 import { InspectorTrigger } from "./inspector";
-import type { Lang } from "@/core/lang";
 import styles from "../page.module.css";
 
 function ageHours(iso: string, now = new Date()): number {
@@ -60,34 +59,12 @@ const REASONS: Record<string, { en: string }> = {
   },
 };
 
-export function ClubViewCard({
-  view,
-  now,
-  lang,
-}: {
-  view: ClubView;
-  now: Date;
-  lang: Lang;
-}) {
+export function ClubViewCard({ view, now }: { view: ClubView; now: Date }) {
   const oldestNav = view.holdings
     .map((h) => (h.navUpdatedAt ? ageHours(h.navUpdatedAt, now) : Infinity))
     .reduce((a, b) => Math.max(a, b), 0);
 
-  // the brief in the resolved language, with the stale-derivation check (T-L7)
-  const brief =
-    lang === "en"
-      ? (view.brief ?? null)
-      : view.alternate && (!view.brief || view.alternate.sourceHash === view.brief.briefHash)
-        ? {
-            lang: view.alternate.lang,
-            title: view.alternate.title,
-            body: view.alternate.body,
-            briefHash: view.brief?.briefHash ?? "",
-            factsHash: view.brief?.factsHash ?? "",
-          }
-        : view.brief; // derivation out of date → fall back to the canonical, flagged below
-  const translationStale =
-    lang !== "en" && !!view.alternate && !!view.brief && view.alternate.sourceHash !== view.brief.briefHash;
+  const brief = view.brief ?? null;
 
   return (
     <>
@@ -169,11 +146,6 @@ export function ClubViewCard({
             <p lang={brief.lang} className={styles.briefBody}>
               {brief.body}
             </p>
-            {translationStale && (
-              <span className={styles.staleTranslation} lang={lang}>
-                {"This translation is derived from an earlier English version — the canonical English text above is authoritative."}
-              </span>
-            )}
             <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-3)", flexWrap: "wrap" }}>
               <p className={`${styles.muted} ${styles.hash}`} style={{ fontSize: "var(--fs-xs)", margin: 0, flex: 1 }} dir="ltr">
                 {`briefHash ${brief.briefHash || "—"} — keccak256 of the English canonical; on-chain at proposal time · facts: ${brief.factsHash}`}

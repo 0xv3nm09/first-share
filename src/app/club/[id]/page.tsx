@@ -1,15 +1,13 @@
 // Club page (UC-01..UC-06) — read-only everything without a wallet; acting
 // unlocks with one (workbook §6). Renders the ClubView JSON from the builder.
-// Language (09 guide §1): ?lang= wins, then the viewer's saved choice (the
-// toggle redirects with the param), then English — never the club's own lang.
+// Language: ?lang= is honoured if it names a supported tag, else English.
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import { buildClubView, isDemoMode } from "@/core/club-view";
 import { ClubViewCard } from "@/app/_components/club-view-card";
 import { ClubActions } from "@/app/_components/club-actions";
 import { BuyPanel } from "@/app/_components/buy-panel";
-import { LangToggle } from "@/app/_components/lang-toggle";
-import { alternateFor, resolveLang, type Lang } from "@/core/lang";
+import { resolveLang } from "@/core/lang";
 import { registryConfigFromEnv } from "@/core/registry";
 import type { Address } from "viem";
 import styles from "../../page.module.css";
@@ -48,8 +46,6 @@ export default async function ClubPage({ params, searchParams }: Props) {
   }
 
   const lang = resolveLang({ query: sp.lang });
-  // the toggle's second option is the club's OTHER language — a constant, never
-  const toggleAlt = (view.alternate?.lang ?? alternateFor()) as Lang | null;
 
   // a replayed fixture renders as of the moment it was captured, not the wall clock
   const shownAt = demo && view.replayAt ? new Date(view.replayAt) : now;
@@ -69,10 +65,9 @@ export default async function ClubPage({ params, searchParams }: Props) {
           {memberCount} members · {view.holdings.length} holdings · every share sits in a member&apos;s own wallet
         </p>
         {demo && <span className={styles.replayTag}>Demo replay — real mainnet data, recorded 22 Nov 2026</span>}
-        <LangToggle current={lang} alternate={toggleAlt} />
       </header>
 
-      <ClubViewCard view={view} now={shownAt} lang={lang} />
+      <ClubViewCard view={view} now={shownAt} />
 
       <section>
         <h2 className={styles.sectionTitle}>{"Act"}</h2>

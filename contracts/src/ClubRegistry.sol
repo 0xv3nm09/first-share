@@ -14,7 +14,7 @@ contract ClubRegistry {
 
     struct Club {
         string  name;
-        string  lang;       // BCP-47, e.g. "ur", "en", "es-MX"
+        string  lang;       // BCP-47 tag, e.g. "en"
         address creator;
         uint64  createdAt;  // unix seconds, UTC
         uint32  memberCount;

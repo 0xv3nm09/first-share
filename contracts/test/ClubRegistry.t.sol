@@ -30,13 +30,13 @@ contract ClubRegistryTest is Test {
 
     function test_CreateClub_RevertsOnEmptyName() public {
         vm.expectRevert(ClubRegistry.BadName.selector);
-        reg.createClub("", "ur");
+        reg.createClub("", "en");
     }
 
     function test_CreateClub_RevertsOnLongName() public {
         string memory tooLong = new string(65);
         vm.expectRevert(ClubRegistry.BadName.selector);
-        reg.createClub(tooLong, "ur");
+        reg.createClub(tooLong, "en");
     }
 
     function test_CreateClub_RevertsOnBadLang() public {

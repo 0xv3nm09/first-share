@@ -50,13 +50,6 @@ export type ClubView = {
   } | null;
   /** Inspector evidence per subject key: `holding:<SYMBOL>` and `brief` */
   evidence?: Record<string, Evidence>;
-  /** derived non-en rendering; sourceHash must match brief.briefHash or it renders stale-flagged */
-  alternate?: {
-    lang: string;
-    title: string;
-    body: string;
-    sourceHash: string;
-  } | null;
   proposals: Array<{ id: string; symbol: string; votes: number; closesAt: string }>;
   canBuy: boolean;
   blockedReason:

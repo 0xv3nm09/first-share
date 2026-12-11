@@ -28,8 +28,11 @@ describe("demo-club fixture — a replay that stays truthful", () => {
     expect(view.blockedReason).toBe("STALE_FEED");
   });
 
-  it("the alternate rendering commits to the same brief", () => {
-    expect(view.alternate?.sourceHash).toBe(view.brief?.briefHash);
+  it("is single-language: English canonical brief, no alternate rendering", () => {
+    expect(view.brief?.lang).toBe("en");
+    // alternate was removed from the contract entirely — assert on the raw object
+    expect((view as Record<string, unknown>).alternate).toBeUndefined();
+    expect(view.brief?.briefHash).toMatch(/^0x[0-9a-f]{64}$/);
   });
 
   it("was captured on a weekend, when the market really was closed", () => {

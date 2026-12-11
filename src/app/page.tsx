@@ -41,7 +41,7 @@ export default function Home() {
         </nav>
       </header>
 
-      <ClubViewCard view={view} now={now} lang="en" />
+      <ClubViewCard view={view} now={now} />
 
       <footer className={styles.footer}>
         Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021). Demo replay of a live

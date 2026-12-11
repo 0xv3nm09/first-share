@@ -145,7 +145,6 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
 
   const briefSymbol = leading ? symbolFor(leading.token, universe) : holdings[0]?.symbol;
   const briefRow = briefSymbol ? getBrief(db, clubId, briefSymbol, "en") : null; // EN canonical (09 guide §2)
-  const altRow = briefSymbol ? getBrief(db, clubId, briefSymbol, club.lang) : null;
 
   return {
     club: { id: String(clubId), name: club.name, lang: club.lang, memberCount: club.memberCount },
@@ -159,15 +158,6 @@ export async function buildClubView(clubId: number, now = new Date()): Promise<C
           factsHash: briefRow.factsHash,
         }
       : null,
-    alternate:
-      altRow && altRow.lang !== "en"
-        ? {
-            lang: altRow.lang,
-            title: altRow.title,
-            body: altRow.body,
-            sourceHash: altRow.sourceHash ?? "",
-          }
-        : null,
     proposals: proposals.map((p) => ({
       id: String(p.id),
       symbol: symbolFor(p.token, universe),

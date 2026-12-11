@@ -1,5 +1,5 @@
-// Create a club (UC-03 / FR-02) — the founder flow. English-first; the club's
-// own lang is recorded on-chain and becomes the toggle's second option.
+// Create a club (UC-03 / FR-02) — the founder flow. The club's BCP-47 tag is
+// recorded on-chain so a future surface can render it; the UI is English.
 "use client";
 
 import { useAccount } from "wagmi";
@@ -7,7 +7,7 @@ import { useWriteContract } from "wagmi";
 import { Attribution } from "ox/erc8021";
 import type { Address } from "viem";
 import { CLUB_REGISTRY_ABI } from "@/core/registry";
-import { SUPPORTED, NATIVE_NAME, type Lang } from "@/core/lang";
+import { DEFAULT_LANG } from "@/core/lang";
 import { ConnectButton } from "@/app/_components/connect-button";
 import { useState } from "react";
 import styles from "../page.module.css";
@@ -16,7 +16,6 @@ export default function CreatePage() {
   const { isConnected } = useAccount();
   const { writeContractAsync } = useWriteContract();
   const [name, setName] = useState("");
-  const [lang, setLang] = useState<Lang>("en");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
@@ -38,7 +37,7 @@ export default function CreatePage() {
         address: registry,
         abi: CLUB_REGISTRY_ABI,
         functionName: "createClub",
-        args: [name.trim(), lang],
+        args: [name.trim(), DEFAULT_LANG],
         dataSuffix: Attribution.toDataSuffix({ codes: [code] }) as never,
       } as never);
       setDone(true);
@@ -55,7 +54,7 @@ export default function CreatePage() {
         <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>Start a club</h1>
         <p className={styles.clubMeta}>
-          A city, a language, a workplace, a university. The club holds no funds — members do.
+          A workplace, a university, a group of friends. The club holds no funds — members do.
         </p>
       </header>
       <section>
@@ -78,22 +77,6 @@ export default function CreatePage() {
                   maxLength={64}
                   style={{ minHeight: 48, borderRadius: "var(--r-md)", border: "1px solid var(--border)", padding: "0 var(--sp-3)", fontSize: "var(--fs-md)" }}
                 />
-              </label>
-              <label style={{ display: "flex", flexDirection: "column", gap: "var(--sp-1)", width: "100%" }}>
-                <span style={{ fontWeight: 500 }}>The club&apos;s language</span>
-                <div role="group" aria-label="Language" className={styles.langToggle}>
-                  {SUPPORTED.map((l) => (
-                    <button
-                      key={l}
-                      lang={l}
-                      aria-pressed={lang === l}
-                      className={lang === l ? styles.langBtnActive : styles.langBtn}
-                      onClick={() => setLang(l)}
-                    >
-                      {NATIVE_NAME[l]}
-                    </button>
-                  ))}
-                </div>
               </label>
               <button
                 className="btn btn--primary"
