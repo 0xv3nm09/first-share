@@ -142,18 +142,9 @@ export type CommitteeResult = {
   droppedByValidation: number;
 };
 
-/** Static, human-written template strings for non-en fallbacks — no model involved. */
-const TEMPLATE_STRINGS: Record<string, { title: string; render: (name: string, symbol: string, nav: string, mult: string) => string }> = {
-  ur: {
-    title: "کلب کے اگلے حصے پر مختصر جائزہ",
-    render: (name, symbol, nav, mult) =>
-      `یہ رپورٹ کلب کی جانب سے اصل اعداد و شمار سے تیار کی گئی ہے۔ ${name} (${symbol}) کی سرکاری قیمت ${nav} ہے اور اصل حصے کے تناسب ${mult} ہے۔ خریداری صرف اس وقت کی جاتی ہے جب قیمت تازہ ہو؛ ہر حصہ ہر ممبر کے اپنے والیٹ میں آتا ہے۔`,
-  },
-};
-
 /** Deterministic brief from facts alone — the fallback and the floor of quality.
- *  English canonical (09 guide §4); non-en renderings derive from the same EN text
- *  and share its briefHash. */
+ *  This is what every failure path degrades to, so the product never shows an
+ *  error where a brief should be. Its keccak256 is the on-chain commitment. */
 export function templateBrief(facts: FactSet, lang: Lang = DEFAULT_LANG): CommitteeBrief {
   const c = facts.candidates[0];
   const name = c?.name ?? "";
@@ -164,17 +155,14 @@ export function templateBrief(facts: FactSet, lang: Lang = DEFAULT_LANG): Commit
     title: "A plain look at the club's next share",
     body: `This note was generated from the club's own fact set — no model output. ${name} (${symbol}) has a published reference value of ${nav} and a share-to-token multiplier of ${mult}. Buys only execute while the feed is fresh, and every share lands in a member's own wallet.`,
   };
-  const hash = briefHashOf(en);
-  if (lang === DEFAULT_LANG) {
-    return { lang: DEFAULT_LANG, ...en, briefHash: hash, factsHash: factsHashOf(facts), usedFallback: true };
-  }
-  const t = TEMPLATE_STRINGS[lang];
-  if (!t) return { lang: DEFAULT_LANG, ...en, briefHash: hash, factsHash: factsHashOf(facts), usedFallback: true };
+  // Single-language product: `lang` is retained in the signature because it is
+  // part of the on-chain record and of the brief returned to callers, but there
+  // is one canonical rendering and its keccak256 is the commitment.
+  void lang;
   return {
-    lang,
-    title: t.title,
-    body: t.render(name, symbol, nav, mult),
-    briefHash: hash,
+    lang: DEFAULT_LANG,
+    ...en,
+    briefHash: briefHashOf(en),
     factsHash: factsHashOf(facts),
     usedFallback: true,
   };
