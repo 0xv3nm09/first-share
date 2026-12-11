@@ -1,0 +1,133 @@
+/* Site header. Every value is a token from tokens.css — nothing ad-hoc, so the
+   header stays in step with the rest of the product in both colour schemes. */
+
+.bar {
+  border-bottom: 1px solid var(--border);
+  background: var(--surface);
+  position: sticky;
+  top: 0;
+  z-index: 40;
+}
+
+.inner {
+  max-width: 680px;
+  margin: 0 auto;
+  padding: var(--sp-3) var(--sp-4);
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  text-decoration: none;
+  color: var(--text);
+  min-height: var(--tap-min);
+}
+
+.mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+}
+.markDisc {
+  fill: none;
+  stroke: var(--green-500);
+  stroke-width: 3;
+}
+.markCut path {
+  stroke: var(--green-500);
+  stroke-width: 3;
+  stroke-linecap: round;
+  fill: none;
+}
+
+.wordmark {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  letter-spacing: -0.01em;
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  margin-inline-start: auto;
+  flex-wrap: wrap;
+}
+
+.navLink {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  text-decoration: none;
+  min-height: var(--tap-min);
+  display: inline-flex;
+  align-items: center;
+}
+.navLink:hover {
+  color: var(--green-600);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.navLink:focus-visible {
+  box-shadow: var(--focus-ring);
+  outline: none;
+  border-radius: var(--r-sm);
+}
+
+/* The state chip. Demo and live are deliberately different colours and
+   different words — a reader should never have to guess which one they are
+   looking at, because it changes what every number on the page means. */
+.chipDemo,
+.chipLive {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  padding: var(--sp-1) var(--sp-3);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  white-space: nowrap;
+  border: 1px solid;
+}
+.chipDemo {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn);
+}
+.chipLive {
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+  color: var(--green-600);
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+@media (max-width: 560px) {
+  .inner {
+    padding: var(--sp-2) var(--sp-3);
+    gap: var(--sp-2) var(--sp-3);
+  }
+  /* The chip wraps to its own full-width line rather than squeezing the nav,
+     so nothing truncates at 360px. */
+  .nav {
+    order: 3;
+    width: 100%;
+    margin-inline-start: 0;
+    justify-content: space-between;
+    gap: var(--sp-2);
+  }
+  .chipDemo,
+  .chipLive {
+    margin-inline-start: auto;
+  }
+}

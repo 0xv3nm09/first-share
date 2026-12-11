@@ -28,7 +28,7 @@ describe("demo-club fixture — a replay that stays truthful", () => {
     expect(view.blockedReason).toBe("STALE_FEED");
   });
 
-  it("is single-language: English canonical brief, no alternate rendering", () => {
+  it("is single-language: one canonical brief, no alternate rendering", () => {
     expect(view.brief?.lang).toBe("en");
     // alternate was removed from the contract entirely — assert on the raw object
     expect((view as Record<string, unknown>).alternate).toBeUndefined();

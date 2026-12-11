@@ -32,12 +32,6 @@ export default function Home() {
           <Link className={styles.textLink} href={`/club/${view.club.id}`}>
             Open the demo club
           </Link>
-          <Link className={styles.textLink} href="/clubs">
-            Leaderboard
-          </Link>
-          <Link className={styles.textLink} href="/stack">
-            System state
-          </Link>
         </nav>
       </header>
 

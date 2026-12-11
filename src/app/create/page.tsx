@@ -51,7 +51,6 @@ export default function CreatePage() {
   return (
     <main className={styles.page} lang="en">
       <header className={styles.header}>
-        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>Start a club</h1>
         <p className={styles.clubMeta}>
           A workplace, a university, a group of friends. The club holds no funds — members do.

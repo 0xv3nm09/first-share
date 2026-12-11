@@ -2,7 +2,7 @@
 // Storage model (09 guide §2): the ENGLISH brief is canonical and is always
 // generated and stored first; a non-en rendering is a DERIVATION row that
 // records sourceLang and sourceHash. The on-chain briefHash commits to the
-// English canonical only, so one brief has one preimage regardless of how
+// One canonical text, so one brief has exactly one preimage regardless of how
 // many languages it renders in (T-L7).
 import { NextResponse } from "next/server";
 import { fetchUniverse } from "@/core/market-state";

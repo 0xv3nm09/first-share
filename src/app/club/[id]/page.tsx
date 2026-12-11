@@ -59,12 +59,12 @@ export default async function ClubPage({ params, searchParams }: Props) {
   return (
     <main className={styles.page} lang={lang} dir={"ltr"}>
       <header className={styles.header}>
-        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>{view.club.name}</h1>
         <p className={styles.clubMeta} dir="ltr">
           {memberCount} members · {view.holdings.length} holdings · every share sits in a member&apos;s own wallet
         </p>
-        {demo && <span className={styles.replayTag}>Demo replay — real mainnet data, recorded 22 Nov 2026</span>}
+        {/* The header already says "Demo replay"; this adds the one thing it cannot: when. */}
+        {demo && <span className={styles.replayTag}>Real mainnet data, recorded 22 Nov 2026</span>}
       </header>
 
       <ClubViewCard view={view} now={shownAt} />

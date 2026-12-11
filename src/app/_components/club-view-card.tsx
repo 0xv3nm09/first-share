@@ -149,7 +149,7 @@ export function ClubViewCard({ view, now }: { view: ClubView; now: Date }) {
             </p>
             <div style={{ display: "flex", alignItems: "center", gap: "var(--sp-2)", marginTop: "var(--sp-3)", flexWrap: "wrap" }}>
               <p className={`${styles.muted} ${styles.hash}`} style={{ fontSize: "var(--fs-xs)", margin: 0, flex: 1 }} dir="ltr">
-                {`briefHash ${brief.briefHash || "—"} — keccak256 of the English canonical; on-chain at proposal time · facts: ${brief.factsHash}`}
+                {`briefHash ${brief.briefHash || "—"} — keccak256 of the canonical brief; on-chain at proposal time · facts: ${brief.factsHash}`}
               </p>
               {view.evidence?.brief && <InspectorTrigger evidence={view.evidence.brief} label="brief commitment" />}
             </div>

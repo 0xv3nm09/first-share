@@ -86,7 +86,6 @@ export default async function StackPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>System state</h1>
         <p className={styles.clubMeta}>Live configuration, gate status, and the dependency contract — timestamps UTC.</p>
       </header>

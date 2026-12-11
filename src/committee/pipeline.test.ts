@@ -119,7 +119,7 @@ describe("runCommittee — hallucinated symbols never reach a user", () => {
   });
 });
 
-describe("templateBrief — English canonical, derivations share the commitment (09 guide)", () => {
+describe("templateBrief — one canonical text, one commitment", () => {
   it("English is the default rendering", () => {
     const facts = buildFactSet([NVDA], "en");
     const b = templateBrief(facts);

@@ -18,7 +18,6 @@ export default async function ClubsPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
-        <p className={styles.brand}>First Share</p>
         <h1 className={styles.clubName}>Club leaderboard</h1>
         <p className={styles.clubMeta}>Clubs compete on real members and real, attributed buys — never on paper numbers.</p>
       </header>

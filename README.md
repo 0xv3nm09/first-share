@@ -128,10 +128,12 @@ The full list, with severities and what each cost, is in
 ```bash
 git clone https://github.com/0xv3nm09/first-share && cd first-share
 npm install
-npm run start        # http://localhost:3000
+npm run dev          # http://localhost:3000
 ```
 
-Every key in `.env.example` is optional. With none set, the app runs the demo
+Every key in `.env.example` is optional — copy it to `.env.local` if you want
+to set any, or skip it entirely. (For a production build instead of dev:
+`npm run build && npm run start`.) With no keys set, the app runs the demo
 replay: real mainnet data captured Sun 22 Nov 09:00 UTC, dated to its capture
 rather than to your clock.
 
