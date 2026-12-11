@@ -1,76 +1,112 @@
-# First Share — حصّہ
+# First Share
 
 **Shareholder clubs for people who were never allowed to be shareholders.**
 
-A club — a city, a language, a workplace — collectively accumulates real tokenized-stock
-holdings on Base mainnet. Members contribute from $1 in USDC, propose and vote on the next
+A club — a city, a workplace, a group of friends — collectively accumulates **real tokenized
+stocks on Base mainnet**. Members contribute from **$1 in USDC**, propose and vote on the next
 buy, and each member executes from **their own wallet into their own wallet**. First Share never
-holds anyone's money: the club's holdings are the verifiable, multiplier-true sum of its
-members' onchain balances.
+holds anyone's money: a club's holdings are the verifiable, multiplier-true sum of its members'
+onchain balances.
 
-Base "Stocks Maxxing Season" entry · Meme and Community Economies track.
+Base **Stocks Maxxing Season** entry · Meme and Community Economies track · Deadline 12 Dec 2026.
 
-## Status
+- **App:** _live URL lands here after deploy (runbook step 3) — every page also runs from a
+  local `npm run start` with zero keys_
+- **Demo video (2 min):** _lands here_
+- **Build log (dated):** [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md)
+- **Contract addresses:** [`contracts/deployments/`](contracts/deployments)
+- **Test harness:** `npm test` (80 TypeScript) · `cd contracts && forge test` (16 Solidity)
 
-Build complete, audited end to end (22 Nov 2026, day 0). **78 TypeScript tests + 16 Solidity
-tests green; lint clean; production build green; every route smoke-tested live; forge coverage
-97% of ClubRegistry functions.**
+## Try it in two minutes
 
-Key audit outcomes (commit 2eaec15 → audit commit):
+**With no wallet and no keys** (the demo replay — real mainnet data captured Sun 22 Nov 09:00 UTC,
+and the page says so):
 
-- **One gate, fail closed.** Every buy goes through `buyState`; pause is tri-state via the
-  token's real `pausedFeatures()` surface (`paused()` reverts on B20 — found by audit); a
-  missing NAV is never fresh; unknown pause = refused, never guessed.
-- **Chain-verified receipts.** Nothing a client claims about a buy is recorded: the receipt is
-  fetched, the sender must be the member, units come from the Transfer logs, share-equivalent
-  is recomputed server-side. Forged receipts are rejected live.
-- **Real brief commitments.** `briefHash` is keccak256 of the English canonical brief; derived
-  translations share it; stale derivations render flagged.
-- **English-first** (09 guide): resolver `?lang= → saved → en`; Localiser runs only for non-en;
-  the toggle switches brief, reasons, buttons and direction.
-- **Full action set:** create / join / propose (commits to the brief hash) / vote / buy, all
-  Builder-Code-attributed on every path (T-08 in CI, asserted before any unsigned tx leaves).
+1. Open the club page (`/club/demo-dollar-club`). Holdings render with live-computed ages,
+   verdict pills, and a **verify on BaseScan ↗** link on every token.
+2. Tap **⌃** on any holding → the **Inspector**: *Calls* (the exact RPC and API calls that
+   produced the number), *Derivation* (units × multiplier ÷ 10^decimals, step by step),
+   *Proof* (token contract, Chainlink feed, freshness bound).
+3. Scroll to the buy panel. It is **disabled with a written reason** — the replay was captured on
+   a Sunday, so the gate refuses with `STALE_FEED` and says when buying reopens. Refusing in
+   writing is the feature, not a bug.
+4. Open `/stack` — every layer's live status: what's configured, what's degraded, and why.
 
-Known, honestly:
+**With a wallet** (after the registry deploy): Start a club → Join → Propose (commits the brief's
+keccak256 hash on-chain) → Vote → Buy $1 of a NAV-fed stock. Every action is one
+Builder-Code-attributed transaction and lands in **your** wallet.
 
-- **The Aerodrome fallback is UNPROVEN against live liquidity** — the ABI matches `IRouter.sol`
-  exactly; G1 says prove it when o1 fails for real. The stack page carries the caveat.
-- **2 remaining npm-audit criticals are dev-only** (tinypool inside vitest); the runtime zod
-  advisory is patched via an override. Nothing in the shipped bundle is affected.
-- FR-15 (Lighthouse ≥ 85 on simulated 3G) is measured manually before the demo.
+> Not investment advice. Coinbase tokenized stocks are not available to US persons and First
+> Share is not offered to US persons. Tokenized stocks are securities issued under Coinbase
+> Onchain SPV Ltd (ADGM); club membership does not change that.
 
-Needs you (one command / one click each):
+## The rules, and what each one stops
 
-- [ ] `BUILDER_CODE` — dashboard.base.org → Settings → Project Settings → Builder Code
-- [ ] Deploy: `cd contracts && forge script script/Deploy.s.sol --rpc-url base --broadcast --verify`
-      then set `REGISTRY_ADDRESS` + `DEPLOY_BLOCK`
-- [ ] `O1_API_KEY` (G1) and `VULTR_API_KEY` (G5) — the app degrades honestly without them
-- [ ] Seed a real club on mainnet and share the link (G6)
+| Rule (enforced by the deterministic core) | What it stops |
+| --- | --- |
+| **One gate.** Every buy goes through `buyState`: eligibility → pause → freshness → liquidity, in that order. A refused state has no code path to a transaction. | The UI, or a model, or a stale fact talking the app into a bad buy. |
+| **Tri-state pause, fail closed.** `pausedFeatures()` is read from the token contract (`paused()` reverts on B20 — we checked). `true` → refused, `null` (RPC error) → refused as `PAUSE_UNKNOWN`. | A transient RPC failure silently converting a possibly-paused token into a buyable one. |
+| **Official pricing only.** A token without a Chainlink NAV feed is refused as `NO_REFERENCE_PRICE`; a feed older than 26 h is `STALE_FEED`. Today 13 named stocks pass; the rest are refused with the reason stated. | Buying on vibes, and weekend explanations about tokens that never had a price at all. |
+| **Chain-verified receipts.** A claimed buy is recorded only after fetching the receipt: sender must be the member, units come from the `Transfer` logs, share-equivalent is recomputed server-side with the current multiplier. | Anyone curling fake buys into the club ledger — and us shipping an open traction-forging endpoint. |
+| **Real brief commitments.** `briefHash` = keccak256 of the English canonical brief; a proposal fixes it on-chain at proposal time. | Rewriting the committee's words after the fact while the commitment still matches. |
+| **No model → transaction path.** ESLint-enforced module boundaries: `core/**` and `app/api/**` cannot import the model client; `committee/**` cannot import viem/wagmi/route-builder. Models write prose; code writes transactions. | Prompt injection ever causing a transfer — the failure that drained an agent wallet of ~$150k in May 2026. |
+| **Attribution asserted, not hoped.** Every outbound transaction passes `assertAttributed` — the ERC-8021 Builder Code suffix is appended and verified before anything is signed. | A transaction that happened but scored zero traction. |
+| **Bounded slippage.** Default 100 bps, hard cap 300, values below 10 bps rejected visibly. | A bad fill or a sandwich winning because nobody set a bound. |
 
-## Run
+## What happened in practice
+
+Real outcomes from this build, each found by running against reality:
+
+- **`paused()` reverts on B20.** The fail-closed gate was silently refusing all 415 tokens
+  because the standard OZ `paused()` view doesn't exist on these contracts — the real surface is
+  `pausedFeatures()`. Found by probing mainnet, not by tests.
+- **The demo replay aged against the wall clock.** On Wednesday 25 Nov, with the market open,
+  the landing page claimed "the market is closed for the weekend, 113 hours old". Replays now
+  render as of their capture moment (`replayAt`), pinned by a test.
+- **The weekend refusal is real.** On Sunday 22 Nov the gate refused NVDAc with
+  `STALE_FEED, navAgeHours 38` — the Friday close held past the 26 h bound, exactly the
+  behaviour the spec demanded, verified live.
+- **Invented figures get caught.** The committee's numeric-consistency check rejects any brief
+  containing a number not in the fact set (one regeneration, then a deterministic template).
+
+## How it works
+
+**Code owns the facts; models own the language.** A three-model committee (Vultr inference)
+scouts candidates from the deterministic market state, is validated against the token universe
+(hallucinated tickers are dropped), writes a plain-language brief whose every number is checked
+against the facts, and localises it. Its output is prose and only prose — hashed into the
+proposal commitment, never parsed into a transaction parameter.
+
+- `src/core/` — market state, gate, route builders, receipts, registry ABI (no model client, lint-enforced)
+- `src/committee/` — Scout → Validate → Explainer → numeric check → Localiser
+- `src/indexer/` — SQLite read model over ClubRegistry events (`node:sqlite`, zero deps)
+- `contracts/` — `ClubRegistry.sol`: holds no funds by design; no payable functions, no owner, no proxy
+- `src/app/` — club pages, Inspector, create flow, gated buy flow, `/stack` system-state page
+
+## Run locally
 
 ```bash
 npm install
-cp .env.example .env.local   # set BUILDER_CODE after registering at dashboard.base.org
-npm run dev                  # http://localhost:3000
-npm test                     # vitest, 28 tests
-npm run lint
-npm run build
+cp .env.example .env.local   # every key optional — the app degrades honestly without them
+npm run start                # production build on :3000 (npm run dev for dev)
+npm test                     # 80 vitest tests
+cd contracts && forge test   # 16 Foundry tests
 ```
 
-## Architecture in one line
+## Honest status
 
-**Code owns the facts; models own the language.** Prices, multipliers, staleness,
-eligibility, vote tallies and every transaction parameter are computed by deterministic
-code. No model output is ever parsed into a transaction parameter (FR-12) — that absence of
-an edge is the security property, and the weekend-stale "buy disabled with a reason" state
-is where it shows.
+- Deployed contract address + live app URL land in `contracts/deployments/` and the top of this
+  file as the final step (runbook: `stocksmaxxing-13-deploy-runbook.md`).
+- The Aerodrome fallback route is ABI-correct (checked against `IRouter.sol`) but **unproven
+  against live liquidity** — the `/stack` page carries the caveat.
+- 2 remaining npm-audit criticals are dev-only (vitest/tinypool tooling); the runtime zod
+  advisory is patched via overrides.
 
-## Stack
+## AI disclosure
 
-Next.js 16 (App Router, TS) · viem 2.58.4 · wagmi 3.7.11 · ox 1.8.19 · @base-org/account 2.6.0
-· Vultr inference (committee, day 2) · SQLite indexer (day 5) · Foundry + Solidity 0.8.28 for
-`ClubRegistry` (day 4) · Vercel.
+Built with AI assistance (ZCode) throughout; every commit is reviewed by a human. Committee prose
+is model-generated and numerically verified by deterministic code before display. The demo video
+narration, once published, will disclose AI assistance the same way.
 
 ## License
 
