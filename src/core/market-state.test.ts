@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   buyState,
   fetchUniverse,
+  MarketDataError,
   isNavFresh,
   shareEquivalent,
   toMarketToken,
@@ -157,7 +158,12 @@ describe("fetchUniverse — page_size=500, always (v0.9: the default page lies)"
   it("surfaces the service error code from the error contract", async () => {
     const bad: Fetcher = async () =>
       new Response(JSON.stringify({ code: 14, message: "Required data temporarily unavailable" }), { status: 503 });
-    await expect(fetchUniverse(bad)).rejects.toThrow(/14/);
+    // The thrown error's message is the stable, client-safe code; the service
+    // code stays in `detail`, which is logged and never returned to a caller.
+    const err = await fetchUniverse(bad).then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(MarketDataError);
+    expect((err as MarketDataError).message).toBe("MARKET_DATA_UNAVAILABLE");
+    expect((err as MarketDataError).detail).toMatch(/14/);
   });
 });
 
@@ -206,6 +212,8 @@ describe("fetchUniverse — pagination follows next_page_token (review M1)", () 
 
   it("a missing tokens envelope fails loudly, never as an empty market", async () => {
     const fetcher: Fetcher = async () => new Response(JSON.stringify({ oops: true }), { status: 200 });
-    await expect(fetchUniverse(fetcher)).rejects.toThrow(/envelope/);
+    const err = await fetchUniverse(fetcher).then(() => null, (e: unknown) => e);
+    expect(err).toBeInstanceOf(MarketDataError);
+    expect((err as MarketDataError).detail).toMatch(/envelope/);
   });
 });

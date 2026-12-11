@@ -22,6 +22,18 @@ const API_BASE = "https://api.coinbase.com/v1/tokenized-stocks";
 
 export type Fetcher = (url: string) => Promise<Response>;
 
+/**
+ * The market-data upstream could not be read. Carries no raw upstream text:
+ * the API surface states a reason, it never relays an internal message.
+ * A caller that cannot read the market must refuse the buy — fail closed.
+ */
+export class MarketDataError extends Error {
+  constructor(public readonly detail: string) {
+    super("MARKET_DATA_UNAVAILABLE");
+    this.name = "MarketDataError";
+  }
+}
+
 /** Raw record from GET /tokenized-stocks. Fields are optional — the API omits defaults. */
 type RawToken = {
   contract_address?: string;
@@ -81,6 +93,10 @@ export function toMarketToken(raw: RawToken): MarketToken | null {
  * upstream stops handing out pages (review M1: a truncated market must never
  * look complete). Throws on upstream error; the error body is {code, message}
  * where code is a service code, not the HTTP status (workbook §11.1).
+ *
+ * Every failure path — bad status, bad envelope, or a network-level throw —
+ * raises MarketDataError, so a caller can refuse in writing rather than
+ * surfacing an unhandled error.
  */
 export async function fetchUniverse(fetcher: Fetcher = fetch): Promise<MarketToken[]> {
   const out: MarketToken[] = [];
@@ -88,7 +104,14 @@ export async function fetchUniverse(fetcher: Fetcher = fetch): Promise<MarketTok
   let pages = 0;
   do {
     const url = `${API_BASE}?page_size=${UNIVERSE_PAGE_SIZE}${pageToken ? `&page_token=${encodeURIComponent(pageToken)}` : ""}`;
-    const res = await fetcher(url);
+    let res: Response;
+    try {
+      res = await fetcher(url);
+    } catch (err) {
+      // network-level failure (DNS, TLS, timeout, offline) is a market-data
+      // outage like any other — never an unhandled 500 at the API edge.
+      throw new MarketDataError(err instanceof Error ? err.message : "network failure");
+    }
     if (!res.ok) {
       let body: { code?: unknown; message?: unknown } = {};
       try {
@@ -97,12 +120,12 @@ export async function fetchUniverse(fetcher: Fetcher = fetch): Promise<MarketTok
         // icon/prospectus endpoints use plain-text error bodies; tolerate non-JSON here too
       }
       const svc = typeof body.code === "number" ? body.code : res.status;
-      throw new Error(`tokenized-stocks upstream error ${svc}: ${String(body.message ?? res.statusText)}`);
+      throw new MarketDataError(`tokenized-stocks upstream error ${svc}: ${String(body.message ?? res.statusText)}`);
     }
     const json = (await res.json()) as { tokens?: RawToken[]; next_page_token?: string };
     // envelope validation — a missing key must fail loudly, not silently yield an empty market
     if (!json || !Array.isArray(json.tokens)) {
-      throw new Error("tokenized-stocks upstream error: response envelope has no tokens array");
+      throw new MarketDataError("response envelope has no tokens array");
     }
     for (const raw of json.tokens) {
       const token = toMarketToken(raw);

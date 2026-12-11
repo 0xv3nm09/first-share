@@ -57,6 +57,9 @@ const REASONS: Record<string, { en: string }> = {
   NO_LIQUIDITY: {
     en: "Not enough liquidity right now for this size.",
   },
+  MARKET_DATA_UNAVAILABLE: {
+    en: "We could not reach the official market data just now, so the price and pause checks could not run — buying is held until they can.",
+  },
 };
 
 export function ClubViewCard({ view, now }: { view: ClubView; now: Date }) {

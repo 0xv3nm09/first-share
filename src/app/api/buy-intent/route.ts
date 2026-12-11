@@ -1,6 +1,8 @@
 // Buy intent — the gated, attributed, unsigned-transaction endpoint.
 // Order of operations is the security property (workbook §8):
 //   eligibility → market gate → route → attribute → present.
+// Every refusal names itself; an unreadable market is MARKET_DATA_UNAVAILABLE,
+// never an unhandled 500, and no internal error text crosses the API edge.
 // A refused state has NO code path to a signable transaction.
 //
 // Review C1/C2/I3 applied: there is ONE gate — `buyState` from the core — and
@@ -8,7 +10,7 @@
 // weaker rules. Pause is tri-state and fails closed; a missing NAV is never
 // fresh; an upstream outage is reported as UPSTREAM_DOWN, not as a stale feed.
 import { NextResponse } from "next/server";
-import { buyState, fetchUniverse } from "@/core/market-state";
+import { buyState, fetchUniverse, MarketDataError } from "@/core/market-state";
 import { readPausedFor } from "@/core/pause";
 import { buildBuyRoute, NoRouteError, type BuyParams } from "@/core/route-builder";
 import { attributeTransactions, assertAttributed } from "@/core/tx-builder";
@@ -110,6 +112,14 @@ export async function POST(req: Request) {
       quote: prepared.quote ?? null,
     });
   } catch (err) {
+    // The market itself could not be read. The gate cannot be evaluated, so the
+    // buy is refused — stated, not as an unhandled error (fail closed, FR-11).
+    if (err instanceof MarketDataError) {
+      return NextResponse.json(
+        { error: "MARKET_DATA_UNAVAILABLE", blockedReason: "MARKET_DATA_UNAVAILABLE" },
+        { status: 503 },
+      );
+    }
     if (err instanceof NoRouteError) {
       // review M2: name the failure honestly — an outage is not a stale feed
       switch (err.reason) {
@@ -125,9 +135,8 @@ export async function POST(req: Request) {
           return NextResponse.json({ error: "UPSTREAM_REJECTED", reason: err.reason }, { status: 502 });
       }
     }
-    return NextResponse.json(
-      { error: "INTENT_FAILED", message: err instanceof Error ? err.message : "unknown" },
-      { status: 500 },
-    );
+    // Never relay an internal message to the client; the server log keeps it.
+    console.error("buy-intent failed", err);
+    return NextResponse.json({ error: "INTENT_FAILED" }, { status: 500 });
   }
 }
