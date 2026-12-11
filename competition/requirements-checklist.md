@@ -1,0 +1,74 @@
+# Requirements checklist
+
+Every requirement that binds this submission, quoted from the brief rather than
+paraphrased into something easier, with the artifact that satisfies it and the
+command or link that proves it.
+
+**Status:** ✅ done · ⚠️ partial, with the gap named in the same cell · ❌ not started.
+
+---
+
+## A. Submission requirements
+
+| # | Requirement | Status | Satisfied by | Verify with |
+| --- | --- | --- | --- | --- |
+| R1 | "A public X post containing a video demo… tagging @buildonbase" | ❌ | — | — |
+| R2 | "complete the submission form by 11:59 PM UTC on December 12, 2026" | ❌ | — | — |
+| R3 | Public repository, original work | ⚠️ repo exists and is **private**; it goes public at submission | this repository | `gh repo view --json visibility` |
+| R4 | Open-source licence at repository root | ✅ | [`../LICENSE`](../LICENSE) (MIT) | GitHub's About sidebar reads "MIT" |
+| R5 | A judge can open it cold and see it work | ⚠️ runs locally with **zero keys**; **not yet deployed** to a public URL | [`../docs/RUN-GUIDE.md`](../docs/RUN-GUIDE.md) | `npm install && npm run start` |
+| R6 | One submission per track; the track is chosen on the form | ⚠️ **open decision** — see [`prizes.md`](prizes.md) | — | — |
+
+## B. Scored criteria
+
+| # | Criterion | Status | Satisfied by | Verify with |
+| --- | --- | --- | --- | --- |
+| R7 | **Traction (50%)** — real usage, verified onchain | ❌ **zero**: the registry is not deployed, so there are no clubs, members or buys | — | `sqlite3 firstshare-indexer.db "select count(*) from buys"` |
+| R8 | **Product (25%)** — utility, creativity, execution | ✅ | one fail-closed gate, structural custody guarantee, Inspector, chain-verified receipts | `npm run evidence` → 82 passed |
+| R9 | **Build in public (25%)** — dated progress posts | ⚠️ in-repo dated log is genuine; **public posting cadence was not kept** | [`../docs/BUILD_LOG.md`](../docs/BUILD_LOG.md) | `git log --date=short --format='%ad %s'` |
+
+## C. Eligibility
+
+| # | Requirement | Status | Satisfied by | Verify with |
+| --- | --- | --- | --- | --- |
+| R10 | "projects that enable trading for U.S. users are not in scope" | ✅ enforced in code, not only asserted on the form | eligibility is the **first** condition in `buyState`; an unaffirmed caller is refused `INELIGIBLE` before any upstream call | `npm test -- buy-intent` |
+| R11 | "Teams that have previously launched tokens are not eligible by default" | ✅ no token launched — and none can be: the contract has no mint and no token logic | [`../contracts/src/ClubRegistry.sol`](../contracts/src/ClubRegistry.sol) | read it; it is ~200 lines |
+| R12 | 18+, not OFAC-sanctioned, one consistent identity | ✅ | — | — |
+| R13 | Team ≤ 5 with a named Team Representative | ✅ | — | — |
+
+## D. Platform requirements
+
+| # | Requirement | Status | Satisfied by | Verify with |
+| --- | --- | --- | --- | --- |
+| R14 | ERC-8021 Builder Code attribution on every transaction | ⚠️ **implemented and asserted, never exercised** — no `BUILDER_CODE` is configured and nothing has been broadcast | `src/lib/attribution.ts`, `src/core/tx-builder.ts`, per-call `dataSuffix` in `create/page.tsx` and `club-actions.tsx` | `npm test -- attribution` |
+| R15 | Build on Base | ✅ targets Base mainnet (8453); B20 tokenised stocks; Aerodrome and o1 routes | `src/core/pause.ts`, `src/core/route-builder.ts` | `grep -rn 'viem/chains' src/` |
+| R16 | Testnet permitted and "won't be judged less favorably" | ✅ available as a fallback — `make deploy-sepolia` | [`../Makefile`](../Makefile) | — |
+
+---
+
+## The gap list, in the order a reviewer notices
+
+1. **Deploy `ClubRegistry` to Base mainnet and verify it.** R7 is the largest
+   single component of the score and currently reads zero. Everything else in
+   this repository is arranged to render itself the moment this exists.
+2. **Register the Builder Code** at `dashboard.base.org` and set it. Until it is
+   set, R14 is machinery that has never run, and an unattributed transaction
+   scores nothing.
+3. **The first real attributed buys.** One wallet is a demo; a handful of real
+   members is traction.
+4. **Make the repository public** (R3) and set its About, topics and social
+   preview — see [`../REPO-SPEC.md`](../REPO-SPEC.md) §6.
+5. **Demo video and X post** (R1), then **the form** (R2).
+
+## The honest ⚠️
+
+Per the house standard, one real miss named rather than hidden:
+
+> **The Aerodrome fallback has never been exercised against live liquidity.**
+> The ABI was rewritten against the real `IRouter.sol` — `Route{from,to,stable,factory}`
+> structs, not the parallel arrays a first guess produces — and the degraded
+> path is wired with `degradedFrom: "o1"`, but no swap has gone through it.
+> The `/stack` page says so on the page rather than claiming a working fallback.
+
+This is also stated in [`../SYSTEM_CARD.md`](../SYSTEM_CARD.md) and under
+"Known gaps — documented not hidden" in the README.
