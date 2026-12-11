@@ -4,6 +4,7 @@ import { Providers } from "./wallet";
 import { SiteHeader } from "./_components/site-header";
 import "./globals.css";
 
+
 export const metadata: Metadata = {
   title: "First Share — buy real shares together",
   description:

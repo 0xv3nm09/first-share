@@ -1,7 +1,14 @@
 @import "./tokens.css";
 
-/* Minimal base — everything else reads from tokens.css. */
-* {
+/* =============================================================================
+   Base + the shared element layer.
+   Components own their layout; this file owns what a button, a link, a plate
+   and a figure look like everywhere.
+   ========================================================================== */
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
@@ -14,8 +21,197 @@ body {
 body {
   background: var(--bg);
   color: var(--text);
+  font-family: var(--font-sans);
   font-size: var(--fs-md);
   line-height: var(--lh-body);
-  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  /* Two very soft pools of light, one green, one brass, sitting behind
+     everything. They are what stops a dark page reading as a black rectangle,
+     and they are fixed so the page scrolls over them rather than with them. */
+  background-image:
+    radial-gradient(900px 520px at 12% -8%, rgba(22, 154, 108, 0.14), transparent 62%),
+    radial-gradient(760px 460px at 96% 6%, rgba(224, 165, 61, 0.06), transparent 58%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: var(--fw-black);
+  line-height: var(--lh-tight);
+  letter-spacing: -0.022em;
+  margin: 0;
+}
+
+p {
+  margin: 0;
+}
+
+a {
+  color: var(--green-300);
+  text-decoration-color: color-mix(in srgb, var(--green-300) 40%, transparent);
+  text-underline-offset: 3px;
+}
+a:hover {
+  text-decoration-color: var(--green-300);
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+  border-radius: var(--r-sm);
+}
+
+/* Numbers are the content here, so they get their own treatment: tabular
+   figures, so a column of share-equivalents lines up on the decimal without
+   anyone laying out a table by hand. */
+.num,
+table,
+code,
+kbd {
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "tnum" 1;
+}
+
+code,
+kbd {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+}
+
+/* --- Buttons ---------------------------------------------------------------
+   Physical rather than flat: a lit top edge, a shadow beneath, and a press
+   that actually moves the control down onto the page. The disabled state
+   matters more here than in most products, because a disabled buy button
+   carrying a written reason IS the product's signature moment — so it is
+   designed as a legible state, not as a faded afterthought. */
+.btn {
+  --btn-bg: var(--surface-alt);
+  --btn-fg: var(--text);
+  --btn-edge: var(--border-strong);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: var(--tap-min);
+  padding: 0 var(--sp-5);
+  border: 1px solid var(--btn-edge);
+  border-radius: var(--r-md);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  font: inherit;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  letter-spacing: -0.005em;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: var(--plate-highlight), var(--shadow-1);
+  transition:
+    transform var(--dur) var(--ease),
+    box-shadow var(--dur) var(--ease),
+    background-color var(--dur) var(--ease);
+}
+
+.btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--btn-bg) 86%, var(--n-0));
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: var(--plate-highlight);
+}
+
+.btn--primary {
+  --btn-bg: var(--green-500);
+  --btn-fg: #04140f;
+  --btn-edge: var(--green-600);
+  box-shadow: var(--plate-highlight), var(--shadow-2), var(--glow-green);
+}
+.btn--primary:hover:not(:disabled) {
+  background: var(--green-400);
+}
+
+.btn--secondary {
+  --btn-bg: transparent;
+  --btn-edge: var(--border-strong);
+}
+
+.btn:disabled,
+.btn[aria-disabled="true"] {
+  cursor: not-allowed;
+  background: var(--ink-600);
+  color: var(--text-subtle);
+  border-color: var(--border);
+  box-shadow: none;
+  transform: none;
+}
+
+/* The written reason under a refused action. Brass, not red: the product is
+   not failing, it is declining and saying why. */
+.btn__reason {
+  display: block;
+  color: var(--amber-300);
+  font-size: var(--fs-sm);
+  line-height: var(--lh-snug);
+  max-width: 48ch;
+}
+
+/* --- Plate -----------------------------------------------------------------
+   The one raised surface, used everywhere. Depth comes from the lit top edge
+   plus a layered shadow; the gradient is a single degree of lightening from
+   top to bottom, which is what a lit physical panel does. */
+.plate {
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--plate-highlight), var(--shadow-2);
+}
+
+/* --- Verdict pills -----------------------------------------------------------
+   The most important small component in the product: this is how a member
+   learns that the market is shut, or that a price can't be trusted. Each state
+   carries its own colour AND its own dot, so the meaning survives a greyscale
+   print, a colour-blind reader, and a photograph of a screen. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-height: 28px;
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  box-shadow: var(--plate-highlight);
+}
+
+.pill::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  flex: none;
+}
+
+.pill--fresh {
+  color: var(--ok);
+  background: var(--ok-bg);
+  border-color: var(--ok-border);
+}
+.pill--stale {
+  color: var(--amber-300);
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+}
+.pill--paused {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border-color: var(--danger-border);
 }

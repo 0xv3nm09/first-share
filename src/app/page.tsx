@@ -17,24 +17,41 @@ export default function Home() {
   const now = view.replayAt ? new Date(view.replayAt) : new Date();
   return (
     <main className={styles.page}>
-      <header className={styles.header}>
-        <p className={styles.brand}>First Share</p>
-        <h1 className={styles.clubName}>
-          Buy real shares together, from $1.
-        </h1>
-        <p className={styles.clubMeta}>
-          A club is any group: friends, a team, a community. The club votes on what to buy. Each member buys from
-          their own wallet, and the shares stay there. First Share never holds anyone&rsquo;s money.
-        </p>
-        <nav className={styles.navRow}>
-          <Link className="btn btn--primary" href="/create">
-            Start a club
-          </Link>
-          <Link className={styles.textLink} href={`/club/${view.club.id}`}>
-            Open the demo club
-          </Link>
-        </nav>
-      </header>
+      <section className={styles.hero}>
+        <div className={styles.heroCopy}>
+          <p className={styles.brand}>Live on Base mainnet</p>
+          <h1 className={`${styles.clubName} ${styles.heroTitle}`}>
+            Buy a real share together.{" "}
+            <span className={styles.heroAccent}>Hold your own piece of it.</span>
+          </h1>
+          <p className={styles.heroLede}>
+            A club is any group — friends, a team, a community. The club votes on what to buy.
+            Each member buys from their own wallet, and the shares stay there. First Share
+            never holds anyone&rsquo;s money, and the contract has no way to.
+          </p>
+        </div>
+        {/* Three plates in perspective: one share, divided, each part held by
+            someone. The front plate carries a real holding from the replay. */}
+        <div className={styles.heroStack} aria-hidden="true">
+          <div className={styles.heroPlate} />
+          <div className={styles.heroPlate} />
+          <div className={styles.heroPlate}>
+            <span className={styles.heroTicker}>NVDAc · club holding</span>
+            <span className={styles.heroFigure}>0.03101668</span>
+            <span className={styles.heroNote}>
+              share-equivalent, summed from 14 members&rsquo; own wallets
+            </span>
+          </div>
+        </div>
+      </section>
+      <nav className={styles.navRow} style={{ marginTop: 0 }}>
+        <Link className="btn btn--primary" href="/create">
+          Start a club
+        </Link>
+        <Link className={styles.textLink} href={`/club/${view.club.id}`}>
+          Open the demo club
+        </Link>
+      </nav>
 
       <ClubViewCard view={view} now={now} />
       <OnchainRecord />

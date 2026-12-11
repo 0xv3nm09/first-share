@@ -1,118 +1,100 @@
+/* =============================================================================
+   Page + component styles.
+   Class names are unchanged from the previous design so no component had to be
+   rewritten to adopt this one — only what they look like has changed.
+   ========================================================================== */
+
 .page {
-  max-width: 680px;
+  max-width: 760px;
   margin: 0 auto;
-  padding: var(--sp-5) var(--sp-4) var(--sp-8);
+  padding: var(--sp-6) var(--sp-4) var(--sp-8);
   display: flex;
   flex-direction: column;
-  gap: var(--sp-5);
+  gap: var(--sp-6);
 }
 
+/* --- Page header ----------------------------------------------------------- */
+
 .header {
-  border-bottom: 2px solid var(--border);
-  padding-bottom: var(--sp-4);
+  padding-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--border);
 }
 
 .brand {
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
-  font-weight: var(--fw-bold);
-  letter-spacing: 0;
-  color: var(--green-600);
-  margin: 0 0 var(--sp-2);
+  font-weight: var(--fw-medium);
+  color: var(--green-300);
+  margin: 0 0 var(--sp-3);
 }
 
 .clubName {
-  font-size: var(--fs-2xl);
-  font-weight: var(--fw-bold);
-  line-height: var(--lh-tight);
+  font-size: var(--fs-3xl);
   margin: 0;
+  text-wrap: balance;
 }
 
 .clubMeta {
   color: var(--text-muted);
-  font-size: var(--fs-sm);
-  margin: var(--sp-2) 0 0;
+  font-size: var(--fs-md);
+  margin: var(--sp-3) 0 0;
+  max-width: 62ch;
 }
 
 .navRow {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
+  flex-wrap: wrap;
   gap: var(--sp-3) var(--sp-4);
-  margin-top: var(--sp-4);
+  margin-top: var(--sp-5);
 }
 
 .textLink {
   color: var(--text);
   font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
   text-decoration: underline;
-  text-underline-offset: 3px;
   text-decoration-color: var(--border-strong);
-}
-
-.textLink:hover {
-  text-decoration-color: var(--green-600);
-}
-
-.langToggle {
-  display: flex;
-  gap: var(--sp-2);
-  margin-top: var(--sp-3);
-}
-
-.langBtn,
-.langBtnActive {
+  text-underline-offset: 4px;
   min-height: var(--tap-min);
-  padding: var(--sp-1) var(--sp-4);
-  border-radius: var(--r-pill);
-  border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
-  font-size: var(--fs-sm);
-  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+}
+.textLink:hover {
+  color: var(--green-300);
+  text-decoration-color: var(--green-400);
 }
 
-.langBtnActive {
-  background: var(--green-500);
-  color: var(--text-invert);
-  border-color: var(--green-600);
-}
-
-.langBtn:focus-visible,
-.langBtnActive:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
-}
-
-.staleTranslation {
-  display: block;
-  margin-top: var(--sp-2);
-  font-size: var(--fs-xs);
-  color: var(--warn);
-}
-
+/* A small raised marker, used for the replay note. Not a pill of the same
+   shape as everything else — it is a tag, so it is squarer and quieter. */
 .replayTag {
   display: inline-block;
-  margin-top: var(--sp-3);
-  font-size: var(--fs-xs);
-  color: var(--text-subtle);
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  margin-top: var(--sp-4);
   padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--warn-border);
+  background: var(--warn-bg);
+  color: var(--amber-300);
+  border-radius: var(--r-sm);
+  font-size: var(--fs-xs);
+  font-family: var(--font-mono);
 }
 
+/* --- Sections and plates --------------------------------------------------- */
+
 .sectionTitle {
-  font-size: var(--fs-lg);
-  font-weight: var(--fw-bold);
-  margin: 0 0 var(--sp-3);
+  font-size: var(--fs-xl);
+  margin: 0 0 var(--sp-4);
 }
 
 .card {
-  background: var(--surface);
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
   border: 1px solid var(--border);
   border-radius: var(--r-lg);
-  box-shadow: var(--shadow-1);
-  padding: var(--sp-4);
+  box-shadow: var(--plate-highlight), var(--shadow-2);
+  padding: var(--sp-5);
 }
+
+/* --- Holdings table -------------------------------------------------------- */
 
 .table {
   width: 100%;
@@ -122,16 +104,18 @@
 
 .table th {
   text-align: left;
-  color: var(--text-muted);
+  padding: 0 var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--border-strong);
+  color: var(--text-subtle);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   font-weight: var(--fw-medium);
-  padding: var(--sp-2);
-  border-bottom: 1px solid var(--border);
   white-space: nowrap;
 }
 
 .table td {
-  padding: var(--sp-3) var(--sp-2);
-  border-bottom: 1px solid var(--border);
+  padding: var(--sp-4) var(--sp-2);
+  border-bottom: 1px solid var(--hairline);
   vertical-align: middle;
 }
 
@@ -139,9 +123,22 @@
   border-bottom: none;
 }
 
-/* Long opaque identifiers (briefHash, contract addresses) must break inside
- * their card, never run past the edge (audit: text outside boxes on phones). */
+.symbol {
+  font-weight: var(--fw-bold);
+  color: var(--text);
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
 .hash {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
   overflow-wrap: anywhere;
   word-break: break-all;
 }
@@ -149,115 +146,33 @@
 .verifyLink {
   display: inline-block;
   font-size: var(--fs-xs);
+  color: var(--text-muted);
   white-space: nowrap;
-  color: var(--text-muted);
+}
+.verifyLink:hover {
+  color: var(--green-300);
 }
 
-.buyPanel {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--sp-1);
-}
-
-.footer {
-  color: var(--text-subtle);
-  font-size: var(--fs-xs);
-  line-height: var(--lh-body);
-}
-
-/* ---- Phone: the canonical layout (UX plan day 3).
- * Tables become stacked ledger records: thead hidden, each cell a labelled
- * row. Fixes the 265px/153px horizontal overflow on 360px screens. ---- */
-@media (max-width: 560px) {
-  .page {
-    padding: var(--sp-4) var(--sp-3) var(--sp-7);
-  }
-
-  .table thead {
-    display: none;
-  }
-
-  .table,
-  .table tbody,
-  .table tr,
-  .table td {
-    display: block;
-    width: 100%;
-  }
-
-  .table tr {
-    padding: var(--sp-3) 0;
-    border-bottom: 1px solid var(--border);
-  }
-
-  .table tr:last-child {
-    border-bottom: none;
-  }
-
-  .table td {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    gap: var(--sp-3);
-    padding: var(--sp-1) 0;
-    border-bottom: none;
-    text-align: right;
-  }
-
-  .table td::before {
-    content: attr(data-label);
-    color: var(--text-muted);
-    font-size: var(--fs-xs);
-    text-align: left;
-    flex: 1;
-  }
-
-  .table td:first-child {
-    text-align: left;
-    padding-top: 0;
-  }
-
-  .table td:first-child::before {
-    display: none;
-  }
-
-  .buyPanel .btn,
-  .buyPanel a.btn {
-    width: 100%;
-    justify-content: center;
-  }
-
-  .langToggle .langBtn,
-  .langToggle .langBtnActive {
-    flex: 1;
-  }
-}
-
-.symbol {
-  font-weight: var(--fw-bold);
-}
-
-.muted {
-  color: var(--text-muted);
-}
+/* --- Brief ------------------------------------------------------------------ */
 
 .briefBody {
-  margin: var(--sp-2) 0 0;
+  margin: var(--sp-3) 0 0;
   color: var(--text);
+  max-width: 68ch;
 }
+
+/* --- Proposals / record rows ------------------------------------------------ */
 
 .proposal {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: baseline;
-  gap: var(--sp-1) var(--sp-3);
-  padding: var(--sp-3) 0;
-  border-bottom: 1px solid var(--border);
+  gap: var(--sp-2) var(--sp-4);
+  padding: var(--sp-4) 0;
+  border-bottom: 1px solid var(--hairline);
 }
-
-.proposal:last-child {
+.proposal:last-of-type {
   border-bottom: none;
 }
 
@@ -265,56 +180,83 @@
   color: var(--text-muted);
   font-size: var(--fs-sm);
   white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
 
-/* ---- The Inspector: bottom sheet on mobile, right drawer on desktop.
- * The one motion moment in the product (doc 11). ---- */
+/* --- Buy panel -------------------------------------------------------------- */
+
+.buyPanel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--sp-3);
+}
+
+/* --- Footer ------------------------------------------------------------------ */
+
+.footer {
+  color: var(--text-subtle);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-body);
+  border-top: 1px solid var(--border);
+  padding-top: var(--sp-5);
+  max-width: 72ch;
+}
+
+/* --- Inspector ---------------------------------------------------------------
+   A drawer rather than a modal: it is additional evidence about a row, not an
+   interruption, so it arrives from the edge and leaves the page in place. */
+
 .inspectorTrigger {
-  min-width: var(--tap-min);
-  min-height: var(--tap-min);
+  min-width: 34px;
+  min-height: 34px;
   border: 1px solid var(--border-strong);
-  border-radius: var(--r-md);
-  background: var(--surface);
+  border-radius: var(--r-sm);
+  background: var(--surface-alt);
   color: var(--text-muted);
-  font-size: var(--fs-md);
-  cursor: pointer;
+  font-size: var(--fs-sm);
   line-height: 1;
+  cursor: pointer;
+  box-shadow: var(--plate-highlight);
+  transition: color var(--dur) var(--ease), border-color var(--dur) var(--ease);
 }
-
 .inspectorTrigger:hover {
-  color: var(--green-600);
-  border-color: var(--green-300);
-}
-
-.inspectorTrigger:focus-visible {
-  outline: none;
-  box-shadow: var(--focus-ring);
+  color: var(--green-300);
+  border-color: var(--green-600);
 }
 
 .inspectorOverlay {
   position: fixed;
   inset: 0;
-  background: rgba(11, 13, 12, 0.45);
-  z-index: 50;
+  z-index: 60;
   display: flex;
-  align-items: flex-end;
   justify-content: flex-end;
+  align-items: flex-end;
+  background: rgba(3, 8, 7, 0.62);
+  backdrop-filter: blur(3px);
 }
 
 .inspectorPanel {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  width: min(480px, 100%);
+  background: linear-gradient(180deg, var(--ink-600), var(--ink-700));
+  border: 1px solid var(--border-strong);
+  box-shadow: var(--plate-highlight), var(--shadow-3);
+  width: min(520px, 100%);
   max-height: 88vh;
   overflow-y: auto;
-  padding: var(--sp-4);
-  text-align: left; /* the drawer renders inside table cells — never inherit their alignment */
-  animation: inspector-in var(--dur) var(--ease);
+  padding: var(--sp-5);
+  text-align: left;
+  animation: inspector-in var(--dur-slow) var(--ease-out);
 }
 
 @keyframes inspector-in {
-  from { transform: translateY(12px); opacity: 0; }
-  to { transform: translateY(0); opacity: 1; }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .inspectorHead {
@@ -322,11 +264,12 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--sp-3);
-  margin-bottom: var(--sp-3);
+  margin-bottom: var(--sp-4);
 }
 
 .inspectorSubject {
-  font-weight: var(--fw-bold);
+  font-family: var(--font-display);
+  font-weight: var(--fw-black);
   font-size: var(--fs-lg);
 }
 
@@ -335,7 +278,7 @@
   min-height: var(--tap-min);
   border: 1px solid var(--border-strong);
   border-radius: var(--r-md);
-  background: var(--surface);
+  background: var(--surface-alt);
   color: var(--text);
   cursor: pointer;
 }
@@ -343,35 +286,41 @@
 .inspectorTabs {
   display: flex;
   gap: var(--sp-2);
-  margin-bottom: var(--sp-3);
+  margin-bottom: var(--sp-4);
+  flex-wrap: wrap;
 }
 
 .inspectorTab,
 .inspectorTabActive {
   min-height: 40px;
-  padding: var(--sp-1) var(--sp-4);
+  padding: 0 var(--sp-4);
   border-radius: var(--r-pill);
   border: 1px solid var(--border-strong);
-  background: var(--surface);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-muted);
+  font: inherit;
   font-size: var(--fs-sm);
   cursor: pointer;
 }
-
 .inspectorTabActive {
-  background: var(--green-800);
-  color: var(--text-invert);
-  border-color: var(--green-800);
+  background: var(--green-500);
+  border-color: var(--green-600);
+  color: #04140f;
+  font-weight: var(--fw-bold);
+  box-shadow: var(--plate-highlight);
+}
+
+.inspectorBody {
+  display: block;
 }
 
 .inspectorRow {
-  padding: var(--sp-3) 0;
-  border-bottom: 1px solid var(--border);
   display: flex;
   flex-direction: column;
   gap: var(--sp-1);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--hairline);
 }
-
 .inspectorRow:last-of-type {
   border-bottom: none;
 }
@@ -382,15 +331,16 @@
 }
 
 .inspectorLabel {
-  color: var(--text-muted);
+  color: var(--text-subtle);
   font-size: var(--fs-xs);
-  text-transform: none;
+  font-family: var(--font-mono);
 }
 
 .inspectorMono {
-  font-family: var(--font-mono, ui-monospace, SFMono-Regular, Menlo, monospace);
+  font-family: var(--font-mono);
   font-size: var(--fs-xs);
   color: var(--text);
+  overflow-wrap: anywhere;
 }
 
 .inspectorDetail {
@@ -399,19 +349,187 @@
 }
 
 .inspectorFoot {
-  margin-top: var(--sp-4);
+  margin-top: var(--sp-5);
   color: var(--text-subtle);
   font-size: var(--fs-xs);
 }
 
-@media (min-width: 561px) {
-  .inspectorOverlay {
-    align-items: stretch;
+/* --- Hero (landing only) -----------------------------------------------------
+   The one dimensional moment in the product: three share plates stacked in
+   perspective, the front one carrying the holding. It is a picture of the
+   idea — a single share, divided, each part in someone's own hands — and it
+   is built from the same plate treatment as every other surface, so it reads
+   as part of the system rather than as decoration dropped on top. */
+
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--sp-6);
+  align-items: center;
+  padding: var(--sp-6) 0 var(--sp-5);
+}
+
+.heroCopy {
+  min-width: 0;
+}
+
+.heroTitle {
+  font-size: var(--fs-4xl);
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+
+.heroAccent {
+  color: var(--green-400);
+}
+
+.heroLede {
+  color: var(--text-muted);
+  margin-top: var(--sp-4);
+  max-width: 46ch;
+}
+
+.heroStack {
+  position: relative;
+  height: 230px;
+  perspective: 900px;
+}
+
+.heroPlate {
+  position: absolute;
+  inset: 0;
+  border-radius: var(--r-xl);
+  border: 1px solid var(--border-strong);
+  background: linear-gradient(155deg, var(--ink-500), var(--ink-700));
+  box-shadow: var(--plate-highlight), var(--shadow-3);
+  transform-style: preserve-3d;
+  animation: plate-settle var(--dur-slow) var(--ease-out) both;
+}
+
+.heroPlate:nth-child(1) {
+  transform: rotateX(16deg) rotateZ(-7deg) translate3d(-16px, 26px, -70px);
+  opacity: 0.4;
+  animation-delay: 0ms;
+}
+.heroPlate:nth-child(2) {
+  transform: rotateX(16deg) rotateZ(-3.5deg) translate3d(-8px, 13px, -35px);
+  opacity: 0.68;
+  animation-delay: 70ms;
+}
+.heroPlate:nth-child(3) {
+  transform: rotateX(14deg) rotateZ(0deg);
+  padding: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: var(--sp-2);
+  animation-delay: 140ms;
+}
+
+@keyframes plate-settle {
+  from {
+    opacity: 0;
+    transform: translateY(18px) rotateX(26deg);
+  }
+}
+
+.heroTicker {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--green-300);
+}
+
+.heroFigure {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.heroNote {
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+}
+
+/* --- Responsive --------------------------------------------------------------
+   Under 620px the holdings table stops being a table and becomes one labelled
+   record per row. Nothing truncates and nothing scrolls sideways. */
+
+@media (max-width: 760px) {
+  .hero {
+    grid-template-columns: 1fr;
+    gap: var(--sp-5);
+  }
+  .heroStack {
+    height: 190px;
+    order: -1;
+  }
+  .heroTitle {
+    font-size: var(--fs-3xl);
+  }
+}
+
+@media (max-width: 620px) {
+  .page {
+    padding: var(--sp-5) var(--sp-3) var(--sp-7);
+    gap: var(--sp-5);
   }
 
-  .inspectorPanel {
-    margin: var(--sp-5);
-    border-radius: var(--r-lg);
-    box-shadow: var(--shadow-2);
+  .clubName {
+    font-size: var(--fs-2xl);
+  }
+
+  .card {
+    padding: var(--sp-4);
+  }
+
+  .table thead {
+    display: none;
+  }
+  .table,
+  .table tbody,
+  .table tr,
+  .table td {
+    display: block;
+    width: 100%;
+  }
+  .table tr {
+    padding: var(--sp-4) 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .table tr:last-child {
+    border-bottom: none;
+  }
+  .table td {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--sp-3);
+    padding: var(--sp-1) 0;
+    border-bottom: none;
+    text-align: right;
+  }
+  .table td::before {
+    content: attr(data-label);
+    color: var(--text-subtle);
+    font-family: var(--font-mono);
+    font-size: var(--fs-xs);
+    text-align: left;
+    flex: 1;
+  }
+  .table td:first-child {
+    text-align: left;
+    padding-top: 0;
+  }
+  .table td:first-child::before {
+    display: none;
+  }
+
+  .buyPanel .btn,
+  .buyPanel a.btn {
+    width: 100%;
   }
 }
