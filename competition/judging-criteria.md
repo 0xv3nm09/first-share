@@ -60,9 +60,16 @@ non-custodial, so the same thirty people produce thirty joins, thirty votes and
 thirty buys — each from its own wallet, each separately attributable, and each a
 real person doing a real thing rather than a number we control.
 
-**Honest status.** The registry is not yet deployed, so the verified count is
-zero. The gap is named at the top of [`requirements-checklist.md`](requirements-checklist.md)
-rather than dressed up.
+**Honest status.** The registry is live at
+[`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34)
+and in use: 2 clubs, 2 proposals, 1 counted vote. Three of those transactions
+carry the registered Builder Code `bc_ddtgtqp6` and therefore count; nine
+earlier ones were sent before registration and carry a placeholder code that
+does not exist, so they do not — attribution cannot be applied retroactively,
+and the two batches are recorded separately in
+[`../evidence/attribution.json`](../evidence/attribution.json) rather than
+summed into a flattering total. **No buy has executed:** B20 restricts
+transfers to whitelisted venues, so the swap routes revert.
 
 > **Not a route we will take:** the rules make manipulating traction metrics an
 > explicit disqualification ground, and a judge weighs 300 transactions from 40
@@ -127,11 +134,12 @@ Graded against the weights above, honestly rather than hopefully.
 
 | Criterion | Weight | Self-grade | Why |
 | --- | --- | --- | --- |
-| Traction | 50% | **Weak until deploy** | The machinery is complete and asserted; the count is zero until the registry is on mainnet and the first attributed buys land |
+| Traction | 50% | **Live, but small** | Registry deployed and in use: 2 clubs, 2 proposals, 1 counted vote, 3 transactions attributed to `bc_ddtgtqp6`. **0 buys** — B20 venue-restricts transfers. 9 earlier transactions carry a placeholder code and do not count |
 | Product | 25% | **Strong** | The guarantees are structural and checkable in one command each; 82 hermetic TypeScript tests + 16 Foundry tests |
 | Build in public | 25% | **Weak** | Dated in-repo log is genuine; public cadence was not kept and cannot be backdated |
 
-**The single highest-value action remaining** is therefore not another document:
-it is the deploy and the first real attributed transactions. Everything in this
-repository is arranged so that the moment those exist, the evidence renders
-itself — `npm run evidence`, then the posters and results pick the numbers up.
+**The single highest-value action remaining** is members. The contract is
+deployed, attribution is registered and exercised, and the evidence renders
+itself from the artifacts. What the traction criterion rewards next is other
+people — a club with real members doing real joins and votes — not another
+transaction from the deployer's own wallet.

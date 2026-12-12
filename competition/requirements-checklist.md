@@ -23,7 +23,7 @@ command or link that proves it.
 
 | # | Criterion | Status | Satisfied by | Verify with |
 | --- | --- | --- | --- | --- |
-| R7 | **Traction (50%)** — real usage, verified onchain | ⚠️ **live but small**: 1 club, 1 member, 1 proposal, 1 vote, **0 buys**, across 8 attributed transactions | [`../evidence/attribution.json`](../evidence/attribution.json) | open any hash at `basescan.org/tx/<hash>` |
+| R7 | **Traction (50%)** — real usage, verified onchain | ⚠️ **live but small**: 2 clubs, 2 members, 2 proposals, 1 vote, **0 buys** — 3 transactions attributed to the registered Builder Code `bc_ddtgtqp6`, and 9 earlier ones carrying a placeholder code that does not count | [`../evidence/attribution.json`](../evidence/attribution.json) | open any hash at `basescan.org/tx/<hash>` |
 | R8 | **Product (25%)** — utility, creativity, execution | ✅ | one fail-closed gate, structural custody guarantee, Inspector, chain-verified receipts | `npm run evidence` → 82 passed |
 | R9 | **Build in public (25%)** — dated progress posts | ⚠️ in-repo dated log is genuine; **public posting cadence was not kept** | [`../docs/BUILD_LOG.md`](../docs/BUILD_LOG.md) | `git log --date=short --format='%ad %s'` |
 
@@ -40,7 +40,7 @@ command or link that proves it.
 
 | # | Requirement | Status | Satisfied by | Verify with |
 | --- | --- | --- | --- | --- |
-| R14 | ERC-8021 Builder Code attribution on every transaction | ✅ **exercised on mainnet** — 8 attributed transactions; the marker is visible at the end of each calldata | `src/lib/attribution.ts`, `src/core/tx-builder.ts`, per-call `dataSuffix` in `create/page.tsx` and `club-actions.tsx` | `npm test -- attribution` |
+| R14 | ERC-8021 Builder Code attribution on every transaction | ✅ **exercised on mainnet** — `bc_ddtgtqp6` registered; 3 transactions carry it, the marker visible at the end of each calldata. 9 earlier ones carry a placeholder and cannot be re-attributed | `src/lib/attribution.ts`, `src/core/tx-builder.ts`, per-call `dataSuffix` in `create/page.tsx` and `club-actions.tsx` | `npm test -- attribution` |
 | R15 | Build on Base | ✅ targets Base mainnet (8453); B20 tokenised stocks; Aerodrome and o1 routes | `src/core/pause.ts`, `src/core/route-builder.ts` | `grep -rn 'viem/chains' src/` |
 | R16 | Testnet permitted and "won't be judged less favorably" | ✅ available as a fallback — `make deploy-sepolia` | [`../Makefile`](../Makefile) | — |
 
@@ -63,11 +63,12 @@ command or link that proves it.
 
 Per the house standard, one real miss named rather than hidden:
 
-> **The Aerodrome fallback has never been exercised against live liquidity.**
-> The ABI was rewritten against the real `IRouter.sol` — `Route{from,to,stable,factory}`
-> structs, not the parallel arrays a first guess produces — and the degraded
-> path is wired with `degradedFrom: "o1"`, but no swap has gone through it.
-> The `/stack` page says so on the page rather than claiming a working fallback.
+> **No buy has executed, and the blocker is a venue restriction rather than a
+> missing test.** B20 tokens revert transfers initiated by non-whitelisted
+> venues: SwapRouter02, UniversalRouter and a direct-pool route all revert with
+> empty data on USDC→NVDAc, while QuoterV2's simulation of the identical swap
+> succeeds. The Aerodrome fallback therefore cannot work *by design*. The
+> approvals and Permit2 allowances are in place; the venue is what stops it.
 
 This is also stated in [`../SYSTEM_CARD.md`](../SYSTEM_CARD.md) and under
 "Known gaps — documented not hidden" in the README.

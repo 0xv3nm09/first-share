@@ -72,12 +72,14 @@ could disagree with it.
 
 Stated here so that nobody has to find them.
 
-- **The Aerodrome fallback has never been exercised against live liquidity.**
-  The ABI is correct against the real `IRouter.sol` and the degraded path is
-  wired with `degradedFrom: "o1"`, but no swap has gone through it. The `/stack`
-  page carries the caveat rather than claiming a working fallback.
+- **No buy has executed, and the blocker is a venue restriction.** B20 tokens
+  revert transfers initiated by non-whitelisted venues: SwapRouter02,
+  UniversalRouter and a direct-pool route all revert with empty data on
+  USDC→NVDAc while QuoterV2 simulates the identical swap successfully. The
+  Aerodrome fallback therefore cannot work by design, not for want of testing.
+  Approvals and Permit2 allowances are in place; the venue is what stops it.
 - **Live, but small.** The registry is deployed and verified at
-  [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) with one club and one member. The lifecycle is proven on
+  [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) with 2 clubs and 2 members. The lifecycle is proven on
   mainnet; **no buy has executed yet** — the buy path is approved and
   allowanced, and `evidence/attribution.json` records `buys_executed: 0`.
 - **Only NAV-fed stocks are buyable.** Of the tokenised universe, a minority

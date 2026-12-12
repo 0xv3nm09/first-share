@@ -27,9 +27,9 @@ Summarised here:
 | Product (25%) — utility, creativity, execution | ✅ |
 | Zero-key path a judge can run cold | ✅ locally; ⚠️ no public URL yet |
 | Repository public | ⚠️ private until submission |
-| Builder Code attribution | ✅ exercised on mainnet — 8 attributed transactions |
+| Builder Code attribution | ✅ exercised on mainnet — 3 transactions carry `bc_ddtgtqp6`; 9 earlier ones carry a placeholder and do not count |
 | Build in public (25%) | ⚠️ in-repo dated log genuine; public cadence not kept |
-| **Traction (50%)** | ⚠️ **live but small** — deployed and verified; 1 club, 1 member, 1 proposal, 1 vote, **0 buys**, 8 attributed txs |
+| **Traction (50%)** | ⚠️ **live but small** — 2 clubs, 2 members, 2 proposals, 1 vote, **0 buys** — 3 transactions attributed to the registered Builder Code `bc_ddtgtqp6`, and 9 earlier ones carrying a placeholder code that does not count |
 | Deployed + verified contract | ✅ [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34), block 69147077 |
 | Live URL, demo video, X post, form | ❌ 4 of 4 — the public URL is still on an older build |
 
@@ -105,11 +105,12 @@ makes. Any of them failing fails the build.
 
 One real miss, named rather than hidden:
 
-> **The Aerodrome fallback has never been exercised against live liquidity.**
-> The ABI was rewritten against the real `IRouter.sol` — `Route{from,to,stable,factory}`
-> structs, not the parallel arrays a first guess produces — and the degraded
-> path is wired with `degradedFrom: "o1"`, but no swap has gone through it.
-> `/stack` says so on the page rather than claiming a working fallback.
+> **No buy has executed, and the blocker is a venue restriction rather than a
+> missing test.** B20 tokens revert transfers initiated by non-whitelisted
+> venues: SwapRouter02, UniversalRouter and a direct-pool route all revert with
+> empty data on USDC→NVDAc, while QuoterV2's simulation of the identical swap
+> succeeds. The Aerodrome fallback therefore cannot work *by design*. The
+> approvals and Permit2 allowances are in place; the venue is what stops it.
 
 Stated identically in `SYSTEM_CARD.md`, `docs/EVIDENCE.md`,
 `competition/requirements-checklist.md` and the README's "Known gaps".

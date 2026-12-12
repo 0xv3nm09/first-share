@@ -226,10 +226,12 @@ evidence/                        machine artifacts every document renders from
 
 Stated here rather than discovered by a reader:
 
-- **The Aerodrome fallback has never run against live liquidity.** The ABI is
+- **No buy has executed.** B20 tokens restrict transfers to whitelisted
+  venues: three independent router routes revert with empty data on
+  USDC→NVDAc while QuoterV2 simulates the same swap successfully. The ABI is
   correct against the real `IRouter.sol` — `Route{from,to,stable,factory}`
-  structs, not the parallel arrays a first guess produces — and the degraded
-  path is wired, but no swap has gone through it. `/stack` says so on the page.
+  structs, not the parallel arrays a first guess produces — but the fallback
+  cannot work by design. `/stack` says so on the page.
 - **No buy has executed yet.** The registry is live at `0x69920F147E4b6DAe1694fD278854B89C70500d34` and the club
   lifecycle — create, propose, vote — has run on mainnet, but the buy path is
   only approved and allowanced so far.

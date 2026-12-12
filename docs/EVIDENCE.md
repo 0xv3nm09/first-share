@@ -11,7 +11,7 @@ can run or a file you can open.
 
 | Criterion | What First Share does | Proof | Status |
 | --- | --- | --- | --- |
-| **Traction (50%)** — real usage, verified onchain | Live on mainnet: registry [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) deployed and verified, club 0 created, proposal committed with its brief hash, vote recorded — 8 attributed transactions. Non-custodial design multiplies transactions: 30 members produce 30 joins, 30 votes, 30 buys, not one pooled buy | [`../evidence/attribution.json`](../evidence/attribution.json); open any hash on BaseScan | ⚠️ **live but small** — 1 club, 1 member, **0 buys** |
+| **Traction (50%)** — real usage, verified onchain | Live on mainnet: registry [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) deployed and verified, 2 clubs created, 2 proposals committed with their brief hashes, 1 vote recorded — 3 transactions attributed to `bc_ddtgtqp6` and 9 earlier ones carrying a placeholder that does not count. Non-custodial design multiplies transactions: 30 members produce 30 joins, 30 votes, 30 buys, not one pooled buy | [`../evidence/attribution.json`](../evidence/attribution.json); open any hash on BaseScan | ⚠️ **live but small** — 2 clubs, 2 members, **0 buys** |
 | **Product (25%)** — utility, creativity, execution | One fail-closed gate with seven named refusals; custody impossible by contract shape; model/transaction boundary enforced by lint | `npm run evidence` → 82 passed; `npx eslint .` | ✅ |
 | **Build in public (25%)** | Dated in-repo log written as the work happened, with the days things were found to be wrong | [`BUILD_LOG.md`](BUILD_LOG.md); `git log --date=short --format='%ad %s'` | ⚠️ in-repo log genuine; public cadence not kept |
 
@@ -93,10 +93,10 @@ That zero is the whole custody story.
 - **No buy has executed.** The lifecycle is live on mainnet and the buy path is
   approved and allowanced, but `buys_executed` is 0 and nothing here says
   otherwise.
-- **One club, one member.** The machinery is proven; it is not yet a crowd.
+- **Two clubs, two members.** The machinery is proven; it is not yet a crowd.
 - **`attribution.json` is not independently re-verified by CI** — the runner has
   no chain access. Every hash is one click from BaseScan; check it there.
-- **The Aerodrome fallback has never executed against live liquidity.**
+- **No buy has executed:** B20 venue-restricts transfers, so the swap routes revert. The fallback cannot work by design.
 - **Foundry tests are declared, not verified in CI yet** — 16 test functions in
   `contracts/test/ClubRegistry.t.sol`, run with `make test-contracts`.
 - **No community.** The build-in-public award is community-voted and there is no

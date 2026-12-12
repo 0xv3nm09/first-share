@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12T09:43:53.361Z",
+  "generated_at": "2026-12-12T09:49:02.291Z",
   "proves": "The TypeScript suite was executed, in full, at generated_at, with this outcome. Every test is hermetic: the upstream market API and the on-chain pause read are stubbed, so this result does not depend on network conditions or on the day it ran.",
   "command": "npx vitest run",
   "all_ok": true,
@@ -7,9 +7,24 @@
   "failed": 0,
   "total": 82,
   "suites": 32,
-  "duration_s": 3.32,
+  "duration_s": 2.66,
   "node": "v22.23.5",
   "files": [
+    {
+      "file": "src/committee/pipeline.test.ts",
+      "passed": 10,
+      "failed": 0
+    },
+    {
+      "file": "src/indexer/db.test.ts",
+      "passed": 4,
+      "failed": 0
+    },
+    {
+      "file": "src/lib/attribution.test.ts",
+      "passed": 6,
+      "failed": 0
+    },
     {
       "file": "src/core/lang.test.ts",
       "passed": 5,
@@ -27,21 +42,6 @@
     },
     {
       "file": "src/core/route-builder.test.ts",
-      "passed": 10,
-      "failed": 0
-    },
-    {
-      "file": "src/indexer/db.test.ts",
-      "passed": 4,
-      "failed": 0
-    },
-    {
-      "file": "src/lib/attribution.test.ts",
-      "passed": 6,
-      "failed": 0
-    },
-    {
-      "file": "src/committee/pipeline.test.ts",
       "passed": 10,
       "failed": 0
     },

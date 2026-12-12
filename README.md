@@ -58,7 +58,7 @@ boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
 | **Base mainnet (8453)** | `ClubRegistry` for coordination; members' own wallets for value. The server holds no key and signs nothing |
 | **Smart wallets** (`@base-org/account`) | Passkey sign-in — no seed phrase for a first-time owner |
 | **o1 Exchange** | Primary execution route: returns unsigned transactions plus a Permit2 EIP-712 payload, signed locally. Non-custodial, MEV-protected |
-| **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ⚠️ ABI-correct against the real `IRouter.sol` (`Route{from,to,stable,factory}` structs, not parallel arrays) but **unproven against live liquidity** |
+| **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ABI-correct against the real `IRouter.sol` (`Route{from,to,stable,factory}` structs, not parallel arrays) — but ⚠️ **unreachable by design**: B20 restricts transfers to whitelisted venues |
 | **Vultr Serverless Inference** | The two-model committee (Scout, Explainer). Optional: without a key, briefs fall back to a deterministic template that has its own tests |
 
 ---
@@ -236,8 +236,8 @@ red test run, in [`evidence/README.md`](evidence/README.md).
   and the buy path is approved and allowanced, but `buys_executed` is **0** in
   [`evidence/attribution.json`](evidence/attribution.json) and nothing here
   claims otherwise.
-- **One club, one member.** The machinery is proven on mainnet; it is not yet
-  a crowd.
+- **Two clubs, two members.** The machinery is proven on mainnet; it is not
+  yet a crowd.
 - The venue restriction, above — the fallback route is unreachable by design.
 - 2 remaining npm-audit criticals are dev-only (vitest/tinypool tooling); the
   runtime zod advisory is patched via overrides.
@@ -283,8 +283,9 @@ artifact that satisfies it, lives in
 [`competition/requirements-checklist.md`](competition/requirements-checklist.md).
 The short version: licence ✅, original work ✅, US-user restriction enforced in
 code ✅, no token ever launched ✅ (and none possible — the contract has no mint),
-Builder Code implemented and asserted ⚠️ never exercised, repo public ⚠️ at
-submission, deployed ❌, video and form ❌.
+Builder Code `bc_ddtgtqp6` registered and exercised ✅ (3 attributed txs; 9
+earlier ones carry a placeholder), deployed ✅, repo public ⚠️ at submission,
+buy executed ❌ (venue-restricted), video and form ❌.
 
 ## Documentation map
 
