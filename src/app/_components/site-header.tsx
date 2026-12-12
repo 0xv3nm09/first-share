@@ -8,13 +8,8 @@
 // the chip cannot disagree with the content under it.
 import Link from "next/link";
 import { isDemoMode } from "@/core/club-view";
+import { SiteNav } from "./site-nav";
 import styles from "./site-header.module.css";
-
-const LINKS = [
-  { href: "/clubs", label: "Clubs" },
-  { href: "/create", label: "Start a club" },
-  { href: "/stack", label: "System state" },
-];
 
 export function SiteHeader() {
   const demo = isDemoMode();
@@ -32,14 +27,11 @@ export function SiteHeader() {
           </svg>
           <span className={styles.wordmark}>First Share</span>
         </Link>
+        {/* The tagline rides with the wordmark, as in Mandate's header: a
+            reader learns what this is before they learn where to click. */}
+        <span className={styles.tagline}>one share, split many ways</span>
 
-        <nav className={styles.nav} aria-label="Main">
-          {LINKS.map((l) => (
-            <Link key={l.href} href={l.href} className={styles.navLink}>
-              {l.label}
-            </Link>
-          ))}
-        </nav>
+        <SiteNav />
 
         <span
           className={demo ? styles.chipDemo : styles.chipLive}
@@ -50,7 +42,7 @@ export function SiteHeader() {
           }
         >
           <span className={styles.dot} aria-hidden="true" />
-          {demo ? "Demo replay" : "Base mainnet"}
+          {demo ? "Demo replay" : "Base mainnet · live"}
         </span>
       </div>
     </header>

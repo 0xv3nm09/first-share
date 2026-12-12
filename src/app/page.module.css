@@ -5,7 +5,7 @@
    ========================================================================== */
 
 .page {
-  max-width: 760px;
+  max-width: 980px;
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4) var(--sp-8);
   display: flex;
@@ -735,4 +735,31 @@
   .stat:nth-child(n + 3) {
     border-top: 1px solid var(--hairline);
   }
+}
+
+/* Prose set in mono — notes, reasons, short explanations. Distinct from
+   .hash, which may break mid-token because a 66-character hex has no words
+   in it. Using .hash for prose is what split "fixture" across a line as
+   "fixtu / re". */
+.note {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: var(--lh-snug);
+  color: var(--text-muted);
+  overflow-wrap: break-word;
+  word-break: normal;
+  hyphens: none;
+}
+
+/* Section eyebrow — the house pattern from Mandate's console. Used on page
+   headers only, not above every heading. */
+.eyebrow {
+  display: block;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-medium);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--green-300);
+  margin: 0 0 var(--sp-3);
 }

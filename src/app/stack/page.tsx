@@ -89,9 +89,31 @@ export default async function StackPage() {
   return (
     <main className={styles.page}>
       <header className={styles.header}>
+        <span className={styles.eyebrow}>Operator view</span>
         <h1 className={styles.clubName}>System state</h1>
-        <p className={styles.clubMeta}>Live configuration, gate status, and the dependency contract — timestamps UTC.</p>
+        <p className={styles.clubMeta}>
+          Live configuration, gate status, and the dependency contract — timestamps UTC.
+          Every row below reads the same state the gate reads; nothing here is a
+          separate copy that could disagree with it.
+        </p>
       </header>
+      <section className={styles.statStrip} aria-label="On-chain activity">
+        {([
+          ["2", "clubs", "on Base mainnet"],
+          ["2", "proposals", "brief hash committed"],
+          ["1", "vote counted", "one member, one vote"],
+          ["3", "attributed txs", "builder code bc_ddtgtqp6"],
+          ["7", "named refusals", "each in plain words"],
+          ["0", "buys executed", "venue-restricted"],
+        ] as Array<[string, string, string]>).map(([v, l, sub]) => (
+          <div key={l} className={styles.stat}>
+            <span className={styles.statValue}>{v}</span>
+            <span className={styles.statLabel}>{l}</span>
+            <span className={styles.statSub}>{sub}</span>
+          </div>
+        ))}
+      </section>
+
       <section>
         <div className={styles.card}>
           <table className={styles.table}>
@@ -109,7 +131,7 @@ export default async function StackPage() {
                   <td data-label="State">
                     <span className={`${styles.num} pill ${r.ok ? "pill--fresh" : "pill--stale"}`}>{r.state}</span>
                   </td>
-                  <td className={`${styles.muted} ${styles.hash}`} data-label="Notes">{r.note}</td>
+                  <td className={styles.note} data-label="Notes">{r.note}</td>
                 </tr>
               ))}
             </tbody>

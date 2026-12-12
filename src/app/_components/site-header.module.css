@@ -13,7 +13,7 @@
 }
 
 .inner {
-  max-width: 760px;
+  max-width: 980px;
   margin: 0 auto;
   padding: var(--sp-3) var(--sp-4);
   display: flex;
@@ -133,5 +133,54 @@
   .chipDemo,
   .chipLive {
     margin-inline-start: auto;
+  }
+}
+
+/* The tagline beside the wordmark — what this is, before where to click. */
+.tagline {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+  white-space: nowrap;
+}
+
+.navIcon {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Active state: a reader should never have to guess which page they are on.
+   Bordered and tinted rather than merely a different text colour, so it reads
+   as a selected control. */
+.navLinkActive {
+  composes: navLink;
+  color: var(--green-200);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  border-radius: var(--r-pill);
+  padding: 0 var(--sp-3);
+  box-shadow: var(--plate-highlight);
+}
+.navLinkActive:hover {
+  color: var(--green-100);
+  text-decoration: none;
+}
+
+.navLink {
+  gap: var(--sp-2);
+  padding: 0 var(--sp-2);
+  border: 1px solid transparent;
+  border-radius: var(--r-pill);
+}
+
+@media (max-width: 760px) {
+  .tagline {
+    display: none;
   }
 }
