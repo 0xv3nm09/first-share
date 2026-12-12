@@ -14,6 +14,15 @@
 
 import type { Verdict } from "./types";
 
+/**
+ * The universe size moves — tokens are added, feeds appear. It is therefore a
+ * measurement, not a constant, and the two places that quoted it had drifted to
+ * 415 and 498. Recorded here once with the date it was taken, so a reader knows
+ * it is a snapshot and the documents cannot disagree. /stack renders the live
+ * count instead and is always authoritative over this.
+ */
+export const UNIVERSE_SNAPSHOT = { tokens: 415, withNavFeed: 13, measured: "22 Nov 2026" } as const;
+
 export const STALENESS_BOUND_MS = 26 * 60 * 60 * 1000;
 export const UNIVERSE_PAGE_SIZE = 500;
 const NAV_SCALE = 12; // decimal places kept when multiplying by the multiplier

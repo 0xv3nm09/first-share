@@ -27,6 +27,16 @@ own on-chain balances, read fresh from Base.
 > alone. What it did not make safe is deciding *together*. That is the part
 > this builds.
 
+**Live:** <https://first-share.vercel.app> · **Contract:**
+[`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34)
+on Base mainnet, deployed in block 69,147,077 · **Builder Code:** `bc_ddtgtqp6`
+
+Built for Base's Stocks Maxxing Season. No wallet is needed to inspect
+anything: [`/records`](https://first-share.vercel.app/records) carries every
+on-chain transaction with what it proves, and
+[`/stack`](https://first-share.vercel.app/stack) carries the gate's live state
+and the limits we have not solved.
+
 What makes that safe is not a promise. `ClubRegistry.sol` has **no payable
 function, no token transfer, no external call, and no owner or upgrade path** —
 so there is nothing to drain, nothing to rug, and nobody to trust, including us.
@@ -129,7 +139,8 @@ Real outcomes, each found by running against reality rather than against tests.
   yes, is a venue whitelist. The route builder's "o1 primary" design turned out
   to be the only correct one available.
 - **`paused()` reverts on B20.** The fail-closed gate was silently refusing all
-  415 tokens, because the standard OZ `paused()` view doesn't exist on these
+  415 tokens (the universe at the 22 Nov capture; it moves, and `/stack` reads
+  the live count), because the standard OZ `paused()` view doesn't exist on these
   contracts — the real surface is `pausedFeatures()`. The gate was working
   perfectly and the product was entirely non-functional. Tests passed
   throughout; they stubbed the read.
@@ -266,6 +277,20 @@ red test run, in [`evidence/README.md`](evidence/README.md).
 
 ---
 
+## Feedback to the platform
+
+Building this was not friction-free, and the log is in the repo rather than in a
+form nobody reads: [`docs/FEEDBACK.md`](docs/FEEDBACK.md) has ten platform
+findings and eight of our own defects, each with the symptom, the misreading it
+invited, and the fix. The one worth a maintainer's time is **F8** — B20 restricts
+which venues may initiate a transfer, three independent router routes revert
+with empty data while the quoter simulates the same swap successfully, and
+nothing in the docs says so. Exposing permitted venues alongside
+`paused_features`, or returning a reason string on the revert, would have saved
+a day and will save the next builder one.
+
+---
+
 ## Repository layout
 
 ```
@@ -304,7 +329,8 @@ docs/                            architecture, evidence, design, run, deploy
 | [`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md) | **Zero to running**, zero-key path first, with the blank-key behaviour table |
 | [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Deploying**, and the honest constraint: the replay deploys completely, live only partly |
 | [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) | **Dated trail**, including the days something was found to be wrong |
-| [`evidence/README.md`](evidence/README.md) | **What each artifact proves**, and four ways to verify it without us |
+| [`docs/FEEDBACK.md`](docs/FEEDBACK.md) | **Ten platform findings and eight of our own defects**, each with what it looked like, why it was misread, and what fixed it — including F8, the venue restriction nothing documents |
+| [`evidence/README.md`](evidence/README.md) | **What each artifact proves**, and five ways to verify it without us |
 
 ---
 

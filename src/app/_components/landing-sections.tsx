@@ -11,6 +11,7 @@
 // exactly the disagreement this project claims to make impossible.
 import Link from "next/link";
 import testRun from "../../../evidence/tests.json";
+import { UNIVERSE_SNAPSHOT } from "@/core/market-state";
 import styles from "../page.module.css";
 
 const BASESCAN = "https://basescan.org";
@@ -164,7 +165,7 @@ export function WhoFor() {
 export function TheStack() {
   const rows: Array<[string, string]> = [
     ["Base mainnet · chain 8453", `ClubRegistry at ${REGISTRY.slice(0, 10)}…${REGISTRY.slice(-6)}, deployed in block 69,147,077`],
-    ["Coinbase B20 tokenised stocks", "498 tokens read from the public API; 13 carry an official Chainlink NAV feed, and only those are buyable"],
+    ["Coinbase B20 tokenised stocks", `${UNIVERSE_SNAPSHOT.tokens} tokens read from the public API at the ${UNIVERSE_SNAPSHOT.measured} capture, of which ${UNIVERSE_SNAPSHOT.withNavFeed} carry an official Chainlink NAV feed — only those are buyable. The universe moves; /stack reads the live count`],
     ["Builder Codes (ERC-8021)", "Every transaction carries the suffix for bc_ddtgtqp6, asserted before signing — an unattributed transaction throws instead of sending"],
     ["Smart wallets", "Passkey sign-in via @base-org/account — no seed phrase for a first-time owner"],
     ["Execution", "o1 Exchange as the primary route, returning unsigned transactions plus a Permit2 payload signed locally"],
