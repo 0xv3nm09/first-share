@@ -22,7 +22,10 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 const OUT = join(ROOT, "docs", "screenshots");
-const BASE = process.env.SHOOT_BASE_URL ?? "http://localhost:3000";
+// SHOOT_BASE_URL wins; otherwise PORT, so `PORT=3100 npm run shots` works against
+// a server started on a non-default port instead of silently hitting 3000.
+const BASE =
+  process.env.SHOOT_BASE_URL ?? `http://localhost:${process.env.PORT ?? 3000}`;
 
 function findChrome() {
   if (process.env.CHROME_PATH) return process.env.CHROME_PATH;
