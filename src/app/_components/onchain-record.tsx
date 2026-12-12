@@ -56,6 +56,17 @@ export function OnchainRecord() {
             vote tx ↗
           </a>
         </div>
+        <div className={styles.proposal}>
+          <span>
+            <span className={styles.symbol}>Buy executed</span>{" "}
+            <span className={styles.muted}>
+              {m.buy.shareEquivalent} {m.buy.token} into the member&apos;s own wallet — receipt verified
+            </span>
+          </span>
+          <a href={m.basescan.tx(m.buy.tx)} target="_blank" rel="noreferrer" className={styles.verifyLink}>
+            buy tx ↗
+          </a>
+        </div>
         <p className={styles.muted} style={{ marginTop: "var(--sp-3)", fontSize: "var(--fs-xs)" }}>
           Every transaction carries our Builder Code (ERC-8021 suffix) — the last 16 bytes of
           calldata on Basescan prove attribution.

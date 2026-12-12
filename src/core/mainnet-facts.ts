@@ -18,6 +18,11 @@ export const MAINNET = {
     tx: "0x26ec299d4b363b99c0f57e9d3585101a2049096cb4ef9fe72f4a671b452bace1" as const,
     voteTx: "0x67e03aff5550dfa322484b50bb10534651777b45877d147d65129280d2030d60" as const,
   },
+  buy: {
+    tx: "0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e" as const,
+    token: "NVDAc",
+    shareEquivalent: "0.00677881",
+  },
   basescan: {
     address: (a: string) => `https://basescan.org/address/${a}`,
     tx: (t: string) => `https://basescan.org/tx/${t}`,

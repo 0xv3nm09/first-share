@@ -75,7 +75,16 @@ export async function POST(req: Request) {
         shareEquivalent: verified.shareEquivalent,
         at: Date.now(),
       });
-      return NextResponse.json({ recorded: true, verified });
+      return NextResponse.json({
+        recorded: true,
+        verified: {
+          member: verified.member,
+          token: verified.token,
+          units: verified.units.toString(),
+          shareEquivalent: verified.shareEquivalent,
+          blockNumber: verified.blockNumber.toString(),
+        },
+      });
     } catch (err) {
       if (err instanceof ReceiptError) {
         return NextResponse.json({ error: err.reason }, { status: 400 });

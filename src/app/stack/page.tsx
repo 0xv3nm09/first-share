@@ -105,7 +105,7 @@ export default async function StackPage() {
           ["1", "vote counted", "one member, one vote"],
           ["3", "attributed txs", "builder code bc_ddtgtqp6"],
           ["7", "named refusals", "each in plain words"],
-          ["0", "buys executed", "venue-restricted"],
+          ["1", "buy executed", "tx 0xf48ae3c9 — receipt verified"],
         ] as Array<[string, string, string]>).map(([v, l, sub]) => (
           <div key={l} className={styles.stat}>
             <span className={styles.statValue}>{v}</span>
