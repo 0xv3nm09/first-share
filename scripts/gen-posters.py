@@ -56,7 +56,7 @@ def banner():
     detail that used to sit here belongs on the technical poster, which is
     viewed large.
     """
-    H = 716
+    H = 740
     p = Poster(w=1600, h=H, bg=BG)
     p.raw(f'<rect width="1600" height="{H}" fill="url(#rules)"/>')
     p.raw(f'<ellipse cx="1240" cy="250" rx="520" ry="360" fill="url(#glow)"/>')
@@ -98,7 +98,7 @@ def banner():
 
     # --- the proof (right) ------------------------------------------------
     bx, bw = 880, 680
-    p.rect(bx, 178, bw, 296, fill=PANEL, stroke=EDGE, sw=1.4, r=12)
+    p.rect(bx, 178, bw, 322, fill=PANEL, stroke=EDGE, sw=1.4, r=12)
     p.txt(bx + 28, 222, "CLUBREGISTRY.SOL — THE WHOLE CUSTODY STORY",
           size=17, fill=MUTED, weight=700, font=MONO, ls="1.3")
     for i, (val, label) in enumerate([
@@ -112,7 +112,10 @@ def banner():
     p.txt(bx + 28, 424, "checkable in one grep each — and asserted in CI",
           size=19, fill=MUTED)
     if F["deployed"]:
-        p.txt(bx + 28, 454, f"live at {F['registry']}", size=16, fill=BRIGHT, font=MONO)
+        p.txt(bx + 28, 450, f"live at {F['registry']}", size=16, fill=BRIGHT, font=MONO)
+        if F["builder_code"]:
+            p.txt(bx + 28, 476, f"every tx attributed · builder code {F['builder_code']}",
+                  size=16, fill=MUTED, font=MONO)
 
     # --- refusal line -----------------------------------------------------
     p.txt(X, 528, f"{F['stated_refusals']} NAMED REFUSALS · ONE GATE · UNKNOWN FAILS CLOSED",
@@ -121,13 +124,13 @@ def banner():
           size=23, fill=BODY)
 
     # --- stat strip -------------------------------------------------------
-    sy = 610
+    sy = 634
     p.hair(X, sy, CW, col=EDGE)
     stats = [
-        (F["ts_tests"], "TypeScript tests", ACCENT),
-        (F["sol_tests"], "Solidity tests", BRIGHT),
-        ("$1", "minimum buy", LIME),
-        (F["attributed_txs"], "attributed mainnet txs", AMBER),
+        (F["clubs_live"], "clubs on mainnet", ACCENT),
+        (F["votes_live"], "vote counted", BRIGHT),
+        (F["attributed_txs"], "attributed txs", AMBER),
+        (F["ts_tests"] + F["sol_tests"], "automated tests", LIME),
         ("0", "dollars ever held", INK),
     ]
     colw = CW / len(stats)
@@ -182,8 +185,8 @@ def poster():
         (str(F["stated_refusals"]), "NAMED REFUSALS", "each with written copy", A),
         (str(F["rule_count"]), "ENFORCED RULES", "see the rules table", B),
         (str(F["ts_tests"]), "TYPESCRIPT TESTS", "hermetic, no network", G),
-        (str(F["sol_tests"]), "SOLIDITY TESTS", "Foundry", B),
-        (str(F["attributed_txs"]), "ATTRIBUTED TXS", "on Base mainnet", A),
+        (str(F["attributed_txs"]), "ATTRIBUTED TXS", f"code {F['builder_code']}", B),
+        (str(F["clubs_live"]), "CLUBS ON MAINNET", f"{F['votes_live']} vote counted", A),
     ]
     for i, (v, label, sub, col) in enumerate(tiles):
         cx = tx + (i % 3) * (tw + gap)
@@ -306,7 +309,7 @@ def poster():
     # --- footer ------------------------------------------------------------
     p.hair(X, 1024, CW, col=L_EDGE)
     foot = (f"ClubRegistry {F['registry']} · block {F['deploy_block']} · "
-            "evidence/attribution.json · figures rendered from the repo by scripts/facts.py"
+            f"builder code {F['builder_code']} · evidence/attribution.json · rendered by scripts/facts.py"
             if F["deployed"] else
             "docs/ARCHITECTURE.md · docs/EVIDENCE.md · competition/judging-criteria.md · "
             "figures rendered from the repo by scripts/facts.py")

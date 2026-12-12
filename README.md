@@ -25,10 +25,11 @@ so there is nothing to drain, nothing to rug, and nobody to trust, including us.
 And a buy that should not happen does not happen quietly: one gate, seven named
 refusals, each rendered as a sentence a person can act on.
 
-**Live on Base mainnet.** `ClubRegistry` is deployed, verified and in use:
-[`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) — deploy block 69147077. Club 0 exists, a proposal is committed
-on chain with its brief hash, and a vote is recorded. Every transaction carries
-the ERC-8021 Builder Code suffix; the hashes are in
+**Live on Base mainnet.** `ClubRegistry` is deployed and in use at
+[`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34)
+(block 69,147,077). Two clubs, two proposals, one counted vote. Three of those
+transactions — create, propose and vote on club 1 — carry the registered
+Builder Code `bc_ddtgtqp6`; the hashes are in
 [`evidence/attribution.json`](evidence/attribution.json), each one click from
 BaseScan.
 
@@ -216,7 +217,7 @@ red test run, in [`evidence/README.md`](evidence/README.md).
   caused it. Unknown fails closed.
 - ✅ **Traction cannot be forged** — buys are recorded only from a fetched
   receipt, with units read from `Transfer` logs.
-- ✅ **Live on Base mainnet** — registry deployed and verified, club created, proposal committed, vote recorded, 8 attributed transactions.
+- ✅ **Live on Base mainnet** — 2 clubs, 2 proposals, 1 counted vote; 3 transactions attributed to the registered Builder Code `bc_ddtgtqp6`.
 - ✅ **82 hermetic TypeScript tests + 16 Foundry tests.** The suite stubs the
   market API and the chain, so it proves the same thing offline as in CI.
 - ✅ **Every documented figure renders from source** — `scripts/facts.py`

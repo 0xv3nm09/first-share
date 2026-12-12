@@ -76,6 +76,8 @@ def facts(root):
     dep_path = os.path.join(root, "contracts", "deployments", "base-mainnet.json")
     attr_path = os.path.join(root, "evidence", "attribution.json")
     deployed, registry, deploy_block, attributed, buys = False, None, None, 0, 0
+    clubs_live = proposals_live = votes_live = 0
+    builder_code = None
     if os.path.exists(dep_path):
         with open(dep_path, encoding="utf-8") as fh:
             dep = json.load(fh)
@@ -86,8 +88,12 @@ def facts(root):
         with open(attr_path, encoding="utf-8") as fh:
             attr = json.load(fh)
         c = attr.get("counts", {})
-        attributed = c.get("attributed_since_deploy", 0)
+        attributed = c.get("attributed_real_code", c.get("attributed_since_deploy", 0))
         buys = c.get("buys_executed", 0)
+        clubs_live = c.get("clubs", 0)
+        proposals_live = c.get("proposals", 0)
+        votes_live = c.get("votes", 0)
+        builder_code = attr.get("builderCode")
         listed = len(attr.get("transactions", []))
         if listed != c.get("total_transactions"):
             raise SystemExit(
@@ -110,6 +116,10 @@ def facts(root):
         "deploy_block": deploy_block,
         "attributed_txs": attributed,
         "buys_executed": buys,
+        "clubs_live": clubs_live,
+        "proposals_live": proposals_live,
+        "votes_live": votes_live,
+        "builder_code": builder_code,
         "payable_fns": payable,
         "external_calls": external,
         "owner_refs": owner,

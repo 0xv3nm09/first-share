@@ -533,3 +533,206 @@
     width: 100%;
   }
 }
+
+/* --- Landing pitch sections ---------------------------------------------- */
+
+.statStrip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+  box-shadow: var(--plate-highlight), var(--shadow-2);
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--sp-4) var(--sp-3);
+  border-inline-start: 1px solid var(--hairline);
+}
+.stat:first-child {
+  border-inline-start: none;
+}
+
+.statValue {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--fw-black);
+  letter-spacing: -0.03em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--green-300);
+}
+.statLabel {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+}
+.statSub {
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+}
+
+.twoUp,
+.threeUp {
+  display: grid;
+  gap: var(--sp-4);
+}
+.twoUp {
+  grid-template-columns: repeat(2, 1fr);
+}
+.threeUp {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.cardTitle {
+  font-size: var(--fs-md);
+  font-weight: var(--fw-bold);
+  margin: 0 0 var(--sp-2);
+  line-height: var(--lh-snug);
+}
+
+.cardBody {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+  margin: 0;
+}
+
+/* The receipt under a claim: mono, quiet, and checkable. */
+.proof {
+  display: block;
+  margin-top: var(--sp-3);
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--hairline);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--green-300);
+  overflow-wrap: anywhere;
+}
+
+.inlineCode {
+  font-family: var(--font-mono);
+  font-size: 0.92em;
+  color: var(--green-300);
+}
+
+/* --- Numbered steps ------------------------------------------------------- */
+
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  counter-reset: step;
+}
+
+.step {
+  display: flex;
+  gap: var(--sp-4);
+  align-items: flex-start;
+  padding: var(--sp-4);
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  box-shadow: var(--plate-highlight);
+}
+
+.stepNum {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--green-700);
+  color: var(--green-100);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  box-shadow: var(--plate-highlight);
+}
+
+/* --- Definition list (the stack) ------------------------------------------ */
+
+.defList {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.defRow {
+  display: grid;
+  grid-template-columns: 230px 1fr;
+  gap: var(--sp-4);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--hairline);
+}
+.defRow:last-child {
+  border-bottom: none;
+}
+
+.defKey {
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+}
+.defVal {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
+/* --- Honest status -------------------------------------------------------- */
+
+.gapList {
+  margin: var(--sp-4) 0 0;
+  padding-inline-start: var(--sp-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+.gapList strong {
+  color: var(--amber-300);
+  font-weight: var(--fw-bold);
+}
+.gapList::marker {
+  color: var(--amber-400);
+}
+
+@media (max-width: 760px) {
+  .statStrip {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stat:nth-child(4) {
+    border-inline-start: none;
+  }
+  .stat:nth-child(n + 4) {
+    border-top: 1px solid var(--hairline);
+  }
+  .twoUp,
+  .threeUp {
+    grid-template-columns: 1fr;
+  }
+  .defRow {
+    grid-template-columns: 1fr;
+    gap: var(--sp-1);
+  }
+}
+
+@media (max-width: 420px) {
+  .statStrip {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .stat:nth-child(odd) {
+    border-inline-start: none;
+  }
+  .stat:nth-child(n + 3) {
+    border-top: 1px solid var(--hairline);
+  }
+}

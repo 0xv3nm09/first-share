@@ -5,6 +5,15 @@ import type { ClubView } from "@/core/types";
 import fixture from "@/data/fixtures/demo-club.json";
 import { ClubViewCard } from "./_components/club-view-card";
 import { OnchainRecord } from "./_components/onchain-record";
+import {
+  HonestStatus,
+  HowItWorks,
+  Problem,
+  StatStrip,
+  TheStack,
+  WhatItDoes,
+  WhoFor,
+} from "./_components/landing-sections";
 import styles from "./page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -53,8 +62,25 @@ export default function Home() {
         </Link>
       </nav>
 
+      <StatStrip clubs={2} proposals={2} votes={1} />
+      <Problem />
+      <WhatItDoes />
+      <HowItWorks />
+
+      {/* The live entry point: the pitch ends by opening INTO the product. */}
+      <section>
+        <h2 className={styles.sectionTitle}>See it work</h2>
+        <p className={styles.cardBody} style={{ marginBottom: "var(--sp-4)" }}>
+          A replay of a real club, captured from Base mainnet. Open the inspector on any
+          holding to see the calls behind the number — and note the buy panel, which is
+          disabled with the reason written out.
+        </p>
+      </section>
       <ClubViewCard view={view} now={now} />
       <OnchainRecord />
+      <WhoFor />
+      <TheStack />
+      <HonestStatus />
 
       <footer className={styles.footer}>
         Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021). Demo replay of a live

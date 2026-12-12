@@ -8,7 +8,7 @@
   "provenance": {
     "source": "Read from BaseScan by the team on 12 Dec 2026.",
     "independently_reverified": false,
-    "note": "Unlike evidence/tests.json, this file is NOT produced by a command in this repository — the CI runner has no chain access. It is a record of transaction hashes, and every row is checkable in one click at the url below. Nothing here should be believed because this file says it; believe it because the hash resolves."
+    "note": "Not produced by a command in this repository \u2014 the CI runner has no chain access. It is a record of transaction hashes read from BaseScan. Every row is checkable in one click; believe it because the hash resolves, not because this file says so."
   },
   "explorer": "https://basescan.org/tx/",
   "how_to_verify": [
@@ -21,65 +21,97 @@
     {
       "role": "deploy",
       "hash": "0x4be4e5d48b0bf9749fe4d8eeaf32f928fc512e38f5dd421004596c408e00d98f",
+      "code": "placeholder",
       "proves": "ClubRegistry exists on Base mainnet at block 69147077."
     },
     {
       "role": "createClub",
       "hash": "0x5216144954e94c3e7dd0feb3fcd53d5ea96b3e73d3e02d1f7bf8762e02612c1b",
-      "detail": "club 0 — \"First Share Club\"",
-      "proves": "A club can be created on chain, and the creator is recorded as its first member."
+      "code": "placeholder",
+      "detail": "club 0",
+      "proves": "A club can be created on chain; the creator is its first member."
     },
     {
       "role": "propose",
       "hash": "0x26ec299d4b363b99c0f57e9d3585101a2049096cb4ef9fe72f4a671b452bace1",
-      "detail": "proposal 0: NVDAc, briefHash 0x5017160f…",
-      "proves": "The committee brief's keccak256 is committed on chain at proposal time, so the wording cannot be changed afterwards while the commitment still matches."
+      "code": "placeholder",
+      "detail": "proposal 0, NVDAc",
+      "proves": "The brief's keccak256 is committed on chain at proposal time."
     },
     {
       "role": "vote",
       "hash": "0x67e03aff5550dfa322484b50bb10534651777b45877d147d65129280d2030d60",
-      "detail": "1 vote counted",
+      "code": "placeholder",
+      "detail": "proposal 0",
       "proves": "One member, one vote, recorded against the proposal."
     },
     {
       "role": "approve",
       "hash": "0xbb96f8a4e3a586c1e3f56864fd9be1d690130f2efcaa00d346b947fff951f0b4",
-      "detail": "USDC → SwapRouter02",
-      "proves": "Buy-path approval. Preparation for execution, not an executed buy."
+      "code": "placeholder",
+      "detail": "USDC \u2192 SwapRouter02",
+      "proves": "Buy-path approval. Preparation, not an executed buy."
     },
     {
       "role": "approve",
       "hash": "0xb1c0f71c0492f23b33bd0428fe314366403d250f5e1a00f7188b32abfaa76ca7",
-      "detail": "USDC → Permit2",
-      "proves": "Buy-path approval. Preparation for execution, not an executed buy."
+      "code": "placeholder",
+      "detail": "USDC \u2192 Permit2",
+      "proves": "Buy-path approval. Preparation, not an executed buy."
     },
     {
       "role": "permit2",
       "hash": "0x2c4fd20947797ec64a1fd118820c976998ca2a549946a3f5d6c766f79b3ef0d4",
+      "code": "placeholder",
       "detail": "router allowance",
       "proves": "Permit2 allowance set for the router."
     },
     {
       "role": "permit2",
       "hash": "0xdcb14b7468cecf0858deb3a40a5920a3a4a39a5f2bc059645c11189cc546a9b7",
+      "code": "placeholder",
       "detail": "UniversalRouter allowance",
       "proves": "Permit2 allowance set for UniversalRouter."
     },
     {
       "role": "permit2",
       "hash": "0x31bdc6fa0ec999933cbb3620c42a0b9747531f0b4012d2266171834015c24e48",
+      "code": "placeholder",
       "detail": "max-expiry fix",
-      "proves": "Permit2 allowance re-set after the first expiry value was rejected — see docs/FEEDBACK.md."
+      "proves": "Allowance re-set after the first expiry value proved unusable."
+    },
+    {
+      "role": "createClub",
+      "hash": "0x855444fd0083a5d2b19081d890aa54269ea72b08b5a08818de9974b14e316b72",
+      "code": "bc_ddtgtqp6",
+      "detail": "club 1 \u2014 First Share Club",
+      "proves": "Club creation attributed to the registered Builder Code."
+    },
+    {
+      "role": "propose",
+      "hash": "0xcc4a7417c818ea78e329e8e791a613e75aad0c421e4b60e17cc59ee1d3b337a5",
+      "code": "bc_ddtgtqp6",
+      "detail": "proposal 1, NVDAc, briefHash 0x5017160f\u2026",
+      "proves": "Brief commitment on chain, attributed."
+    },
+    {
+      "role": "vote",
+      "hash": "0xcef729ee0d2ee78af7d6400b4cafef0be5c301ff95231ef9e02c65c6fd4098d7",
+      "code": "bc_ddtgtqp6",
+      "detail": "proposal 1, block 69369209",
+      "proves": "Vote counted on chain, attributed. voteCount=1."
     }
   ],
   "counts": {
-    "total_transactions": 9,
-    "attributed_since_deploy": 8,
-    "clubs": 1,
-    "members": 1,
-    "proposals": 1,
+    "total_transactions": 12,
+    "attributed_real_code": 3,
+    "attributed_placeholder": 9,
+    "clubs": 2,
+    "members": 2,
+    "proposals": 2,
     "votes": 1,
     "buys_executed": 0
   },
-  "honest_status": "The club lifecycle — create, propose, vote — is exercised on mainnet. The buy path is approved and allowanced but NO BUY HAS EXECUTED YET, so buys_executed is 0. Any claim that a share has been purchased would not be supported by the hashes in this file."
+  "honest_status": "Two batches, and they are not equal. The first nine transactions were sent before the Builder Code was registered and carry the placeholder dev-local-REPLACE-BEFORE-MAINNET in their suffix: real transactions against a real contract, but attributed to a code that does not exist, so they do not count as attributed traction. The last three carry the registered code bc_ddtgtqp6 and do. Attribution cannot be applied retroactively. No buy has executed in either batch: buys_executed is 0 \u2014 B20 tokens venue-restrict transfers, so the swap routes revert (see docs/FEEDBACK.md).",
+  "builderCode": "bc_ddtgtqp6"
 }
