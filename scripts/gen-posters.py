@@ -171,7 +171,7 @@ def poster():
     p.txt(X, y + 104, "only ever explains.", size=44, weight=800, font=DISPLAY, fill=G, ls="-1.1")
 
     for i, ln in enumerate([
-        "A three-model committee reads the deterministic market state and writes the case for a",
+        "A two-model committee reads the deterministic market state and writes the case for a",
         "stock in plain language. Its output is prose and only prose: hashed into the on-chain",
         "proposal, never parsed into a transaction parameter. Lint rules make that boundary",
         "structural — core/ and app/api/ cannot import the model client at all.",
@@ -275,9 +275,11 @@ def poster():
         p.txt(bx + 62, ry, name, size=16, fill=L_INK, weight=700)
         for j, ln in enumerate(wrap(how, 42)):
             p.txt(bx + 62, ry + 20 + j * 17, ln, size=12.5, fill=L_BODY)
-    p.rect(bx, by + 240, bw, 54, fill="#fdf5e6", stroke="#f3cd84", sw=1.1, r=7)
-    p.txt(bx + 13, by + 262, "The honest one:", size=12.5, fill=A, weight=700)
-    p.txt(bx + 13, by + 280, "the Aerodrome fallback is ABI-correct but unproven live.",
+    p.rect(bx, by + 236, bw, 70, fill="#fdf5e6", stroke="#f3cd84", sw=1.1, r=7)
+    p.txt(bx + 13, by + 258, "The honest one:", size=12.5, fill=A, weight=700)
+    p.txt(bx + 13, by + 276, "B20 venue-restricts transfers — 3 router routes revert empty",
+          size=12.5, fill=L_BODY)
+    p.txt(bx + 13, by + 292, "while the quoter says yes. 0 buys executed; the venue is why.",
           size=12.5, fill=L_BODY)
 
     # 04 — who it is for
