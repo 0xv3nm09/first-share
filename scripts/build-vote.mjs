@@ -1,0 +1,17 @@
+import { createWalletClient, createPublicClient, http, encodeFunctionData } from 'viem';
+import { privateKeyToAccount } from 'viem/accounts';
+import { base } from 'viem/chains';
+import { Attribution } from 'ox/erc8021';
+import { readFileSync } from 'node:fs';
+const env = Object.fromEntries(readFileSync('.env.local','utf8').split('\n').filter(l=>l.includes('=')&&!l.startsWith('#')).map(l=>[l.slice(0,l.indexOf('=')),l.slice(l.indexOf('=')+1).trim()]));
+const CODE = env.BUILDER_CODE;
+const REGISTRY = env.REGISTRY_ADDRESS;
+const SUFFIX = Attribution.toDataSuffix({ codes: [CODE] });
+const ABI = [{ type:'function', name:'vote', stateMutability:'nonpayable', inputs:[{name:'proposalId',type:'uint256'}], outputs:[] }];
+const account = privateKeyToAccount(env.DEPLOYER_PRIVATE_KEY);
+const data = encodeFunctionData({ abi: ABI, functionName: 'vote', args: [1n] });
+const attributed = data + SUFFIX.slice(2);
+const chk = Attribution.fromData(attributed);
+if (!chk.codes?.includes(CODE)) throw new Error('real code missing from suffix');
+console.log(attributed);
+console.log('signer:', account.address);
