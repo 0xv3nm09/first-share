@@ -104,3 +104,7 @@ if (failures) {
   process.exit(1);
 }
 console.log(`\nwrote ${PAGES.length * VIEWPORTS.length} screenshots to docs/screenshots/`);
+// DOWNSCALE: four of these are committed and embedded in the README. A 2560px
+// master is ~2.5MB each and is displayed at 820px, so the committed copies are
+// capped at 1640px (2x display) — sharp on retina, a fifth of the bytes.
+console.log("note: run `npm run shots:shrink` before committing the four embedded shots");

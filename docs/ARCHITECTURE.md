@@ -222,15 +222,14 @@ evidence/                        machine artifacts every document renders from
 
 Stated here rather than discovered by a reader:
 
-- **No buy has executed.** B20 tokens restrict transfers to whitelisted
-  venues: three independent router routes revert with empty data on
-  USDC→NVDAc while QuoterV2 simulates the same swap successfully. The ABI is
-  correct against the real `IRouter.sol` — `Route{from,to,stable,factory}`
-  structs, not the parallel arrays a first guess produces — but the fallback
-  cannot work by design. `/stack` says so on the page.
-- **No buy has executed yet.** The registry is live at `0x69920F147E4b6DAe1694fD278854B89C70500d34` and the club
-  lifecycle — create, propose, vote — has run on mainnet, but the buy path is
-  only approved and allowanced so far.
+- **The Aerodrome fallback is unreachable.** B20 restricts which venues may
+  initiate a transfer: three independent router routes revert with empty data
+  on USDC→NVDAc while QuoterV2 simulates the same swap successfully. o1 is
+  whitelisted and works. The ABI is correct against the real `IRouter.sol`, but
+  the degraded path is a path on paper. `/stack` says so on the page.
+- **Small, not unproven.** The registry is live at
+  `0x69920F147E4b6DAe1694fD278854B89C70500d34` and the entire loop — create,
+  propose, vote, buy — has run on mainnet. What it has not yet is members.
 - **The committee needs a Vultr key.** Without one it degrades to the
   deterministic template brief, which is a real path with its own tests — not a
   stub.

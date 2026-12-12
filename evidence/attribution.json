@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-12",
+  "generated_at": "2026-12-12T17:59:18Z",
   "network": "Base Mainnet",
   "chainId": 8453,
   "registry": "0x69920F147E4b6DAe1694fD278854B89C70500d34",
@@ -100,18 +100,34 @@
       "code": "bc_ddtgtqp6",
       "detail": "proposal 1, block 69369209",
       "proves": "Vote counted on chain, attributed. voteCount=1."
+    },
+    {
+      "role": "buy",
+      "hash": "0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e",
+      "code": "bc_ddtgtqp6",
+      "detail": "block 69526868 \u00b7 USDC\u2192NVDAc via o1, mevProtection on \u00b7 0.00677517 NVDAc received",
+      "proves": "The full loop executes: a member buys a tokenised share from their own wallet into their own wallet, the transaction carries the Builder Code, and the receipt is verified server-side before anything is recorded."
     }
   ],
   "counts": {
-    "total_transactions": 12,
-    "attributed_real_code": 3,
+    "total_transactions": 13,
+    "attributed_real_code": 4,
     "attributed_placeholder": 9,
     "clubs": 2,
     "members": 2,
     "proposals": 2,
     "votes": 1,
-    "buys_executed": 0
+    "buys_executed": 1
   },
-  "honest_status": "Two batches, and they are not equal. The first nine transactions were sent before the Builder Code was registered and carry the placeholder dev-local-REPLACE-BEFORE-MAINNET in their suffix: real transactions against a real contract, but attributed to a code that does not exist, so they do not count as attributed traction. The last three carry the registered code bc_ddtgtqp6 and do. Attribution cannot be applied retroactively. No buy has executed in either batch: buys_executed is 0 \u2014 B20 tokens venue-restrict transfers, so the swap routes revert (see docs/FEEDBACK.md).",
-  "builderCode": "bc_ddtgtqp6"
+  "honest_status": "The loop is complete: create, propose, vote and BUY have all executed on mainnet, and the buy was receipt-verified into the ledger by the designed path. Two things remain true and are stated rather than buried. First, execution works through one whitelisted venue only \u2014 o1 \u2014 because B20 restricts which venues may initiate a transfer; the Aerodrome fallback is unreachable by design, so there is one route, not two. Second, nine of the transactions below were sent before the Builder Code was registered and carry a placeholder code that does not exist; attribution cannot be applied retroactively, so they are listed separately and do not count.",
+  "builderCode": "bc_ddtgtqp6",
+  "firstBuy": {
+    "tx": "0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e",
+    "block": 69526868,
+    "venue": "o1.exchange",
+    "tokenUnits": "0.00677517",
+    "multiplier": "1.000538",
+    "shareEquivalent": "0.00677881",
+    "note": "The two figures are not a discrepancy: 0.00677517 is the token balance, and 0.00677881 is the share-equivalent after the B20 multiplier (0.00677517 x 1.000538). The ledger stores the share-equivalent, recomputed server-side from the Transfer logs rather than taken from the client."
+  }
 }

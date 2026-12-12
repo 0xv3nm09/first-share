@@ -187,20 +187,22 @@ export function HonestStatus() {
       <h2 className={styles.sectionTitle}>Honest status</h2>
       <div className={styles.card}>
         <p className={styles.cardBody}>
-          What is real: the registry is live and in use, with{" "}
+          What is real: the whole loop has run on mainnet — create, propose, vote and a
+          receipt-verified buy, with{" "}
           <Link href={`${BASESCAN}/address/${REGISTRY}`} className={styles.textLink}>
             every transaction checkable on BaseScan
           </Link>
-          . Three of them — create, propose and vote on club 1 — carry the registered
+          . Four of them — create, propose, vote and the buy — carry the registered
           Builder Code <code className={styles.inlineCode}>bc_ddtgtqp6</code>.
         </p>
         <ul className={styles.gapList}>
           <li>
-            <strong>No buy has executed.</strong> B20 tokens restrict transfers to
-            whitelisted venues: three independent router routes revert with empty data on
-            USDC&nbsp;→&nbsp;NVDAc while the quoter&rsquo;s simulation of the same swap
-            succeeds. The buy path is approved and allowanced; the venue is the blocker,
-            and it is not one we can route around.
+            <strong>One execution venue, not two.</strong> B20 restricts which venues may
+            initiate a transfer: three independent router routes revert with empty data on
+            USDC&nbsp;→&nbsp;NVDAc while the quoter simulates the same swap successfully.
+            o1 is whitelisted and the first buy went through it. The Aerodrome fallback is
+            unreachable by design, so if o1 is down the gate refuses rather than routing
+            elsewhere — the safe failure, but a single point of execution.
           </li>
           <li>
             <strong>An earlier batch is attributed to a placeholder.</strong> Nine
@@ -209,8 +211,8 @@ export function HonestStatus() {
             so they do not count. Attribution cannot be applied retroactively.
           </li>
           <li>
-            <strong>Two clubs, two members.</strong> The machinery is proven on mainnet.
-            It is not yet a crowd.
+            <strong>Two clubs, two members, one buy.</strong> The machinery is proven on
+            mainnet end to end. It is not yet a crowd.
           </li>
         </ul>
       </div>

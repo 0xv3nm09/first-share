@@ -64,8 +64,8 @@ boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
 | **Builder Codes (ERC-8021)** | `Attribution.toDataSuffix` from `ox/erc8021`, passed **per call** on every `useWriteContract` — wagmi's `createConfig`-level `dataSuffix` is silently not applied to connector transactions (#5248). `assertAttributed` then decodes it back and throws rather than send an unattributed transaction |
 | **Base mainnet (8453)** | `ClubRegistry` for coordination; members' own wallets for value. The server holds no key and signs nothing |
 | **Smart wallets** (`@base-org/account`) | Passkey sign-in — no seed phrase for a first-time owner |
-| **o1 Exchange** | Primary execution route: returns unsigned transactions plus a Permit2 EIP-712 payload, signed locally. Non-custodial, MEV-protected |
-| **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ABI-correct against the real `IRouter.sol` (`Route{from,to,stable,factory}` structs, not parallel arrays) — but ⚠️ **unreachable by design**: B20 restricts transfers to whitelisted venues |
+| **o1 Exchange** | Primary execution route, and the **only** one B20 permits: returns unsigned transactions plus a Permit2 EIP-712 payload, signed locally. Non-custodial, MEV-protected. First buy executed through it — [`0xf48ae3c9…`](https://basescan.org/tx/0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e) |
+| **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ABI-correct against the real `IRouter.sol` — but ⚠️ **unreachable by design**: B20 whitelists which venues may initiate a transfer, and Aerodrome is not one |
 | **Vultr Serverless Inference** | The two-model committee (Scout, Explainer). Optional: without a key, briefs fall back to a deterministic template that has its own tests |
 
 ---
@@ -239,12 +239,12 @@ red test run, in [`evidence/README.md`](evidence/README.md).
 
 ### Known gaps — documented not hidden
 
-- **No buy has executed yet.** The lifecycle is live — create, propose, vote —
-  and the buy path is approved and allowanced, but `buys_executed` is **0** in
-  [`evidence/attribution.json`](evidence/attribution.json) and nothing here
-  claims otherwise.
-- **Two clubs, two members.** The machinery is proven on mainnet; it is not
-  yet a crowd.
+- **One execution venue, not two.** The buy works through o1, which B20
+  whitelists; the Aerodrome fallback is unreachable by design, so the degraded
+  path exists on paper only. If o1 is down the gate refuses rather than routing
+  elsewhere — the safe failure, but a single point of execution.
+- **Two clubs, two members, one buy.** The whole loop is proven on mainnet; it
+  is not yet a crowd.
 - The venue restriction, above — the fallback route is unreachable by design.
 - 2 remaining npm-audit criticals are dev-only (vitest/tinypool tooling); the
   runtime zod advisory is patched via overrides.

@@ -60,5 +60,12 @@ __pycache__/
 
 firstshare-indexer.db
 
-# regenerated screenshots — local QA only, not part of the repo
+# regenerated screenshots — local QA only, not part of the repo…
 docs/screenshots/
+# …except the four the README and docs actually embed. An ignored image that a
+# README links to renders as a broken icon on GitHub, which is worse than no
+# image at all.
+!docs/screenshots/club-desktop.png
+!docs/screenshots/home-desktop.png
+!docs/screenshots/stack-desktop.png
+!docs/screenshots/records-desktop.png

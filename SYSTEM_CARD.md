@@ -72,16 +72,17 @@ could disagree with it.
 
 Stated here so that nobody has to find them.
 
-- **No buy has executed, and the blocker is a venue restriction.** B20 tokens
-  revert transfers initiated by non-whitelisted venues: SwapRouter02,
-  UniversalRouter and a direct-pool route all revert with empty data on
-  USDC→NVDAc while QuoterV2 simulates the identical swap successfully. The
-  Aerodrome fallback therefore cannot work by design, not for want of testing.
-  Approvals and Permit2 allowances are in place; the venue is what stops it.
+- **One execution venue.** B20 restricts which venues may initiate a transfer.
+  SwapRouter02, UniversalRouter and a direct pool all revert with empty data on
+  USDC→NVDAc while QuoterV2 simulates the identical swap successfully; o1
+  succeeds, and the first buy went through it. The Aerodrome fallback is
+  unreachable by design, so if o1 is down the gate refuses rather than routing
+  elsewhere — safe, but a single point of execution.
 - **Live, but small.** The registry is deployed and verified at
-  [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) with 2 clubs and 2 members. The lifecycle is proven on
-  mainnet; **no buy has executed yet** — the buy path is approved and
-  allowanced, and `evidence/attribution.json` records `buys_executed: 0`.
+  [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) with 2 clubs and 2 members. The whole loop is proven on mainnet, buy
+  included: tx [`0xf48ae3c9…`](https://basescan.org/tx/0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e)
+  in block 69,526,868 moved 0.00677517 NVDAc into a member's own wallet and was
+  receipt-verified into the ledger. What it lacks is members, not machinery.
 - **Only NAV-fed stocks are buyable.** Of the tokenised universe, a minority
   have an official Chainlink NAV feed; the rest are refused
   `NO_REFERENCE_PRICE`. This is deliberate — the alternative is pricing on a

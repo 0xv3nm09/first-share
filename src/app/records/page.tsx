@@ -48,6 +48,25 @@ export default function RecordsPage() {
           the artifacts the documents are rendered from. No wallet needed — open any hash
           and check it yourself.
         </p>
+        <p className={styles.note} style={{ marginTop: "var(--sp-3)" }}>
+          This page is a <strong>snapshot, not a live feed.</strong> It renders from the
+          committed artifacts{" "}
+          <code className={styles.inlineCode}>evidence/attribution.json</code> (written{" "}
+          {new Date(attribution.generated_at).toISOString().replace("T", " ").slice(0, 16)} UTC)
+          and <code className={styles.inlineCode}>evidence/tests.json</code>, which are bundled
+          at build time and change only when the scripts re-run and the site redeploys — so what
+          you read here is exactly what is in the repository at this commit, with no drift between
+          the page, the posters and the docs. The pages that read chain state —{" "}
+          <a className={styles.textLink} href="/clubs">
+            the leaderboard
+          </a>{" "}
+          and{" "}
+          <a className={styles.textLink} href="/stack">
+            the stack
+          </a>{" "}
+          — re-read Base on every request instead, and print their own sync time. Neither kind
+          auto-refreshes on screen; reload to pull again.
+        </p>
       </header>
 
       <section className={styles.statStrip} aria-label="On-chain totals">
@@ -58,7 +77,7 @@ export default function RecordsPage() {
             [String(counts.votes), "vote counted", "one member, one vote"],
             [String(counts.attributed_real_code), "attributed", REAL],
             [String(counts.attributed_placeholder), "pre-registration", "placeholder code"],
-            [String(counts.buys_executed), "buys executed", "venue-restricted"],
+            [String(counts.buys_executed), "buy executed", "o1 · receipt verified"],
           ] as Array<[string, string, string]>
         ).map(([v, l, sub]) => (
           <div key={l} className={styles.stat}>

@@ -143,21 +143,28 @@ resumes from there.
 
 ## 7. The o1 route — the one remaining chance at a real buy
 
-`buys_executed` is 0 because B20 restricts transfers to whitelisted venues
+The first buy executed through o1 on 12 Dec (tx `0xf48ae3c9…`, block
+69,526,868). It works because B20 restricts transfers to whitelisted venues
 (finding F8 in [`FEEDBACK.md`](FEEDBACK.md)): SwapRouter02, UniversalRouter and
 a direct pool all revert with empty data, while the quoter simulates the same
 swap successfully.
 
-**o1 is the venue this project was designed around, and it has never been
-tried** — only because no API key was configured. Base's own agent docs publish
-a *pre-configured shared* bearer token for o1.exchange and state that
-"authentication is pre-configured — no setup needed":
+**o1 is the venue this project was designed around, and it is the one that
+works.** Authentication needed no key of our own: the *pre-configured shared*
+bearer token for o1.exchange is published in **Coinbase's CDP Wallet-MCP
+documentation** — not in Base's agent docs, which is where an earlier revision
+of this file sent readers. That pointer was wrong and is corrected here rather
+than quietly edited out.
 
-<https://docs.base.org/agents/plugins/native/o1-exchange>
-
-`src/core/route-builder.ts` already speaks that exact API — `POST
+`src/core/route-builder.ts` already spoke that exact API — `POST
 https://api.o1.exchange/api/v2/order`, `networkId`, `signerAddress`, bearer
-auth — so this is configuration, not code.
+auth — so bringing the buy up was configuration, not code.
+
+Two things bit on the way through, both written up as findings F9 and F10 in
+[`FEEDBACK.md`](FEEDBACK.md): the order is denominated in the **quote token**
+(ETH here, so `uiAmount: 1` builds a one-*ETH* purchase, not one share), and
+the suggested `maxFeePerGas` came back below the prevailing Base fee and had to
+be raised at signing. Read both before building an order.
 
 **Test it before spending anything.** Building an order returns *unsigned*
 transactions; nothing moves until they are signed. From a terminal with
