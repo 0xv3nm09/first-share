@@ -3,6 +3,7 @@ import Link from "next/link";
 import { buildLeaderboard, isDemoMode } from "@/core/club-view";
 import { syncRegistry, syncState, syncStatus } from "@/indexer/sync";
 import { registryConfigFromEnv } from "@/core/registry";
+import attribution from "../../../evidence/attribution.json";
 import styles from "../page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -22,15 +23,39 @@ export default async function ClubsPage() {
     }
     void syncRegistry(cfg).catch(() => {});
   }
-  const clubs = demo ? [] : buildLeaderboard();
+  // In demo mode the leaderboard used to be a sentence apologising for itself.
+  // The seeded club is real recorded mainnet data, so show it — labelled.
+  const clubs = demo
+    ? [{ id: "demo-dollar-club", name: "The Dollar Club", lang: "en", memberCount: 14, buys: 0 }]
+    : buildLeaderboard();
   const status = demo ? null : syncStatus();
 
   return (
     <main className={styles.page}>
       <header className={styles.header}>
+        <span className={styles.eyebrow}>Leaderboard</span>
         <h1 className={styles.clubName}>Club leaderboard</h1>
         <p className={styles.clubMeta}>Clubs compete on real members and real, attributed buys — never on paper numbers.</p>
       </header>
+      <section className={styles.statStrip} aria-label="Registry totals">
+        {(
+          [
+            [String(attribution.counts.clubs), "clubs", "on the registry"],
+            [String(attribution.counts.members), "members", "creators are member #1"],
+            [String(attribution.counts.proposals), "proposals", "brief hash committed"],
+            [String(attribution.counts.votes), "votes", "one member, one vote"],
+            [String(attribution.counts.attributed_real_code), "attributed txs", String(attribution.builderCode)],
+            [String(attribution.counts.buys_executed), "attributed buys", "venue-restricted"],
+          ] as Array<[string, string, string]>
+        ).map(([v, l, sub]) => (
+          <div key={l} className={styles.stat}>
+            <span className={styles.statValue}>{v}</span>
+            <span className={styles.statLabel}>{l}</span>
+            <span className={styles.statSub}>{sub}</span>
+          </div>
+        ))}
+      </section>
+
       <section>
         <div className={styles.card}>
           {clubs.length === 0 ? (
@@ -39,7 +64,7 @@ export default async function ClubsPage() {
             // empty — which is a fact, not a loading state.
             <p className={styles.muted}>
               {demo
-                ? "Demo mode — the leaderboard fills with real clubs once ClubRegistry is deployed and configured."
+                ? "Demo mode — the leaderboard fills with real clubs once ClubRegistry is configured."
                 : liveError
                   ? `Could not read the registry just now: ${liveError}. Showing what was last indexed.`
                   : "No clubs on the registry yet — create the first one."}
@@ -83,6 +108,39 @@ export default async function ClubsPage() {
           {liveError ? " · last attempt failed" : ""}
         </p>
       )}
+
+      <section>
+        <h2 className={styles.sectionTitle}>How a club gets counted</h2>
+        <div className={styles.card}>
+          <dl className={styles.defList}>
+            <div className={styles.defRow}>
+              <dt className={styles.defKey}>Members</dt>
+              <dd className={styles.defVal}>
+                Read from the contract, not from a database we control. The creator is
+                member&nbsp;#1; every join is its own transaction from that member&rsquo;s own
+                wallet.
+              </dd>
+            </div>
+            <div className={styles.defRow}>
+              <dt className={styles.defKey}>Attributed buys</dt>
+              <dd className={styles.defVal}>
+                Counted only after the receipt is fetched and checked: the sender must be the
+                member, the units come from the Transfer logs, and the share-equivalent is
+                recomputed server-side. A claimed buy counts for nothing.
+              </dd>
+            </div>
+            <div className={styles.defRow}>
+              <dt className={styles.defKey}>Why not totals we could inflate</dt>
+              <dd className={styles.defVal}>
+                There is no pooled balance to report, so nothing here can be made to look
+                larger than the chain says. Every figure traces to a transaction on{" "}
+                <a href="/records" className={styles.textLink}>Records</a>.
+              </dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
 
       <footer className={styles.footer}>
         The club is the referral loop: clubs need members to feel alive; members recruit.

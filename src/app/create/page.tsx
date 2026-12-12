@@ -9,6 +9,7 @@ import type { Address } from "viem";
 import { CLUB_REGISTRY_ABI } from "@/core/registry";
 import { DEFAULT_LANG } from "@/core/lang";
 import { ConnectButton } from "@/app/_components/connect-button";
+import { CreateAnatomy } from "@/app/_components/create-anatomy";
 import { useState } from "react";
 import styles from "../page.module.css";
 
@@ -100,6 +101,9 @@ export default function CreatePage() {
           )}
         </div>
       </section>
+
+      <CreateAnatomy />
+
       <footer className={styles.footer}>
         The creator becomes member #1. Every club transaction carries our Builder Code (ERC-8021).
       </footer>
