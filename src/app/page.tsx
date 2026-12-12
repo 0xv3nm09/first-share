@@ -30,13 +30,14 @@ export default function Home() {
         <div className={styles.heroCopy}>
           <p className={styles.brand}>ClubRegistry live on Base mainnet</p>
           <h1 className={`${styles.clubName} ${styles.heroTitle}`}>
-            Buy a real share together.{" "}
-            <span className={styles.heroAccent}>Hold your own piece of it.</span>
+            Invest as a group.{" "}
+            <span className={styles.heroAccent}>Nobody holds the money.</span>
           </h1>
           <p className={styles.heroLede}>
-            A club is any group — friends, a team, a community. The club votes on what to buy.
-            Each member buys from their own wallet, and the shares stay there. First Share
-            never holds anyone&rsquo;s money, and the contract has no way to.
+            A club is any group — friends, a team, a community. It proposes, commits the
+            case in writing and votes, all on chain. Then every member executes from their
+            own wallet into their own wallet. There is no pot, no organiser holding it, and
+            no treasury to trust: the contract has no way to receive a token at all.
           </p>
         </div>
         {/* Three plates in perspective: one share, divided, each part held by

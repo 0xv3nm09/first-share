@@ -50,21 +50,21 @@ export function Problem() {
       <h2 className={styles.sectionTitle}>The problem</h2>
       <div className={styles.twoUp}>
         <article className={styles.card}>
-          <h3 className={styles.cardTitle}>One share costs more than most people can risk</h3>
+          <h3 className={styles.cardTitle}>Tokenisation solved the price. It did not solve the trust.</h3>
           <p className={styles.cardBody}>
-            A single share of the company someone actually wants to own can cost a week&rsquo;s
-            pay. The usual answer is to save until you can afford a whole one, which means
-            most people never start — and the people who most need the compounding wait
-            longest for it.
+            A tokenised share is divisible, so anyone can already buy a dollar of one on
+            their own. What nobody has solved is the part that actually stops groups: the
+            moment several people want to act <em>together</em>, somebody has to hold the
+            money while they decide.
           </p>
         </article>
         <article className={styles.card}>
-          <h3 className={styles.cardTitle}>Buying together means trusting someone to hold the money</h3>
+          <h3 className={styles.cardTitle}>Every group fund has a person you have to trust</h3>
           <p className={styles.cardBody}>
-            Pooling solves the price and creates a worse problem: somebody holds the pot.
-            A treasury, a multisig, an admin key — every one of them is a person or a
-            contract you have to trust, and the thing you are trusting them with is money
-            you cannot afford to lose.
+            A treasury, a multisig, an organiser with the spreadsheet. Each one is a
+            custodian, and the thing you are trusting them with is money you cannot afford
+            to lose. That is why most informal investment groups stay informal — and why
+            the ones that don&rsquo;t end badly, end badly in the same way.
           </p>
         </article>
       </div>
@@ -75,8 +75,8 @@ export function Problem() {
 export function WhatItDoes() {
   const items: Array<[string, string, string]> = [
     [
-      "Custody is impossible, not just absent",
-      "ClubRegistry has no payable function, no token transfer, no external call, and no owner or upgrade path. There is nothing to drain and nobody to trust — including us.",
+      "The coordination is on chain; the money never is",
+      "The club votes, commits the brief hash and records the decision — and ClubRegistry has no payable function, no token transfer, no external call and no owner. There is nothing to drain and nobody to trust, us included.",
       "grep -cE '^\\s*function .*payable' → 0",
     ],
     [
@@ -92,7 +92,7 @@ export function WhatItDoes() {
   ];
   return (
     <section>
-      <h2 className={styles.sectionTitle}>What this does that a pooled app can&rsquo;t</h2>
+      <h2 className={styles.sectionTitle}>What this does that a pooled fund can&rsquo;t</h2>
       <div className={styles.threeUp}>
         {items.map(([title, body, proof]) => (
           <article key={title} className={styles.card}>
@@ -136,9 +136,9 @@ export function HowItWorks() {
 
 export function WhoFor() {
   const who: Array<[string, string]> = [
-    ["People buying their first share", "$1 is the minimum. You end up owning a real fraction of a real company, in your own wallet, not a position on someone's ledger."],
-    ["Groups that already pool informally", "A savings circle, a team, a class fund. The coordination moves on chain; the money never does."],
-    ["Anyone who has been asked to trust a treasury", "There is no treasury. The club's holdings are the sum of what its members already hold."],
+    ["Groups that already invest together informally", "A savings circle, a team, a group of friends with a spreadsheet. The deciding moves on chain; the money never does, so nobody has to be the one holding it."],
+    ["Anyone who has been asked to trust a treasury", "There is no treasury. The club's holdings are the sum of what its members already hold in their own wallets, read from chain."],
+    ["People making their first equity decision", "$1 is the minimum, and the brief explains the stock in plain language — with every number in it checked against the fact set before you see it."],
   ];
   return (
     <section>

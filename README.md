@@ -12,12 +12,20 @@
        alt="First Share banner. Headline: a club buys real stocks together — it can never hold your money. Members propose, vote and buy from their own wallets into their own wallets; a club's holdings are the multiplier-true sum of member balances read from chain, never a pooled treasury, because the registry has no way to receive, hold or move a token at all. A panel titled CLUBREGISTRY.SOL — THE WHOLE CUSTODY STORY shows zero payable functions, zero token transfers or external calls, and zero owner, admin or upgrade path, each checkable with a single grep. Beside it, every buy passes one gate with seven named refusals: eligibility, pause (tri-state), reference price, freshness within 26 hours, liquidity, and market reachable. Figures across the bottom: 82 TypeScript tests, 16 Solidity tests, $1 minimum buy, 300 bps slippage cap, and zero dollars ever held." />
 </p>
 
-A single share of a company people actually want to own can cost a week's pay.
-**First Share** lets a group buy one together without anybody having to trust
-anybody. A club is created, members join, someone proposes a stock, members
-vote — and each member who wants in executes their own buy from their own
-wallet. The club's holdings are not a balance we keep. They are computed: the
-multiplier-true sum of the members' own on-chain balances, read fresh from Base.
+Groups invest together all the time — a savings circle, a team, a few friends
+with a spreadsheet — and in every one of them somebody ends up holding the
+money while the group decides. That person is the risk, and it is why most
+informal investment groups stay informal.
+
+**First Share removes that person.** The club proposes, commits its case in
+writing and votes, all on chain. Then each member who wants in executes their
+own buy from their own wallet, and the shares stay there. The club's holdings
+are not a balance we keep: they are the multiplier-true sum of the members'
+own on-chain balances, read fresh from Base.
+
+> Tokenisation already made a share divisible — anyone can buy a dollar of one
+> alone. What it did not make safe is deciding *together*. That is the part
+> this builds.
 
 What makes that safe is not a promise. `ClubRegistry.sol` has **no payable
 function, no token transfer, no external call, and no owner or upgrade path** —

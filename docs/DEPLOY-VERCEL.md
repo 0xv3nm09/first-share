@@ -140,3 +140,47 @@ resumes from there.
 - **Do not deploy live mode before the registry is verified on BaseScan.** A
   reader who cannot read the contract has to take the custody claim on trust,
   which is the one thing this project asks nobody to do.
+
+## 7. The o1 route — the one remaining chance at a real buy
+
+`buys_executed` is 0 because B20 restricts transfers to whitelisted venues
+(finding F8 in [`FEEDBACK.md`](FEEDBACK.md)): SwapRouter02, UniversalRouter and
+a direct pool all revert with empty data, while the quoter simulates the same
+swap successfully.
+
+**o1 is the venue this project was designed around, and it has never been
+tried** — only because no API key was configured. Base's own agent docs publish
+a *pre-configured shared* bearer token for o1.exchange and state that
+"authentication is pre-configured — no setup needed":
+
+<https://docs.base.org/agents/plugins/native/o1-exchange>
+
+`src/core/route-builder.ts` already speaks that exact API — `POST
+https://api.o1.exchange/api/v2/order`, `networkId`, `signerAddress`, bearer
+auth — so this is configuration, not code.
+
+**Test it before spending anything.** Building an order returns *unsigned*
+transactions; nothing moves until they are signed. From a terminal with
+ordinary internet access:
+
+```bash
+curl -s -X POST https://api.o1.exchange/api/v2/order \
+  -H 'content-type: application/json' \
+  -H "authorization: Bearer $O1_API_KEY" \
+  -d '{"networkId":"8453",
+       "signerAddress":"0xFf54BDBE47ddf41F32f130fcF14D98503ea825a6",
+       "tokenAddress":"0xb20000000000000000000078ee7ce2fE4908108C",
+       "uiAmount":"1.00","direction":"buy","slippageBps":100,
+       "mevProtection":true,
+       "quoteTokenAddress":"0x833589fCD6eDb6E08f4c7C32D4f71b54bdA02913"}' | head -c 600
+```
+
+- **A JSON body with a `transactions` array** means o1 will route USDC→NVDAc,
+  and the buy path can run. Set `O1_API_KEY` locally and on Vercel, then buy
+  through the app so the transaction carries the Builder Code.
+- **An error, or a route that reverts when signed**, means o1 is not whitelisted
+  either, and F8 stands as written — which is still a finding worth reporting,
+  just not a buy.
+
+Either way the honest state is already documented, so nothing needs rewriting
+if it fails.
