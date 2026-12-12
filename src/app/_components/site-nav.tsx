@@ -1,9 +1,8 @@
 "use client";
 
 // The navigation, split out as a client component for one reason: a reader
-// needs to know which page they are on. Mandate's console marks the active
-// section and First Share did not, which is the difference between a navbar
-// and a row of links.
+// needs to know which page they are on. Marking the active section is the
+// difference between a navbar and a row of links.
 import Link from "next/link";
 import type { ReactElement } from "react";
 import { usePathname } from "next/navigation";

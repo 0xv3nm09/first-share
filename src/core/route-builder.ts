@@ -12,8 +12,11 @@
 // silently switches venue under a user.
 // Review I2: the Aerodrome ABI matches the deployed IRouter.sol exactly —
 // Route is a STRUCT (`{from, to, stable, factory}`), not parallel arrays.
-// Until this path is exercised against live mainnet liquidity it is UNPROVEN;
-// the stack page says so.
+// What F8 later established: B20 restricts which venues may initiate a transfer,
+// and Aerodrome is not one of them. So this fallback is correct code against an
+// unreachable venue — it cannot be exercised, not merely untested. o1 is the one
+// permitted route and the first mainnet buy went through it. The stack page says
+// so rather than advertising redundancy that does not exist.
 import type { Address } from "viem";
 
 export const SLIPPAGE_DEFAULT_BPS = 100;

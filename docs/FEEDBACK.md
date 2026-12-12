@@ -140,26 +140,35 @@ The probes that established it are listed in
 
 ---
 
-### F9 · The o1 order is quoted in ETH, and the field that says so is easy to miss — S1
+### F9 · `uiAmount` is denominated in the quote token, and the default is not dollars — S1
 
-**Expected:** an order body carrying `uiAmount` against a stock token reads as
-"buy this much stock", the way every quote in the project is denominated.
-**Actual:** the swap is quoted in the **quote token**, which for this route is
-ETH. The first order we built asked for `uiAmount: 1` and came back as a
-purchase of **one ETH** of NVDAc — three to four thousand dollars — not one
-share. Re-quoted at `0.0006` ETH it priced at roughly two dollars, which is what
-we intended.
+**Expected:** `uiAmount` on a buy order means "this much of the thing I am
+buying", or failing that, this many dollars.
+**Actual:** it means **this much of `quoteTokenAddress`** — and when that field
+is omitted the default is ETH, not USD. Our first hand-built order left it out
+and asked for `uiAmount: 1`, which priced as **one ETH** of NVDAc, three to four
+thousand dollars, rather than one share or one dollar. Re-quoted at `0.0006` ETH
+it came to about two dollars, which is what we meant.
 
 **Why it is dangerous rather than merely confusing.** The request is accepted,
 the quote returns, and the unsigned transactions are well-formed. Nothing fails.
 The only signal that the number means something other than what you assumed is
-the magnitude of the result — and if the wallet happens to hold enough, a
-signature spends it.
+the magnitude of the result — and if the wallet holds enough, a signature spends
+it.
 
-**Suggestion.** Name the unit in the field (`uiAmountQuoteToken`), or return the
-resolved both-sides amounts in the quote response so an integrator can assert
-against the side they meant before signing. A denomination that can only be
-inferred from `quoteTokenAddress` is a denomination that will be inferred wrong.
+**What it means for this codebase.** `src/core/route-builder.ts` sends
+`quoteTokenAddress: USDC_BASE` explicitly, so its `uiAmount` genuinely is
+dollars and the in-app path is correct by construction rather than by luck. The
+gap is that the in-app path has not been exercised end to end against o1: the
+buy on record was hand-built and ETH-quoted. A USDC-quoted order for a B20 token
+may route differently, and until a club buy runs through the app we are claiming
+the venue is proven, not the button. Both statements are on `/stack`.
+
+**Suggestion.** Make the field self-describing (`uiAmountQuoteToken`), or return
+the resolved both-sides amounts in the quote response so an integrator can assert
+against the side they meant before signing. A denomination inferable only from a
+second, optional field is a denomination that will be inferred wrong — and
+defaulting that field to ETH makes the failure expensive.
 
 ### F10 · o1's suggested gas cap sat below the prevailing Base fee — S2
 
@@ -212,8 +221,9 @@ server-side.
 We had parallel arrays. The real `IRouter.sol` takes
 `Route{from,to,stable,factory}` structs. The fallback would have reverted the
 first time it was needed — which is the worst possible time for a fallback to
-fail. Fixed against the real interface; still unproven against live liquidity,
-and said so everywhere.
+fail. Fixed against the real interface — and then F8 showed the venue would have
+refused it regardless, so this fallback is correct code that can never run. Both
+facts are stated rather than the comfortable half.
 
 ### D6 · The demo replay aged against the wall clock — S2
 

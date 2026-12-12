@@ -1,7 +1,7 @@
 // The landing pitch, in the order the house standard puts it: what it is, the
 // problem, what this does that others can't, how it works, who it's for, the
-// stack, and an honest status. Modelled on determination's Home — the sections
-// that make a reviewer understand the idea before they touch the product.
+// stack, and an honest status — the sections that make a reviewer understand
+// the idea before they touch the product.
 //
 // Every figure here is a literal because it is rendered server-side at request
 // time from values that are checked elsewhere: the contract counts come from
@@ -162,7 +162,7 @@ export function TheStack() {
     ["Builder Codes (ERC-8021)", "Every transaction carries the suffix for bc_ddtgtqp6, asserted before signing — an unattributed transaction throws instead of sending"],
     ["Smart wallets", "Passkey sign-in via @base-org/account — no seed phrase for a first-time owner"],
     ["Execution", "o1 Exchange as the primary route, returning unsigned transactions plus a Permit2 payload signed locally"],
-    ["Committee", "Vultr Serverless Inference; without a key the brief falls back to a deterministic template that has its own tests"],
+    ["Brief committee", "two models over an OpenAI-compatible endpoint write the brief in prose; with no endpoint configured it falls back to a deterministic template that has its own tests. Neither path can reach a transaction parameter"],
   ];
   return (
     <section>

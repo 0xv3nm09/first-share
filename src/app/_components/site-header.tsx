@@ -27,8 +27,8 @@ export function SiteHeader() {
           </svg>
           <span className={styles.wordmark}>First Share</span>
         </Link>
-        {/* The tagline rides with the wordmark, as in Mandate's header: a
-            reader learns what this is before they learn where to click. */}
+        {/* The tagline rides with the wordmark: a reader learns what this is
+            before they learn where to click. */}
         <span className={styles.tagline}>one share, split many ways</span>
 
         <SiteNav />

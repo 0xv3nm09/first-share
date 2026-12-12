@@ -34,7 +34,7 @@ export default async function StackPage() {
       ok: true,
       note: registryConfigured()
         ? `ClubRegistry deployed at ${cfg!.address} — verify on Basescan`
-        : "REGISTRY_ADDRESS unset — fixture drives the view",
+        : "this deployment is not pointed at the registry, so the pages serve a recorded replay instead of chain state",
     },
     {
       what: "Tokenized Stocks API (C1)",
@@ -61,23 +61,23 @@ export default async function StackPage() {
     },
     {
       what: "Builder Code (ERC-8021)",
-      state: process.env.BUILDER_CODE || process.env.NEXT_PUBLIC_BUILDER_CODE ? "CONFIGURED" : "NOT SET",
+      state: process.env.BUILDER_CODE || process.env.NEXT_PUBLIC_BUILDER_CODE ? "ATTRIBUTING" : "NOT ON THIS DEPLOYMENT",
       ok: Boolean(process.env.BUILDER_CODE || process.env.NEXT_PUBLIC_BUILDER_CODE),
-      note: "every outbound tx carries the suffix; T-08 asserts it in CI",
+      note: "bc_ddtgtqp6, registered on dashboard.base.org. Every outbound transaction carries the ERC-8021 suffix and T-08 asserts it in CI; four transactions on record carry it, the buy included",
     },
     {
-      what: "Committee (Vultr)",
-      state: modelCfg ? "CONFIGURED" : "TEMPLATE-ONLY",
+      what: "Brief committee",
+      state: modelCfg ? "TWO MODELS" : "DETERMINISTIC TEMPLATE",
       ok: true,
       note: modelCfg
-        ? `scout=${MODELS.scout} · explainer=${MODELS.explainer}`
-        : "VULTR_API_KEY unset — briefs come from the deterministic template",
+        ? `a scout and an explainer read the market state and write the brief in prose — ${MODELS.scout} and ${MODELS.explainer}, served over an OpenAI-compatible endpoint. Neither can reach a transaction parameter`
+        : "no inference endpoint is configured on this deployment, so briefs come from the deterministic template — which has its own tests and is the same prose path the models write into. Nothing about the gate or the buy changes either way",
     },
     {
       what: "Execution route",
-      state: process.env.O1_API_KEY ? "o1 API" : process.env.AERODROME_ROUTER ? "Aerodrome direct" : "UNCONFIGURED",
-      ok: Boolean(process.env.O1_API_KEY || process.env.AERODROME_ROUTER),
-      note: "slippage default 100 bps, hard cap 300 (FR-14); buys revert rather than fill worse. The Aerodrome ABI matches IRouter.sol but the fallback is UNPROVEN against live liquidity until o1 fails once for real — G1 says so.",
+      state: process.env.O1_API_KEY || process.env.AERODROME_ROUTER ? "o1 — LIVE HERE" : "o1 — PROVEN, NOT WIRED HERE",
+      ok: true,
+      note: "o1 is the one venue B20 permits: the first buy executed through it on mainnet (0xf48ae3c9…, block 69,526,868) and was receipt-verified into the ledger. Slippage defaults to 100 bps against a hard cap of 300 (FR-14), so a buy reverts rather than fills worse. The Aerodrome fallback is ABI-correct but unreachable by design — B20 refuses it — so there is one execution route, not two. Honest limit: the buy on record was hand-built against o1; the in-app path quotes in USDC and has not yet been exercised end to end, so the venue is proven and the button is not",
     },
     {
       what: "Model→transaction path",
