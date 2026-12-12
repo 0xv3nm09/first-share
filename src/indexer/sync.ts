@@ -73,20 +73,116 @@ export function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
   return inflight;
 }
 
-async function runSync(cfg: RegistryConfig): Promise<SyncResult> {
-  if (lastRun && Date.now() - lastRun.at < RESYNC_AFTER_MS) return lastRun.result;
-  const db = getDb();
-  const client = createPublicClient({ chain: base, transport: fallback([
+/**
+ * Read the registry's CURRENT state directly, instead of deriving it from a
+ * scan of history.
+ *
+ * This exists because the log scan cannot win the race it was in. Base is
+ * producing blocks far faster than one every two seconds — between the deploy
+ * at 69147077 and club 1 at ~69369209, roughly fifteen hours of wall clock,
+ * the chain advanced ~222,000 blocks: about a quarter of a second per block,
+ * on the order of 360,000 blocks a day. At a 100-block window that is ~3,600
+ * requests for a single day of chain. With a per-invocation budget of 450
+ * windows a cold instance covers 45,000 blocks — roughly three hours — and on
+ * an ephemeral filesystem every cold start begins again at the deploy block.
+ * It therefore could never reach club 1, which is exactly what production
+ * showed: two clubs on chain, one in /api/clubs, the newer one invisible.
+ *
+ * The registry keeps its state in storage and exposes it: clubCount, getClub,
+ * proposalCount, getProposal. Reading that is O(clubs + proposals) calls —
+ * six, today — and it is current however far behind the scan is. So current
+ * state now comes from state, and the event scan is demoted to what only it
+ * can provide: per-member join records and timestamps.
+ */
+/** One place that builds the RPC client, so its exact type can be named. */
+function registryClient(cfg: RegistryConfig) {
+  return createPublicClient({
+    chain: base,
+    transport: fallback([
     http(cfg.rpcUrl),
     http('https://base-pokt.nodies.app'), // keyless, allows 100-block getLogs
     http('https://base.drpc.org'),
-  ]) });
+    ]),
+  });
+}
+type RegistryClient = ReturnType<typeof registryClient>;
+
+async function reconcileFromState(
+  client: RegistryClient,
+  cfg: RegistryConfig,
+  db: ReturnType<typeof getDb>,
+): Promise<{ clubs: number; proposals: number }> {
+  const clubCount = Number(
+    await client.readContract({ address: cfg.address, abi: CLUB_REGISTRY_ABI, functionName: "clubCount" }),
+  );
+  for (let id = 0; id < clubCount; id++) {
+    const c = await client.readContract({
+      address: cfg.address,
+      abi: CLUB_REGISTRY_ABI,
+      functionName: "getClub",
+      args: [BigInt(id)],
+    });
+    const createdAt = Number(c.createdAt);
+    upsertClub(db, {
+      id,
+      name: c.name,
+      lang: c.lang || "en",
+      creator: c.creator,
+      createdAt,
+      memberCount: Number(c.memberCount),
+    });
+    // The creator is always a member; the event scan fills in the others.
+    upsertMember(db, id, c.creator, createdAt);
+  }
+
+  const proposalCount = Number(
+    await client.readContract({ address: cfg.address, abi: CLUB_REGISTRY_ABI, functionName: "proposalCount" }),
+  );
+  for (let id = 0; id < proposalCount; id++) {
+    const pr = await client.readContract({
+      address: cfg.address,
+      abi: CLUB_REGISTRY_ABI,
+      functionName: "getProposal",
+      args: [BigInt(id)],
+    });
+    upsertProposal(db, {
+      id,
+      clubId: Number(pr.clubId),
+      token: pr.token,
+      briefHash: pr.briefHash,
+      proposer: pr.proposer,
+      closesAt: Number(pr.closesAt),
+      voteCount: Number(pr.voteCount),
+    });
+  }
+  return { clubs: clubCount, proposals: proposalCount };
+}
+
+async function runSync(cfg: RegistryConfig): Promise<SyncResult> {
+  if (lastRun && Date.now() - lastRun.at < RESYNC_AFTER_MS) return lastRun.result;
+  const db = getDb();
+  const client = registryClient(cfg);
+
+  // Current state first: cheap, authoritative, and independent of how far the
+  // log scan has got. If the scan below fails or runs out of budget, the club
+  // list is still correct.
+  let stateClubs = 0;
+  let stateProposals = 0;
+  try {
+    const st = await reconcileFromState(client, cfg, db);
+    stateClubs = st.clubs;
+    stateProposals = st.proposals;
+  } catch {
+    /* fall through to the event scan; it is the older, slower path */
+  }
 
   const lastSynced = getMeta(db, "lastSyncedBlock");
   const fromBlock = lastSynced ? BigInt(lastSynced) + 1n : cfg.fromBlock;
   const toBlock = await client.getBlockNumber();
   if (toBlock < fromBlock) {
-    return { fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), clubs: 0, joins: 0, proposals: 0, votes: 0, caughtUp: true, behindBlocks: 0 };
+    const r: SyncResult = { fromBlock: fromBlock.toString(), toBlock: toBlock.toString(), clubs: stateClubs, joins: 0, proposals: stateProposals, votes: 0, caughtUp: true, behindBlocks: 0 };
+    lastRun = { at: Date.now(), result: r };
+    return r;
   }
 
   // Chunked log fetch — free public RPCs cap getLogs ranges (drpc: 100 blocks)
@@ -202,9 +298,11 @@ async function runSync(cfg: RegistryConfig): Promise<SyncResult> {
   const result: SyncResult = {
     fromBlock: fromBlock.toString(),
     toBlock: effectiveTo.toString(),
-    clubs,
+    // Report what the read model actually holds, which is the state read, not
+    // only what this window of logs happened to contain.
+    clubs: Math.max(clubs, stateClubs),
     joins,
-    proposals,
+    proposals: Math.max(proposals, stateProposals),
     votes,
     caughtUp: effectiveTo >= toBlock,
     behindBlocks: Number(toBlock - effectiveTo),

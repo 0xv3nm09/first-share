@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-11T21:16:50.063Z",
+  "generated_at": "2026-12-12T08:39:34.621Z",
   "proves": "The TypeScript suite was executed, in full, at generated_at, with this outcome. Every test is hermetic: the upstream market API and the on-chain pause read are stubbed, so this result does not depend on network conditions or on the day it ran.",
   "command": "npx vitest run",
   "all_ok": true,
@@ -7,7 +7,7 @@
   "failed": 0,
   "total": 82,
   "suites": 32,
-  "duration_s": 2.63,
+  "duration_s": 2.62,
   "node": "v22.23.5",
   "files": [
     {
