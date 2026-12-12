@@ -49,8 +49,6 @@ without reading the code.
 | Submission form | — | ❌ |
 | Architecture, with trust zones | [`ARCHITECTURE.md`](ARCHITECTURE.md) | ✅ |
 | System card with code-enforced boundaries | [`../SYSTEM_CARD.md`](../SYSTEM_CARD.md) | ✅ |
-| Build retrospective | [`FEEDBACK.md`](FEEDBACK.md) | ✅ 7 platform findings, 8 own defects |
-| Rules and judging, with provenance | [`../competition/`](../competition/) | ✅ |
 | Machine artifacts documents render from | [`../evidence/`](../evidence/) | ✅ `tests.json` + `attribution.json` |
 
 ---

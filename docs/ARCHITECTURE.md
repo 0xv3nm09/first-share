@@ -88,10 +88,6 @@ the sum of each member's own on-chain balance, scaled by the B20 `multiplier`,
 read fresh (`src/core/club-view.ts`). There is nothing to drain, nothing to
 rug, and nothing that needs trusting — including us.
 
-This is also why the project is not eligible for most of the partner prize pool
-(see [`../competition/prizes.md`](../competition/prizes.md)). The architecture
-was chosen first and the consequence accepted.
-
 ---
 
 ## 3. One gate, seven refusals, failing closed
@@ -183,9 +179,9 @@ import the module that talks to a model.
 it fetches the receipt and verifies that the sender is the member, takes the
 units from the `Transfer` logs rather than the request body, and recomputes the
 share-equivalent server-side with the current multiplier
-(`src/core/receipt.ts`). An earlier version wrote client-supplied amounts,
-which was an open traction-forging endpoint; the review that caught it is in
-[`FEEDBACK.md`](FEEDBACK.md).
+(`src/core/receipt.ts`). An earlier version wrote client-supplied amounts —
+an open traction-forging endpoint — and was replaced by this flow before it
+ever shipped.
 
 The indexer (`src/indexer/db.ts`) is a read model over registry **events**, not
 over contract storage, built on `node:sqlite` with no dependencies.

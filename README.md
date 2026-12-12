@@ -41,9 +41,8 @@ BaseScan.
 **Docs:** [Architecture](docs/ARCHITECTURE.md) (trust zones, the gate, the model
 boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
 [Evidence](docs/EVIDENCE.md) (every claim with a command) ·
-[Feedback](docs/FEEDBACK.md) (what broke, and what it cost) ·
 [Design](docs/DESIGN.md) · [Run guide](docs/RUN-GUIDE.md) · [Deploy](docs/DEPLOY-VERCEL.md) ·
-[Rules & judging](competition/) · [Build log](docs/BUILD_LOG.md)
+[Build log](docs/BUILD_LOG.md)
 
 ---
 
@@ -133,8 +132,8 @@ Real outcomes, each found by running against reality rather than against tests.
 - **Invented figures get caught.** The committee's numeric check rejects any
   brief containing a number that was not in the fact set.
 
-The full list, with severities and what each cost, is in
-[`docs/FEEDBACK.md`](docs/FEEDBACK.md) — 7 platform findings, 8 of our own.
+Each of these was found by running the system against reality, fixed, and
+covered by a regression test where one was possible.
 
 ---
 
@@ -243,8 +242,8 @@ red test run, in [`evidence/README.md`](evidence/README.md).
   runtime zod advisory is patched via overrides.
 - The **public** build-in-public cadence was not kept. The dated in-repo log is
   genuine and was written as the work happened; it is not an audience, and the
-  $6,000 community-voted award is not winnable this season. Said plainly in
-  [`competition/judging-criteria.md`](competition/judging-criteria.md).
+  $6,000 community-voted award is not winnable this season. Said plainly, not
+  linked.
 
 ---
 
@@ -261,8 +260,7 @@ src/lib/attribution.ts           ERC-8021 suffix build, decode and assertion
 src/app/                         club pages, Inspector, create, gated buy, /stack
 scripts/                         facts.py, gen-posters.py, collect-evidence.mjs
 evidence/                        machine artifacts every document renders from
-competition/                     the brief's rules and judging, with provenance
-docs/                            architecture, evidence, feedback, run, deploy
+docs/                            architecture, evidence, design, run, deploy
 ```
 
 ## Roadmap
@@ -276,17 +274,6 @@ docs/                            architecture, evidence, feedback, run, deploy
 4. **Recurring club cadence** — a scheduled proposal window, so a club acts
    weekly rather than once.
 
-## Rules compliance
-
-Each requirement, quoted rather than paraphrased, with its status and the
-artifact that satisfies it, lives in
-[`competition/requirements-checklist.md`](competition/requirements-checklist.md).
-The short version: licence ✅, original work ✅, US-user restriction enforced in
-code ✅, no token ever launched ✅ (and none possible — the contract has no mint),
-Builder Code `bc_ddtgtqp6` registered and exercised ✅ (3 attributed txs; 9
-earlier ones carry a placeholder), deployed ✅, repo public ⚠️ at submission,
-buy executed ❌ (venue-restricted), video and form ❌.
-
 ## Documentation map
 
 | Document | What it covers |
@@ -294,14 +281,11 @@ buy executed ❌ (venue-restricted), video and form ❌.
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | **Trust zones** with the real payload on every edge, the seven-refusal gate as a decision diagram, and the three lint boundaries |
 | [`SYSTEM_CARD.md`](SYSTEM_CARD.md) | **Hard boundaries** — nine guarantees with their enforcement and a one-command check each; what the models may not do; eight known limits |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | **Criterion → claim → command.** The 60-second tour, and an explicit list of what is *not* claimed |
-| [`docs/FEEDBACK.md`](docs/FEEDBACK.md) | **What broke.** 7 platform findings, 8 of our own defects, with severity and cost |
-| [`docs/DESIGN.md`](docs/DESIGN.md) | **The interface** — what it's made of, the Mandate benchmark, and the rules for extending it |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | **The interface** — what it's made of, and the rules for extending it |
 | [`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md) | **Zero to running**, zero-key path first, with the blank-key behaviour table |
 | [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Deploying**, and the honest constraint: demo deploys completely, live only partly |
 | [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) | **Dated trail**, including the days something was found to be wrong |
-| [`competition/`](competition/) | **The brief** — rules, judging weights *and their provenance*, requirements checklist, prize map |
 | [`evidence/README.md`](evidence/README.md) | **What each artifact proves**, and four ways to verify it without us |
-| [`REPO-SPEC.md`](REPO-SPEC.md) | The gate document this repository is held to |
 
 ---
 

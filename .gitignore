@@ -57,3 +57,5 @@ hissa-indexer.db
 # python bytecode from scripts/
 __pycache__/
 *.pyc
+
+firstshare-indexer.db
