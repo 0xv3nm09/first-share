@@ -5,8 +5,8 @@
   "env": {
     "INDEXER_DB": "/tmp/firstshare-indexer.db",
     "INDEXER_WINDOW": "100",
-    "INDEXER_SYNC_DELAY_MS": "60",
-    "INDEXER_MAX_WINDOWS": "120"
+    "INDEXER_SYNC_DELAY_MS": "300",
+    "INDEXER_MAX_WINDOWS": "200"
   },
   "functions": {
     "src/app/api/clubs/route.ts": {
