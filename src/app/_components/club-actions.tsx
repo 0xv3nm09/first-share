@@ -92,10 +92,10 @@ export function ClubActions({
     return (
       <div className={styles.buyPanel}>
         <button className="btn btn--secondary" disabled aria-disabled>
-          {"Registry not deployed yet"}
+          {"Not connected to the registry"}
         </button>
         <span className="btn__reason">
-          {"Demo mode: once ClubRegistry is deployed on Base, these become real attributed transactions."}
+          {"ClubRegistry is live on Base mainnet, but this deployment is not pointed at it — so these actions would not produce real attributed transactions."}
         </span>
       </div>
     );

@@ -7,7 +7,7 @@ choosing, because the difference is a real platform constraint, not a setting.
 
 ## 1. Which deployment you want
 
-| | **Demo** | **Live** |
+| | **Replay** | **Live** |
 | --- | --- | --- |
 | Env vars needed | **none** | registry address, builder code, keys |
 | What a visitor sees | real mainnet data captured 22 Nov, dated to its capture | live clubs and holdings read from chain |
@@ -19,13 +19,13 @@ The app chooses between them by itself: `isDemoMode()` is true whenever
 `REGISTRY_ADDRESS` is unset (`src/core/club-view.ts`). There is no flag to
 remember and no way to half-configure it.
 
-**Deploy the demo first.** It costs nothing, needs no secrets, and gives a cold
+**Deploy the replay first.** It costs nothing, needs no secrets, and gives a cold
 reader the whole product — the Inspector, the gate refusing in writing, the
 `/stack` page — on a public URL.
 
 ---
 
-## 2. Demo deployment
+## 2. Replay deployment
 
 ```bash
 npm i -g vercel
@@ -34,14 +34,14 @@ vercel --prod            # accept the detected Next.js settings; add no env vars
 ```
 
 That is the entire procedure. `vercel.json` sets `INDEXER_DB` to a `/tmp` path
-so nothing attempts to write into the read-only bundle, and demo mode never
+so nothing attempts to write into the read-only bundle, and replay mode never
 touches the database anyway.
 
 Check afterwards:
 
 | Page | Expected |
 | --- | --- |
-| `/club/demo-dollar-club` | holdings render with no wallet; a line states the capture moment |
+| `/club/replay-dollar-club` | holdings render with no wallet; a line states the capture moment |
 | Inspector (`⌃` on a holding) | three tabs — Calls, Derivation, Proof |
 | the buy panel | **disabled, with a written reason.** The replay was captured on a Sunday, so the gate refuses `STALE_FEED`. This is the product working |
 | `/stack` | every layer's status, including what is degraded and why |

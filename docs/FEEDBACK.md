@@ -225,7 +225,7 @@ fail. Fixed against the real interface — and then F8 showed the venue would ha
 refused it regardless, so this fallback is correct code that can never run. Both
 facts are stated rather than the comfortable half.
 
-### D6 · The demo replay aged against the wall clock — S2
+### D6 · The recorded replay aged against the wall clock — S2
 
 A replay captured on Sunday 22 Nov told a visitor on Wednesday 25 Nov that the
 market was closed for the weekend and the price was 113 hours old. Both
@@ -274,7 +274,7 @@ weeks ago and forgot.
   own code alongside yours.
 - **The tokenized-stocks API needs no key.** Being able to read the entire
   universe with a plain `GET` removed a whole class of setup friction and made
-  the zero-key demo path possible.
+  the zero-key replay path possible.
 - **Lint rules as architecture.** `no-restricted-imports` turned "the model must
   not be able to cause a transaction" from a promise into a build failure. It
   cost twenty minutes and it is the single most load-bearing thing in the repo.

@@ -1,5 +1,5 @@
 // Site header — on every page, because every page except the landing one was
-// a dead end. A judge is told to open /club/demo-dollar-club and then, four
+// a dead end. A judge is told to open /club/replay-dollar-club and then, four
 // steps later, to open /stack; until now there was no link between them.
 //
 // It also carries the one piece of state a reader needs before trusting
@@ -42,7 +42,7 @@ export function SiteHeader() {
           }
         >
           <span className={styles.dot} aria-hidden="true" />
-          {demo ? "Demo replay" : "Base mainnet · live"}
+          {demo ? "Recorded replay" : "Base mainnet · live"}
         </span>
       </div>
     </header>

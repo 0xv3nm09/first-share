@@ -44,7 +44,7 @@ without reading the code.
 | Open-source licence at root | [`../LICENSE`](../LICENSE) — MIT | ✅ |
 | Zero-key path a judge can run cold | `npm install && npm run start` | ✅ |
 | Deployed contract, verified | [`../contracts/deployments/base-mainnet.json`](../contracts/deployments/base-mainnet.json) | ✅ [`0x69920F147E4b6DAe1694fD278854B89C70500d34`](https://basescan.org/address/0x69920F147E4b6DAe1694fD278854B89C70500d34) |
-| Live demo URL | — | ❌ |
+| Live URL | https://first-share.vercel.app | ✅ |
 | Demo video + X post tagging @buildonbase | — | ❌ |
 | Submission form | — | ❌ |
 | Architecture, with trust zones | [`ARCHITECTURE.md`](ARCHITECTURE.md) | ✅ |
@@ -61,7 +61,7 @@ For a reviewer with one minute. Works with no wallet, no account and no keys.
 git clone <repo> && cd first-share && npm install && npm run start
 ```
 
-1. **Open `/club/demo-dollar-club`.** Holdings render cold — no wallet, no
+1. **Open `/club/replay-dollar-club`.** Holdings render cold — no wallet, no
    sign-in. This is a replay of real mainnet data captured Sun 22 Nov 09:00 UTC,
    and the page says so, dated to its capture rather than to your clock.
 2. **Tap `⌃` on any holding.** The Inspector opens on three tabs: *Calls* (the

@@ -30,7 +30,7 @@ export default async function StackPage() {
   const rows: Row[] = [
     {
       what: "Mode",
-      state: isDemoMode() ? "DEMO REPLAY" : "LIVE",
+      state: isDemoMode() ? "RECORDED REPLAY" : "LIVE",
       ok: true,
       note: registryConfigured()
         ? `ClubRegistry deployed at ${cfg!.address} — verify on Basescan`

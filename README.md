@@ -133,7 +133,7 @@ Real outcomes, each found by running against reality rather than against tests.
   contracts — the real surface is `pausedFeatures()`. The gate was working
   perfectly and the product was entirely non-functional. Tests passed
   throughout; they stubbed the read.
-- **The demo replay aged against the wall clock.** On Wednesday 25 Nov, with
+- **The recorded replay aged against the wall clock.** On Wednesday 25 Nov, with
   the market open, the landing page claimed "closed for the weekend, 113 hours
   old" — true of the capture, false of the moment. Replays now render as of
   `replayAt`, pinned by a test.
@@ -160,13 +160,13 @@ npm run dev          # http://localhost:3000
 
 Every key in `.env.example` is optional — copy it to `.env.local` if you want
 to set any, or skip it entirely. (For a production build instead of dev:
-`npm run build && npm run start`.) With no keys set, the app runs the demo
+`npm run build && npm run start`.) With no keys set, the app runs the recorded replay
 replay: real mainnet data captured Sun 22 Nov 09:00 UTC, dated to its capture
 rather than to your clock.
 
 ### For judges — the 60-second tour
 
-1. **Open `/club/demo-dollar-club`.** Holdings render cold, with no wallet.
+1. **Open `/club/replay-dollar-club`.** Holdings render cold, with no wallet.
 2. **Tap `⌃` on any holding** → the Inspector: *Calls* (the exact API and RPC
    calls behind the number), *Derivation* (units × multiplier ÷ 10^decimals,
    step by step), *Proof* (token contract, NAV feed, freshness bound).
@@ -183,7 +183,7 @@ grep -cE '^\s*function .*payable' contracts/src/ClubRegistry.sol   # → 0
 
 That zero is the whole custody story.
 
-The demo club's buy panel is disabled on purpose. The replay it renders was
+The replay club's buy panel is disabled on purpose. The replay it renders was
 captured on a Sunday, so the gate refuses — and names which of the seven
 conditions stopped it, with the figure that caused it: the last official price
 was 33 hours old against a 26-hour bound, and buying reopens Monday. Open
@@ -302,7 +302,7 @@ docs/                            architecture, evidence, design, run, deploy
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | **Criterion → claim → command.** The 60-second tour, and an explicit list of what is *not* claimed |
 | [`docs/DESIGN.md`](docs/DESIGN.md) | **The interface** — what it's made of, and the rules for extending it |
 | [`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md) | **Zero to running**, zero-key path first, with the blank-key behaviour table |
-| [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Deploying**, and the honest constraint: demo deploys completely, live only partly |
+| [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Deploying**, and the honest constraint: the replay deploys completely, live only partly |
 | [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) | **Dated trail**, including the days something was found to be wrong |
 | [`evidence/README.md`](evidence/README.md) | **What each artifact proves**, and four ways to verify it without us |
 

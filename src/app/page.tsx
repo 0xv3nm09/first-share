@@ -2,7 +2,7 @@
 // the visitor lands (workbook §6: the landing page opens into the club, not a sign-up).
 import Link from "next/link";
 import type { ClubView } from "@/core/types";
-import fixture from "@/data/fixtures/demo-club.json";
+import fixture from "@/data/fixtures/replay-club.json";
 import { ClubViewCard } from "./_components/club-view-card";
 import { JudgePath } from "./_components/judge-path";
 import { OnchainRecord } from "./_components/onchain-record";
@@ -51,11 +51,11 @@ export default function Home() {
               which is true; letting a fixture number sit unlabelled beside that
               claim would read as live traction we do not have. */}
           <div className={styles.heroPlate}>
-            <span className={styles.heroTicker}>NVDAc · demo replay</span>
+            <span className={styles.heroTicker}>NVDAc · recorded replay</span>
             <span className={styles.heroFigure}>0.03101668</span>
             <span className={styles.heroNote}>
               share-equivalent summed from 14 members&rsquo; own wallets — recorded
-              22 Nov 2026. The live registry holds 2 clubs and no buys yet.
+              22 Nov 2026. The live registry holds 2 clubs and 1 receipt-verified buy.
             </span>
           </div>
         </div>
@@ -65,7 +65,7 @@ export default function Home() {
           Start a club
         </Link>
         <Link className={styles.textLink} href={`/club/${view.club.id}`}>
-          Open the demo club
+          Open the recorded club
         </Link>
       </nav>
 
@@ -95,7 +95,7 @@ export default function Home() {
       <HonestStatus />
 
       <footer className={styles.footer}>
-        Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021). Demo replay of a live
+        Non-custodial · Base mainnet · every club transaction carries our Builder Code (ERC-8021). Recorded replay of a live
         club — real mainnet data recorded 22 Nov 2026.
       </footer>
     </main>

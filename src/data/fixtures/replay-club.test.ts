@@ -3,7 +3,7 @@
 // clock it starts making false claims — on Wed 25 Nov 2026, with the market open,
 // it told visitors the market was "closed for the weekend" with prices "113 hours old".
 import { describe, expect, it } from "vitest";
-import fixture from "./demo-club.json";
+import fixture from "./replay-club.json";
 import { isNavFresh } from "@/core/market-state";
 import type { ClubView } from "@/core/types";
 

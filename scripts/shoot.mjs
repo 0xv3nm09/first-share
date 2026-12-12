@@ -55,7 +55,7 @@ function findChrome() {
 // chunks under a running server.
 const PAGES = [
   ["home", "/", "First Share"],
-  ["club", "/club/demo-dollar-club", "Club holdings"],
+  ["club", "/club/replay-dollar-club", "Club holdings"],
   ["clubs", "/clubs", "First Share"],
   ["create", "/create", "Start a club"],
   ["records", "/records", "Records"],

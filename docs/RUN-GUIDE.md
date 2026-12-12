@@ -19,7 +19,7 @@ cp .env.example .env.local   # already done if .env.local exists
 npm run dev          # http://localhost:3000
 ```
 
-Open **http://localhost:3000**. You land on the demo club with real recorded
+Open **http://localhost:3000**. You land on the replay club with real recorded
 mainnet data — no wallet, no keys, no network calls required for the first screen.
 
 ## 2. What works with blank keys
@@ -34,7 +34,7 @@ mainnet data — no wallet, no keys, no network calls required for the first scr
 ## 3. What to look at
 
 1. **Landing / club page** — holdings render cold, with no wallet. Note the capture
-   timestamp: the demo is a replay of real mainnet data and says so, rather than
+   timestamp: the replay renders real mainnet data and says so, rather than
    pretending to be live.
 2. **The `⌃` on any holding row** — opens the Inspector. Three tabs: the upstream
    calls that produced the number, the arithmetic that derived it, the onchain proof.
@@ -76,7 +76,7 @@ different OS or architecture. `rm -rf node_modules package-lock.json && npm inst
 un-attributed transaction. That refusal is deliberate. Set the key.
 
 **Holdings show `STALE` on a weekday** — correct if the NAV feed is genuinely more
-than 26 hours old. The demo fixture renders as of its capture moment, so it does not
+than 26 hours old. The replay fixture renders as of its capture moment, so it does not
 drift against the wall clock.
 
 **Club actions greyed out** — `REGISTRY_ADDRESS` is unset. Expected before deploy.

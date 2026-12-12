@@ -89,7 +89,7 @@ Stated here so that nobody has to find them.
   venue quote — but it means most of the ticker list is not purchasable.
 - **Weekend refusal is real and will look like a bug.** The US market closes;
   the feed holds its last close; past 26 hours the gate refuses `STALE_FEED`. A
-  judge opening the demo on a Sunday sees a disabled buy panel. That is the
+  judge opening the replay on a Sunday sees a disabled buy panel. That is the
   product working.
 - **Voting is one member, one vote**, with no weighting by contribution and no
   quorum. Simple and attack-visible rather than clever.

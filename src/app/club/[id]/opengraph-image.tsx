@@ -2,7 +2,7 @@
 // File convention: default export renders the image for /club/[id].
 import { ImageResponse } from "next/og";
 import { buildClubView } from "@/core/club-view";
-import fixture from "@/data/fixtures/demo-club.json";
+import fixture from "@/data/fixtures/replay-club.json";
 import type { ClubView } from "@/core/types";
 
 export const dynamic = "force-dynamic";

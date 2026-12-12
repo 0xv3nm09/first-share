@@ -34,7 +34,10 @@ REGISTRY_ADDRESS=0x...   # from the deploy output
 DEPLOY_BLOCK=<block>     # the indexer starts here
 ```
 
-Base Sepolia rehearsal first: `--rpc-url base_sepolia` (rules permit testnet without penalty).
+ClubRegistry is deployed on **Base mainnet** at
+`0x69920F147E4b6DAe1694fD278854B89C70500d34`, block 69147077 — that is the
+deployment every figure in this repo refers to. If you are redeploying your own
+copy, a Base Sepolia rehearsal first (`--rpc-url base_sepolia`) costs nothing.
 
 ## ABI sync
 

@@ -14,7 +14,7 @@ WHAT EACH THING IS
   docs/EVIDENCE.md        criterion → claim → command, nothing taken on trust
   docs/DESIGN.md          the interface system and how to extend it
   docs/RUN-GUIDE.md       zero to running, zero-key path first
-  docs/DEPLOY-VERCEL.md   deploying, and the demo/live platform difference
+  docs/DEPLOY-VERCEL.md   deploying, and the replay/live platform difference
   docs/BUILD_LOG.md       dated trail, written as the work happened
   docs/media/             the banner (README) and the technical poster
   evidence/               machine artifacts — tests.json, attribution.json

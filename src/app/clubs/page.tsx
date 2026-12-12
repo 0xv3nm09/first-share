@@ -27,7 +27,7 @@ export default async function ClubsPage() {
   // In demo mode the leaderboard used to be a sentence apologising for itself.
   // The seeded club is real recorded mainnet data, so show it — labelled.
   const clubs = demo
-    ? [{ id: "demo-dollar-club", name: "The Dollar Club", lang: "en", memberCount: 14, buys: 0 }]
+    ? [{ id: "replay-dollar-club", name: "The Dollar Club", lang: "en", memberCount: 14, buys: 0 }]
     : buildLeaderboard();
   const status = demo ? null : syncStatus();
 
@@ -46,7 +46,7 @@ export default async function ClubsPage() {
             [String(attribution.counts.proposals), "proposals", "brief hash committed"],
             [String(attribution.counts.votes), "votes", "one member, one vote"],
             [String(attribution.counts.attributed_real_code), "attributed txs", String(attribution.builderCode)],
-            [String(attribution.counts.buys_executed), "attributed buys", "venue-restricted"],
+            [String(attribution.counts.buys_executed), "attributed buy", "o1 · receipt verified"],
           ] as Array<[string, string, string]>
         ).map(([v, l, sub]) => (
           <div key={l} className={styles.stat}>
@@ -65,7 +65,7 @@ export default async function ClubsPage() {
             // empty — which is a fact, not a loading state.
             <p className={styles.muted}>
               {demo
-                ? "Demo mode — the leaderboard fills with real clubs once ClubRegistry is configured."
+                ? "Recorded replay — this deployment is not pointed at the live registry. The leaderboard fills with real clubs once it is."
                 : liveError
                   ? `Could not read the registry just now: ${liveError}. Showing what was last indexed.`
                   : "No clubs on the registry yet — create the first one."}
@@ -91,7 +91,10 @@ export default async function ClubsPage() {
                       </Link>
                     </td>
                     <td data-label="Language">{c.lang}</td>
-                    <td className={styles.num} data-label="Members">{c.memberCount}</td>
+                    <td className={styles.num} data-label="Members">
+                      {c.memberCount}
+                      {demo && <span className={styles.note}> (replay)</span>}
+                    </td>
                     <td className={styles.num} data-label="Attributed buys">{c.buys}</td>
                   </tr>
                 ))}

@@ -12,7 +12,7 @@ import { resolveLang } from "@/core/lang";
 import { syncRegistry } from "@/indexer/sync";
 import { getDb } from "@/indexer/db";
 import { MAINNET } from "@/core/mainnet-facts";
-import fixture from "@/data/fixtures/demo-club.json";
+import fixture from "@/data/fixtures/replay-club.json";
 import type { ClubView } from "@/core/types";
 import { registryConfigFromEnv } from "@/core/registry";
 import type { Address } from "viem";
@@ -36,7 +36,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
   const sp = await searchParams;
   const now = new Date();
   const demo = isDemoMode();
-  // demo mode serves the seeded fixture for its string id ("demo-dollar-club");
+  // demo mode serves the seeded fixture for its string id ("replay-dollar-club");
   // live mode requires a numeric club id from the registry
   const clubId = Number(id);
   if (!demo && Number.isInteger(clubId) && clubId >= 0) {
@@ -86,7 +86,7 @@ export default async function ClubPage({ params, searchParams }: Props) {
         <p className={styles.clubMeta} dir="ltr">
           {memberCount} members · {view.holdings.length} holdings · every share sits in a member&apos;s own wallet
         </p>
-        {/* The header already says "Demo replay"; this adds the one thing it cannot: when. */}
+        {/* The header already says "Recorded replay"; this adds the one thing it cannot: when. */}
         {demo && <span className={styles.replayTag}>Real mainnet data, recorded 22 Nov 2026</span>}
       </header>
 

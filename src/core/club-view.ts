@@ -17,7 +17,7 @@ import { readPausedFor, readDecimalsFor } from "./pause";
 import type { ClubView } from "./types";
 import { getDb, getClub, listClubs, listMembers, listProposals, getBrief, type ClubRow } from "@/indexer/db";
 import { registryConfigFromEnv } from "./registry";
-import demoFixture from "@/data/fixtures/demo-club.json";
+import demoFixture from "@/data/fixtures/replay-club.json";
 
 const ERC20_BALANCE_ABI = [
   {

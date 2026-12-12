@@ -36,7 +36,7 @@ DEPLOY_BLOCK=69147077
 `registryConfigFromEnv()` reads the **unprefixed** `REGISTRY_ADDRESS`, and that
 is what `isDemoMode()` keys on; the `NEXT_PUBLIC_` variant is only used
 client-side for the write calls. Setting the public one alone leaves the app
-serving the demo replay, with no error to tell you why.
+serving the recorded replay, with no error to tell you why.
 
 The contract holds no funds by design: no payable function, no token transfer,
 no external call, no owner and no upgrade path. Read the source rather than

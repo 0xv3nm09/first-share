@@ -178,7 +178,7 @@ export function BuyPanel({ symbol, canBuy, blockedReason, registryConfigured, cl
       )}
       {error && <span lang={lang} className="btn__reason">{error}</span>}
       {!registryConfigured && (
-        <span className="btn__reason" dir="ltr">Demo mode — execution unlocks when the registry and route are configured.</span>
+        <span className="btn__reason" dir="ltr">Recorded replay — execution unlocks when this deployment is pointed at the registry and an execution route.</span>
       )}
     </div>
   );
