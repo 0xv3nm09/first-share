@@ -177,7 +177,7 @@ def poster():
     # --- kicker + headline + standfirst ----------------------------------
     y = 172
     p.txt(X, y, "CLUBREGISTRY · B20 TOKENISED STOCKS · ERC-8021",
-          size=18, fill=G, weight=700, font=MONO, ls="1.8")
+          size=20, fill=G, weight=700, font=MONO, ls="1.8")
     p.txt(X, y + 72, "Code decides.", size=58, weight=800, font=DISPLAY, fill=L_INK, ls="-1.4")
     p.txt(X, y + 136, "The model only explains.", size=58, weight=800, font=DISPLAY, fill=G, ls="-1.4")
 
@@ -194,10 +194,10 @@ def poster():
     tiles = [
         (str(F["payable_fns"]), "PAYABLE FNS", "in the registry", G),
         (str(F["stated_refusals"]), "REFUSALS", "each in writing", A),
-        (str(F["rule_count"]), "RULES", "deterministic", B),
+        (str(F["rule_count"]), "RULES", "in code", B),
         (str(F["ts_tests"]), "TS TESTS", "hermetic", G),
         (str(F["attributed_txs"]), "ATTRIBUTED", F["builder_code"] or "", B),
-        (str(F["clubs_live"]), "CLUBS LIVE", f"{F['votes_live']} vote counted", A),
+        (str(F["clubs_live"]), "CLUBS LIVE", f"{F['votes_live']} vote", A),
     ]
     for i, (v, label, sub, col) in enumerate(tiles):
         cx = tx + (i % 3) * (tw + gap)
@@ -205,8 +205,8 @@ def poster():
         p.rect(cx, cy, tw, th, fill=L_CARD, stroke=L_EDGE, sw=1.2, r=10)
         p.rect(cx + 1, cy, tw - 2, 4.5, fill=col, r=2)
         p.txt(cx + 18, cy + 68, v, size=50, weight=800, fill=col, font=DISPLAY, ls="-1.2")
-        p.txt(cx + 18, cy + 100, label, size=15, fill=L_INK, weight=700, font=MONO, ls="0.9")
-        p.txt(cx + 18, cy + 124, sub, size=15, fill=L_MUTED)
+        p.txt(cx + 18, cy + 102, label, size=19, fill=L_INK, weight=700, font=MONO, ls="0.9")
+        p.txt(cx + 18, cy + 128, sub, size=19, fill=L_MUTED)
 
     # --- 01 the pipeline ---------------------------------------------------
     sy = 540
@@ -216,25 +216,25 @@ def poster():
 
     steps = [
         ("COMMITTEE", "Prose, checked", G,
-         ["Models read a fact set", "code built. Every number", "re-checked against it."]),
+         ["Every number re-checked", "against a fact set code built."]),
         ("PROPOSAL", "keccak256 on chain", B,
-         ["briefHash fixed at", "proposal time. Rewriting", "breaks the commitment."]),
+         ["briefHash fixed at proposal", "time. Rewriting breaks it."]),
         ("VOTE", "One member, one vote", B,
-         ["hasVoted mapping,", "7-day window. No", "weighting. No funds move."]),
+         ["7-day window, no weighting.", "No funds move."]),
         ("THE GATE", f"{F['stated_refusals']} ways to say no", A,
-         ["eligibility → pause →", "price → freshness →", "liquidity. Fails closed."]),
+         ["eligibility → pause → price", "→ freshness → liquidity."]),
         ("EXECUTE", "Member's own wallet", G,
-         ["Attribution asserted", "before signing. Receipt", "verified back on chain."]),
+         ["Attribution asserted before", "signing; receipt re-read."]),
     ]
     cw_, cg = 288, 20
     for i, (code, tagline, col, lines) in enumerate(steps):
         cx = X + i * (cw_ + cg)
         cy = sy + 52
-        p.rect(cx, cy, cw_, 196, fill=L_CARD, stroke=col, sw=1.5, r=10)
-        p.txt(cx + 18, cy + 34, code, size=16, fill=col, weight=700, font=MONO, ls="1.1")
-        p.txt(cx + 18, cy + 64, tagline, size=21, fill=L_INK, weight=700)
+        p.rect(cx, cy, cw_, 182, fill=L_CARD, stroke=col, sw=1.5, r=10)
+        p.txt(cx + 18, cy + 36, code, size=19, fill=col, weight=700, font=MONO, ls="1.1")
+        p.txt(cx + 18, cy + 70, tagline, size=23, fill=L_INK, weight=700)
         for j, ln in enumerate(lines):
-            p.txt(cx + 18, cy + 100 + j * 28, ln, size=17, fill=L_BODY)
+            p.txt(cx + 18, cy + 110 + j * 30, ln, size=20, fill=L_BODY)
 
     # --- 02 / 03 / 04 ------------------------------------------------------
     by = 870
@@ -250,11 +250,11 @@ def poster():
     for i, (code, what) in enumerate(refusals):
         ry = by + 56 + i * 76
         p.rect(X, ry, 700, 62, fill=L_CARD, stroke=L_EDGE, sw=1.1, r=8)
-        p.txt(X + 18, ry + 26, code, size=16, fill=A, weight=700, font=MONO)
-        p.txt(X + 18, ry + 50, what, size=17, fill=L_BODY)
+        p.txt(X + 18, ry + 28, code, size=19, fill=A, weight=700, font=MONO)
+        p.txt(X + 18, ry + 56, what, size=20, fill=L_BODY)
     p.txt(X, by + 56 + 4 * 76 + 22,
           "Each renders as a sentence a person can act on, not a code.",
-          size=17, fill=L_MUTED)
+          size=19, fill=L_MUTED)
 
     bx = 780
     p.txt(bx, by, "03", size=26, fill=B, weight=800, font=MONO, ls="0.5")
@@ -269,32 +269,31 @@ def poster():
         p.txt(bx, ry, wt, size=30, fill=B, weight=800, font=DISPLAY)
         p.txt(bx + 86, ry, name, size=22, fill=L_INK, weight=700)
         for j, ln in enumerate(wrap(how, 30)):
-            p.txt(bx + 86, ry + 28 + j * 24, ln, size=17, fill=L_BODY)
+            p.txt(bx + 86, ry + 32 + j * 26, ln, size=20, fill=L_BODY)
 
     cx2 = 1190
     p.txt(cx2, by, "04", size=26, fill=G, weight=800, font=MONO, ls="0.5")
     p.txt(cx2 + 54, by, "Who it's for", size=34, weight=800, font=DISPLAY, fill=L_INK, ls="-0.6")
     p.hair(cx2, by + 22, 370, col=L_EDGE)
-    p.rect(cx2, by + 50, 370, 200, fill="#04120d", r=10)
-    p.txt(cx2 + 20, by + 86, "PRICED OUT OF A WHOLE SHARE", size=15,
+    p.rect(cx2, by + 50, 370, 196, fill="#04120d", r=10)
+    p.txt(cx2 + 20, by + 88, "PRICED OUT OF A WHOLE SHARE", size=18,
           fill=ACCENT, weight=700, font=MONO, ls="1.0")
     for i, ln in enumerate([
         "A single share can cost a",
-        "week's pay. A club of thirty",
-        "buying $1 each holds a real",
-        "position — each member",
-        "holding their own piece.",
+        "week's pay. Thirty people",
+        "buying $1 each hold a real",
+        "position — each their own.",
     ]):
-        p.txt(cx2 + 20, by + 118 + i * 26, ln, size=17, fill="#bcd6c9")
+        p.txt(cx2 + 20, by + 124 + i * 30, ln, size=20, fill="#bcd6c9")
     for i, (a, b2) in enumerate([
         ("Not custody.", "nothing to run off with"),
-        ("Not advice.", "it refuses, never recommends"),
+        ("Not advice.", "refuses, never advises"),
         ("Not US-available.", "B20 is Reg S"),
     ]):
         ry = by + 270 + i * 46
         p.rect(cx2, ry, 370, 38, fill=L_CARD, stroke=L_EDGE, sw=1.1, r=8)
-        p.txt(cx2 + 14, ry + 25, a, size=17, fill=L_INK, weight=700)
-        p.txt(cx2 + 14 + measure(a, 17, 700) + 10, ry + 25, b2, size=17, fill=L_MUTED)
+        p.txt(cx2 + 14, ry + 27, a, size=19, fill=L_INK, weight=700)
+        p.txt(cx2 + 14 + measure(a, 19, 700) + 10, ry + 27, b2, size=19, fill=L_MUTED)
 
     # --- the honest one ----------------------------------------------------
     hy = 1296
@@ -311,8 +310,8 @@ def poster():
     p.hair(X, 1432, CW, col=L_EDGE)
     p.txt(X, 1462, f"ClubRegistry {F['registry']} · block {F['deploy_block']} · "
                    f"builder code {F['builder_code']}",
-          size=16, fill=L_MUTED, font=MONO, ls="0.3")
-    p.txt(1600 - X, 1462, REPO, size=16, fill=L_MUTED, font=MONO, anchor="end", ls="0.3")
+          size=18, fill=L_MUTED, font=MONO, ls="0.3")
+    p.txt(1600 - X, 1462, REPO, size=18, fill=L_MUTED, font=MONO, anchor="end", ls="0.3")
 
     return p.done()
 
