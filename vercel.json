@@ -4,9 +4,9 @@
   "buildCommand": "next build",
   "env": {
     "INDEXER_DB": "/tmp/firstshare-indexer.db",
-    "INDEXER_WINDOW": "10000",
-    "INDEXER_SYNC_DELAY_MS": "0",
-    "INDEXER_MAX_WINDOWS": "40"
+    "INDEXER_WINDOW": "100",
+    "INDEXER_SYNC_DELAY_MS": "120",
+    "INDEXER_MAX_WINDOWS": "450"
   },
   "functions": {
     "src/app/api/clubs/route.ts": {

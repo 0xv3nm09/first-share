@@ -76,7 +76,11 @@ export function syncRegistry(cfg: RegistryConfig): Promise<SyncResult> {
 async function runSync(cfg: RegistryConfig): Promise<SyncResult> {
   if (lastRun && Date.now() - lastRun.at < RESYNC_AFTER_MS) return lastRun.result;
   const db = getDb();
-  const client = createPublicClient({ chain: base, transport: fallback([http(cfg.rpcUrl), http('https://base.drpc.org')]) });
+  const client = createPublicClient({ chain: base, transport: fallback([
+    http(cfg.rpcUrl),
+    http('https://base-pokt.nodies.app'), // keyless, allows 100-block getLogs
+    http('https://base.drpc.org'),
+  ]) });
 
   const lastSynced = getMeta(db, "lastSyncedBlock");
   const fromBlock = lastSynced ? BigInt(lastSynced) + 1n : cfg.fromBlock;

@@ -9,6 +9,8 @@ import { OnchainRecord } from "@/app/_components/onchain-record";
 import { ClubActions } from "@/app/_components/club-actions";
 import { BuyPanel } from "@/app/_components/buy-panel";
 import { resolveLang } from "@/core/lang";
+import { syncRegistry } from "@/indexer/sync";
+import { getDb } from "@/indexer/db";
 import { MAINNET } from "@/core/mainnet-facts";
 import fixture from "@/data/fixtures/demo-club.json";
 import type { ClubView } from "@/core/types";
@@ -51,6 +53,13 @@ export default async function ClubPage({ params, searchParams }: Props) {
   let memberCount = 0;
   let liveError: string | null = null;
   try {
+    // cold serverless instance: the read model is empty until the first sync —
+    // await it ONCE so a judge sees the real club rather than the replay
+    const db = getDb();
+    const known = db.prepare("SELECT COUNT(*) AS n FROM clubs").get() as { n: number };
+    if (!demo && known.n === 0 && registryConfigFromEnv()) {
+      await syncRegistry(registryConfigFromEnv()!).catch(() => {});
+    }
     view = await buildClubView(viewId, now);
     memberCount = view.club.memberCount;
   } catch (err) {

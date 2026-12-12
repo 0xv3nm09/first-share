@@ -11,6 +11,15 @@ export async function GET() {
     return NextResponse.json({ demoMode: true, clubs: [] });
   }
   const cfg = registryConfigFromEnv()!;
-  await syncRegistry(cfg);
+  try {
+    await syncRegistry(cfg);
+  } catch (err) {
+    // dependency-down (workbook §12): serve the read model + say why
+    return NextResponse.json({
+      demoMode: false,
+      clubs: buildLeaderboard(),
+      syncError: err instanceof Error ? err.message.slice(0, 80) : "sync unavailable",
+    });
+  }
   return NextResponse.json({ demoMode: false, clubs: buildLeaderboard() });
 }
