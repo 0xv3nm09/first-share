@@ -10,7 +10,7 @@
  * Usage:  npm run evidence
  */
 import { execFileSync } from "node:child_process";
-import { mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -60,6 +60,11 @@ function run() {
     failed: report.numFailedTests ?? 0,
     total: report.numTotalTests ?? 0,
     suites: report.numTotalTestSuites ?? files.length,
+    // Counted here so the landing page, the posters and this file all read one
+    // number. It used to be typed into the UI by hand and drifted the moment a
+    // test was added. `forge test` cannot run in every environment this script
+    // does, so the count comes from the source rather than from a run.
+    sol_tests: (readFileSync("contracts/test/ClubRegistry.t.sol", "utf8").match(/function test/g) ?? []).length,
     duration_s: Number(((Date.now() - started) / 1000).toFixed(2)),
     node: process.version,
     files,

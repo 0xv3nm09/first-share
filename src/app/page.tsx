@@ -4,6 +4,7 @@ import Link from "next/link";
 import type { ClubView } from "@/core/types";
 import fixture from "@/data/fixtures/demo-club.json";
 import { ClubViewCard } from "./_components/club-view-card";
+import { JudgePath } from "./_components/judge-path";
 import { OnchainRecord } from "./_components/onchain-record";
 import {
   HonestStatus,
@@ -69,6 +70,11 @@ export default function Home() {
       </nav>
 
       <StatStrip clubs={2} proposals={2} votes={1} />
+
+      {/* Placed against the stat strip deliberately: the numbers above are a
+          claim, and the first thing offered after them is the way to check it. */}
+      <JudgePath />
+
       <Problem />
       <WhatItDoes />
       <HowItWorks />

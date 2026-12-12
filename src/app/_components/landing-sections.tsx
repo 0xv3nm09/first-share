@@ -3,12 +3,14 @@
 // stack, and an honest status — the sections that make a reviewer understand
 // the idea before they touch the product.
 //
-// Every figure here is a literal because it is rendered server-side at request
-// time from values that are checked elsewhere: the contract counts come from
-// the live chain state via /api/clubs, the test and rule counts are asserted
-// in CI, and scripts/facts.py re-reads each one from source when rendering the
-// posters. Where a number would go stale silently, it is passed in instead.
+// Figures here are rendered server-side at request time from values checked
+// elsewhere: contract counts come from live chain state via /api/clubs, and
+// scripts/facts.py re-reads each one from source when rendering the posters.
+// The test count is read from evidence/tests.json rather than typed, because
+// typed it drifted — the strip said 98 while the poster said 104, which is
+// exactly the disagreement this project claims to make impossible.
 import Link from "next/link";
+import testRun from "../../../evidence/tests.json";
 import styles from "../page.module.css";
 
 const BASESCAN = "https://basescan.org";
@@ -29,7 +31,11 @@ export function StatStrip({
     [String(votes), "vote counted", "one member, one vote"],
     ["0", "payable functions", "custody is impossible"],
     ["7", "named refusals", "each in plain words"],
-    ["98", "automated tests", "82 TypeScript · 16 Solidity"],
+    [
+      String(testRun.passed + testRun.sol_tests),
+      "automated tests",
+      `${testRun.passed} TypeScript · ${testRun.sol_tests} Solidity`,
+    ],
   ];
   return (
     <section className={styles.statStrip} aria-label="Project status at a glance">

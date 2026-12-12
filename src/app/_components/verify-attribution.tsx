@@ -43,7 +43,7 @@ export function VerifyAttribution({
   attributedCount: number;
 }) {
   return (
-    <section>
+    <section id="verify">
       <h2 className={styles.sectionTitle}>Check the attribution yourself</h2>
       <div className={styles.card}>
         <p className={styles.cardBody}>

@@ -988,3 +988,45 @@ details[open] > .summary::before {
   .command { font-size: 0.78rem; padding-right: var(--sp-4); padding-top: 44px; }
   .copyButton { top: var(--sp-2); right: var(--sp-2); }
 }
+
+/* --- judge path ------------------------------------------------------------
+   Numbered because it genuinely is a sequence: each step is harder to fake than
+   the one before it. The number is the only ornament. */
+.judgePath {
+  list-style: none;
+  margin: var(--sp-4) 0 0;
+  padding: 0;
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.judgeStep {
+  display: grid;
+  grid-template-columns: 2.2rem 1fr;
+  gap: var(--sp-4);
+  align-items: start;
+  padding: var(--sp-4);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.judgeNum {
+  font-family: var(--font-mono);
+  font-size: var(--fs-lg);
+  font-weight: var(--fw-bold);
+  color: var(--green-400);
+  line-height: 1.2;
+}
+
+.judgeDo {
+  margin: 0 0 var(--sp-2);
+  color: var(--text);
+  line-height: var(--lh-body);
+}
+
+.judgeStep .note { margin: 0 0 var(--sp-3); }
+
+@media (max-width: 560px) {
+  .judgeStep { grid-template-columns: 1.6rem 1fr; gap: var(--sp-3); padding: var(--sp-3); }
+}
