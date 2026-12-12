@@ -55,6 +55,7 @@ const PAGES = [
   ["club", "/club/demo-dollar-club", "Club holdings"],
   ["clubs", "/clubs", "First Share"],
   ["create", "/create", "Start a club"],
+  ["records", "/records", "Records"],
   ["stack", "/stack", "System state"],
 ];
 const VIEWPORTS = [

@@ -33,6 +33,16 @@ const LINKS: Array<{ href: string; label: string; icon: ReactElement }> = [
     ),
   },
   {
+    href: "/records",
+    label: "Records",
+    icon: (
+      <svg viewBox="0 0 16 16" aria-hidden="true" className={styles.navIcon}>
+        <path d="M3.4 2.2h7l2.2 2.2v9.4H3.4V2.2Z" />
+        <path d="M10 2.2v2.6h2.6M5.6 8h4.8M5.6 10.8h4.8" />
+      </svg>
+    ),
+  },
+  {
     href: "/stack",
     label: "System state",
     icon: (

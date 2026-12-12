@@ -5,7 +5,7 @@
    ========================================================================== */
 
 .page {
-  max-width: 980px;
+  max-width: 1100px;
   margin: 0 auto;
   padding: var(--sp-6) var(--sp-4) var(--sp-8);
   display: flex;
@@ -762,4 +762,46 @@
   text-transform: uppercase;
   color: var(--green-300);
   margin: 0 0 var(--sp-3);
+}
+
+/* --- Records ---------------------------------------------------------------- */
+
+.detailLine {
+  display: block;
+  margin-top: var(--sp-2);
+  font-size: var(--fs-xs);
+  color: var(--text-subtle);
+}
+
+.summary {
+  cursor: pointer;
+  font-weight: var(--fw-bold);
+  font-size: var(--fs-sm);
+  color: var(--green-300);
+  list-style: none;
+}
+.summary::marker,
+.summary::-webkit-details-marker {
+  display: none;
+}
+.summary::before {
+  content: "▸ ";
+  color: var(--green-400);
+}
+details[open] > .summary::before {
+  content: "▾ ";
+}
+
+.pre {
+  margin: var(--sp-4) 0 0;
+  padding: var(--sp-4);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  line-height: 1.55;
+  color: var(--text-muted);
+  overflow-x: auto;
+  max-height: 460px;
 }
