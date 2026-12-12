@@ -28,7 +28,7 @@ export default function Home() {
     <main className={styles.page}>
       <section className={styles.hero}>
         <div className={styles.heroCopy}>
-          <p className={styles.brand}>Live on Base mainnet</p>
+          <p className={styles.brand}>ClubRegistry live on Base mainnet</p>
           <h1 className={`${styles.clubName} ${styles.heroTitle}`}>
             Buy a real share together.{" "}
             <span className={styles.heroAccent}>Hold your own piece of it.</span>
@@ -44,11 +44,16 @@ export default function Home() {
         <div className={styles.heroStack} aria-hidden="true">
           <div className={styles.heroPlate} />
           <div className={styles.heroPlate} />
+          {/* The figure below is from the recorded replay, not from the live
+              club, and says so. The eyebrow above claims the CONTRACT is live,
+              which is true; letting a fixture number sit unlabelled beside that
+              claim would read as live traction we do not have. */}
           <div className={styles.heroPlate}>
-            <span className={styles.heroTicker}>NVDAc · club holding</span>
+            <span className={styles.heroTicker}>NVDAc · demo replay</span>
             <span className={styles.heroFigure}>0.03101668</span>
             <span className={styles.heroNote}>
-              share-equivalent, summed from 14 members&rsquo; own wallets
+              share-equivalent summed from 14 members&rsquo; own wallets — recorded
+              22 Nov 2026. The live registry holds 2 clubs and no buys yet.
             </span>
           </div>
         </div>

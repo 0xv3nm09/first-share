@@ -11,6 +11,36 @@ Severity: **S1** cost a day or would have shipped broken · **S2** cost hours ·
 
 ## Part 1 — Platform and documentation friction
 
+### F8 · B20 tokens venue-restrict transfers, and nothing says so — S1
+
+**Expected:** a token that quotes is a token that can be swapped.
+**Actual:** B20 restricts transfers to whitelisted venues. On USDC→NVDAc,
+**three independent routes revert with empty data** — SwapRouter02,
+UniversalRouter and a direct pool — while **QuoterV2's simulation of the
+identical swap succeeds**.
+
+**Why it took so long to see.** An empty revert from one router reads as a bad
+integration, and the natural response is to check your own calldata. We checked
+it repeatedly. The same empty revert from three independent routes, against a
+quoter that says the swap is fine, is a different thing entirely: a venue
+whitelist enforced in the token's own transfer hook. The quoter never touches
+that hook, so it will cheerfully quote a swap that cannot be executed.
+
+**Impact.** This is why `buys_executed` is 0, and it is also why the Aerodrome
+fallback cannot work *by design* rather than for want of testing — a correct
+ABI against a venue that is not on the list still reverts. The route builder's
+"o1 primary" design turned out to be the only correct one available, which was
+luck rather than foresight.
+
+**Suggestion.** Two cheap fixes would have saved a day each. The tokenized-stocks
+API knows which venues are permitted and does not expose them: a
+`permitted_venues` field on the token would let an integrator route correctly on
+the first attempt. And a quoter that cannot see the transfer hook should not be
+presented as a pre-flight check — or the docs should say plainly that a
+successful quote does not imply an executable swap.
+
+**The trail:** `scripts/` — see [`../scripts/README.md`](../scripts/README.md).
+
 ### F1 · `paused()` does not exist on B20 tokens, and reverts — S1
 
 **Expected:** the OpenZeppelin convention, a `paused()` bool view.
@@ -95,6 +125,39 @@ that the condition lives one click past the number, and that a team choosing a
 track from the headline figures will choose wrongly. We did, in November, and
 only found it on 8 December. See
 [`../competition/prizes.md`](../competition/prizes.md).
+
+### F8 · B20 tokens venue-restrict transfers, and nothing says so — S1
+
+**Expected:** a token that quotes is a token you can swap. QuoterV2 simulates
+USDC→NVDAc and returns a price, so the route is good.
+**Actual:** three independent routes — SwapRouter02, UniversalRouter and a
+direct pool — all revert with **empty data** on the identical swap the quoter
+had just simulated successfully.
+
+**Why it took so long to read correctly.** An empty revert from one router
+looks like a bad integration: wrong ABI, wrong path encoding, a stale
+allowance. We re-derived the calldata, compared it byte-for-byte against
+transactions that had worked, re-set the Permit2 allowance after its expiry
+proved unusable, and tried a third venue. The same empty revert from three
+venues, against a quoter that says yes, is not an integration bug — it is a
+transfer hook rejecting a sender that is not on a whitelist.
+
+**Impact:** this is why `buys_executed` is 0. It also means the Aerodrome
+fallback cannot work *by design* rather than for want of testing, which is a
+sharper and more honest statement of the project's one gap than the one we had
+been making.
+
+**Suggestion, and it is the most valuable one in this document.** The
+tokenized-stocks API returns `paused_features` per token but nothing about
+which venues may initiate a transfer, and the quoter will happily price a swap
+that the token will refuse. Either the API should expose the permitted venues
+alongside `paused_features`, or the revert should carry a reason string. As it
+stands the first signal a builder gets is an empty revert on mainnet, after
+spending gas, with every local check green — and the natural conclusion is that
+their own code is wrong.
+
+The probes that established it are listed in
+[`../scripts/README.md`](../scripts/README.md).
 
 ---
 
