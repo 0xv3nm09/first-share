@@ -213,7 +213,7 @@ figures would read as a contradiction.
 Nothing here asks to be taken on trust.
 
 ```bash
-npm run evidence    # runs the suite, writes evidence/tests.json → 82/82
+npm run evidence    # runs the suite, writes evidence/tests.json → 88/88
 npx eslint .        # also the model→transaction boundary; a breach fails CI
 python3 scripts/facts.py   # every documented figure, next to its source
 make test-contracts        # 16 Foundry tests
@@ -309,13 +309,16 @@ docs/                            architecture, evidence, design, run, deploy
 
 ## Roadmap
 
-1. **Deploy and verify `ClubRegistry` on Base mainnet**, register the Builder
-   Code, and make the first attributed buys. Everything here renders itself the
-   moment those exist.
-2. **Persistent indexer.** `src/indexer/db.ts` is the only module that opens a
+1. ~~Deploy and verify `ClubRegistry`, register the Builder Code, first
+   attributed buys~~ — **done**: deployed at block 69,147,077, code
+   `bc_ddtgtqp6`, first buy receipt-verified.
+2. **A second member** — a second wallet joining and buying. The loop is proven
+   for the founder; it generalises unchanged.
+3. **Persistent indexer.** `src/indexer/db.ts` is the only module that opens a
    database; swapping `node:sqlite` for hosted Postgres is one file.
-3. **Exercise the Aerodrome fallback against live liquidity** and retire the ⚠️.
-4. **Recurring club cadence** — a scheduled proposal window, so a club acts
+4. **o1 token rotation.** The shared bearer token ships in plugin updates; when
+   o1 rotates it, update `O1_API_KEY` and the buy route follows.
+5. **Recurring club cadence** — a scheduled proposal window, so a club acts
    weekly rather than once.
 
 ## Documentation map
