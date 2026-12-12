@@ -874,3 +874,117 @@ details[open] > .summary::before {
   font-size: var(--fs-md);
   line-height: 1;
 }
+
+/* --- ERC-8021 suffix proof (records) ---------------------------------------
+   The bytes are the evidence, so they get the typographic weight: a single
+   wrapping strip where each run of hex is tinted by what it means, with the key
+   underneath. Colour alone never carries the meaning — every part is labelled
+   in the strip and again in the key, for colour-blind readers and for print. */
+.suffixStrip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-5);
+  padding: var(--sp-4);
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+
+.suffixPart {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.suffixHex {
+  font-family: var(--font-mono);
+  font-size: 0.95rem;
+  line-height: 1.5;
+  letter-spacing: 0.02em;
+  word-break: break-all;
+  padding: 2px 6px;
+  border-radius: var(--r-sm);
+  border: 1px solid currentColor;
+}
+
+.suffixLabel {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  padding-left: 6px;
+}
+
+.suffix_code { color: var(--green-400); }
+.suffix_length { color: var(--amber-400); }
+.suffix_id { color: var(--text-muted); }
+.suffix_marker { color: var(--green-600); }
+
+.suffixKey {
+  margin-top: var(--sp-4);
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.suffixKeyRow {
+  display: grid;
+  grid-template-columns: 14px 1fr;
+  gap: var(--sp-3);
+  align-items: start;
+}
+
+.suffixSwatch {
+  width: 10px;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 2px;
+  background: currentColor;
+}
+
+.commandBlock {
+  position: relative;
+  margin-top: var(--sp-3);
+}
+
+.command {
+  margin: 0;
+  padding: var(--sp-4);
+  padding-right: 86px;
+  background: var(--bg-sunken);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  line-height: 1.7;
+  color: var(--text);
+  /* The whole command must be readable without horizontal scrolling — a judge
+     who cannot see what they are about to paste will not paste it. */
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.copyButton {
+  position: absolute;
+  top: var(--sp-3);
+  right: var(--sp-3);
+  padding: 6px 12px;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text);
+  background: var(--surface-raised);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-sm);
+  cursor: pointer;
+  transition: border-color 120ms ease, color 120ms ease;
+}
+
+.copyButton:hover { color: var(--green-400); border-color: var(--green-400); }
+.copyButton:focus-visible { outline: 2px solid var(--green-400); outline-offset: 2px; }
+
+@media (max-width: 560px) {
+  .command { font-size: 0.78rem; padding-right: var(--sp-4); padding-top: 44px; }
+  .copyButton { top: var(--sp-2); right: var(--sp-2); }
+}

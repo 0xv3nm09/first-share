@@ -21,12 +21,35 @@ npm run posters      # re-renders both posters from tests.json + source
 
 Operations a sceptic performs without our help.
 
-**1. Re-run the suite and compare.** `npm run evidence` overwrites `tests.json`.
+**1. Check the builder code is really in the calldata.** The attribution claim
+is the one the traction criterion rests on, so it is checkable without trusting
+anything here. The suffix is not a hash — the code sits in the calldata as
+ASCII. Derive it yourself and look for it on chain:
+
+```bash
+node -e "const{Attribution}=require('ox/erc8021');console.log(Attribution.toDataSuffix({codes:['bc_ddtgtqp6']}))"
+# -> 0x62635f64647467747170360b0080218021802180218021802180218021
+
+curl -s https://mainnet.base.org -X POST -H 'content-type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionByHash","params":["0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e"]}' \
+  | grep -o 62635f64647467747170360b0080218021802180218021802180218021
+```
+
+The bytes printing back means that transaction carries the code. Nothing
+printing means either it does not — in which case the claim is wrong — or the
+public node rate-limited the request, so check the BaseScan link before
+concluding. The same page renders this on `/records`, decomposed byte by byte,
+and `src/core/attribution-proof.test.ts` asserts the decomposition round-trips
+back through `Attribution.fromData` so the diagram cannot drift from what the
+app sends. The nine pre-registration transactions carry a placeholder code and
+print nothing against this suffix, which is why they are listed apart.
+
+**2. Re-run the suite and compare.** `npm run evidence` overwrites `tests.json`.
 If the counts differ from the committed file, the committed file was stale —
 and the render would have caught it, because `scripts/facts.py` raises when
 `all_ok` is false rather than printing the number anyway.
 
-**2. Check the figures against source, not against us.** `python3 scripts/facts.py`
+**3. Check the figures against source, not against us.** `python3 scripts/facts.py`
 prints every poster number next to where it was read from. Each one is a grep or
 a constant you can check yourself:
 
@@ -37,12 +60,12 @@ grep -n 'SLIPPAGE_.*_BPS'     src/core/route-builder.ts            # slippage bo
 grep -c 'function test'       contracts/test/ClubRegistry.t.sol    # sol_tests
 ```
 
-**3. Confirm the suite is hermetic.** Disconnect from the network and run
+**4. Confirm the suite is hermetic.** Disconnect from the network and run
 `npm test`. It still passes, because the market API and the on-chain pause read
 are stubbed. A suite whose result depends on the network is not evidence of
 anything — that is finding D7 in [`../docs/FEEDBACK.md`](../docs/FEEDBACK.md).
 
-**4. Check the render refuses bad input.** Edit `tests.json` to set
+**5. Check the render refuses bad input.** Edit `tests.json` to set
 `"all_ok": false` and run `npm run posters`. It exits with
 `the recorded test run was not green` and renders nothing. Then restore it with
 `npm run evidence`.

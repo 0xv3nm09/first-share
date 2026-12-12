@@ -12,6 +12,8 @@ import type { Metadata } from "next";
 import attribution from "../../../evidence/attribution.json";
 import testRun from "../../../evidence/tests.json";
 import { DataLineage } from "../_components/data-lineage";
+import { VerifyAttribution } from "../_components/verify-attribution";
+import { attributionProof, verifyCommand } from "@/core/attribution-proof";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {
@@ -37,6 +39,14 @@ export default function RecordsPage() {
   const counts = attribution.counts;
   const real = txs.filter((t) => t.code === REAL);
   const placeholder = txs.filter((t) => t.code !== REAL);
+
+  // The suffix is derived from the builder code at render time, never
+  // transcribed, so the panel cannot drift from what the app actually sends.
+  // The hash shown is the buy where there is one — it is the transaction a
+  // reader most wants to test — and otherwise the first attributed one.
+  const proof = attributionProof(REAL);
+  const checkedHash = (real.find((t) => t.role.toLowerCase().includes("buy")) ?? real[0])?.hash ?? "";
+  const command = verifyCommand(checkedHash, proof.suffix);
 
   return (
     <main className={styles.page}>
@@ -93,6 +103,13 @@ export default function RecordsPage() {
         lede="These carry the registered Builder Code, so they count as attributed on-chain usage."
         rows={real}
         tone="ok"
+      />
+
+      <VerifyAttribution
+        proof={proof}
+        command={command}
+        txHash={checkedHash}
+        attributedCount={real.length}
       />
 
       <Ledger
