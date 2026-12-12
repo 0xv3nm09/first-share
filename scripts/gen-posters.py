@@ -153,170 +153,166 @@ G, A, R, B = "#176d4f", "#94690a", "#b3261e", "#1b4a7a"
 
 
 def poster():
-    p = Poster(w=1600, h=1080, bg=L_BG)
+    """
+    Read at roughly 1000px wide, not at 4800. The first version was authored at
+    1600 with 12.5px body copy, which lands at about 8px on screen — small
+    enough that nobody reads it, which makes the density actively harmful.
+
+    So: the canvas is taller, the type is up about 1.6x throughout, and the
+    content is cut to pay for it. Six pipeline steps became five; the detail
+    that was trimmed lives in docs/ARCHITECTURE.md, which is where someone who
+    wants that much detail is going anyway.
+    """
+    H = 1500
+    p = Poster(w=1600, h=H, bg=L_BG)
 
     # --- dark header bar -------------------------------------------------
-    p.rect(0, 0, 1600, 74, fill="#04120d", r=0)
-    p.txt(X, 48, "FIRST SHARE", size=31, weight=800, font=DISPLAY, fill="#ffffff", ls="-0.3")
-    p.txt(X + 236, 45, "A club buys real stocks together — and never holds your money",
-          size=16, fill="#9ec3b1")
-    _pw = measure("STOCKS MAXXING SEASON", 12.5, 700, mono=True, ls=0.6) + 26
-    p.pill(1600 - X - _pw, 22, "STOCKS MAXXING SEASON", col=ACCENT, h=30, size=12.5, solid=True)
+    p.rect(0, 0, 1600, 104, fill="#04120d", r=0)
+    p.txt(X, 66, "FIRST SHARE", size=42, weight=800, font=DISPLAY, fill="#ffffff", ls="-0.5")
+    p.txt(X + 318, 63, "A club buys real stocks together — and never holds your money",
+          size=22, fill="#9ec3b1")
+    _pw = measure("STOCKS MAXXING SEASON", 17, 700, mono=True, ls=0.6) + 34
+    p.pill(1600 - X - _pw, 32, "STOCKS MAXXING SEASON", col=ACCENT, h=42, size=17, solid=True)
 
     # --- kicker + headline + standfirst ----------------------------------
-    y = 122
-    p.txt(X, y, "CLUBREGISTRY · B20 TOKENISED STOCKS · ERC-8021 BUILDER CODES",
-          size=13.5, fill=G, weight=700, font=MONO, ls="1.7")
-    p.txt(X, y + 56, "Code decides. The model", size=44, weight=800, font=DISPLAY, fill=L_INK, ls="-1.1")
-    p.txt(X, y + 104, "only ever explains.", size=44, weight=800, font=DISPLAY, fill=G, ls="-1.1")
+    y = 172
+    p.txt(X, y, "CLUBREGISTRY · B20 TOKENISED STOCKS · ERC-8021",
+          size=18, fill=G, weight=700, font=MONO, ls="1.8")
+    p.txt(X, y + 72, "Code decides.", size=58, weight=800, font=DISPLAY, fill=L_INK, ls="-1.4")
+    p.txt(X, y + 136, "The model only explains.", size=58, weight=800, font=DISPLAY, fill=G, ls="-1.4")
 
     for i, ln in enumerate([
-        "A two-model committee reads the deterministic market state and writes the case for a",
-        "stock in plain language. Its output is prose and only prose: hashed into the on-chain",
-        "proposal, never parsed into a transaction parameter. Lint rules make that boundary",
-        "structural — core/ and app/api/ cannot import the model client at all.",
+        "A two-model committee reads the deterministic market state and writes",
+        "the case for a stock in plain language. Its output is prose and only",
+        "prose — hashed into the on-chain proposal, never parsed into a",
+        "transaction parameter. Lint rules make that boundary structural.",
     ]):
-        p.txt(X, y + 146 + i * 23, ln, size=15.5, fill=L_BODY)
+        p.txt(X, y + 196 + i * 32, ln, size=22, fill=L_BODY)
 
-    # --- stat tiles ------------------------------------------------------
-    tx, tw, th, gap = 830, 240, 112, 15
+    # --- stat tiles -------------------------------------------------------
+    tx, tw, th, gap = 900, 200, 148, 18
     tiles = [
-        (str(F["payable_fns"]), "PAYABLE FUNCTIONS", "in the registry contract", G),
-        (str(F["stated_refusals"]), "NAMED REFUSALS", "each with written copy", A),
-        (str(F["rule_count"]), "ENFORCED RULES", "see the rules table", B),
-        (str(F["ts_tests"]), "TYPESCRIPT TESTS", "hermetic, no network", G),
-        (str(F["attributed_txs"]), "ATTRIBUTED TXS", f"code {F['builder_code']}", B),
-        (str(F["clubs_live"]), "CLUBS ON MAINNET", f"{F['votes_live']} vote counted", A),
+        (str(F["payable_fns"]), "PAYABLE FNS", "in the registry", G),
+        (str(F["stated_refusals"]), "REFUSALS", "each in writing", A),
+        (str(F["rule_count"]), "RULES", "deterministic", B),
+        (str(F["ts_tests"]), "TS TESTS", "hermetic", G),
+        (str(F["attributed_txs"]), "ATTRIBUTED", F["builder_code"] or "", B),
+        (str(F["clubs_live"]), "CLUBS LIVE", f"{F['votes_live']} vote counted", A),
     ]
     for i, (v, label, sub, col) in enumerate(tiles):
         cx = tx + (i % 3) * (tw + gap)
-        cy = y - 28 + (i // 3) * (th + gap)
-        p.rect(cx, cy, tw, th, fill=L_CARD, stroke=L_EDGE, sw=1.1, r=8)
-        p.rect(cx + 1, cy, tw - 2, 3.4, fill=col, r=1.7)
-        p.txt(cx + 16, cy + 50, v, size=34, weight=800, fill=col, font=DISPLAY, ls="-0.8")
-        p.txt(cx + 16, cy + 74, label, size=10.5, fill=L_INK, weight=700, font=MONO, ls="0.8")
-        p.txt(cx + 16, cy + 92, sub, size=11.5, fill=L_MUTED)
+        cy = y - 36 + (i // 3) * (th + gap)
+        p.rect(cx, cy, tw, th, fill=L_CARD, stroke=L_EDGE, sw=1.2, r=10)
+        p.rect(cx + 1, cy, tw - 2, 4.5, fill=col, r=2)
+        p.txt(cx + 18, cy + 68, v, size=50, weight=800, fill=col, font=DISPLAY, ls="-1.2")
+        p.txt(cx + 18, cy + 100, label, size=15, fill=L_INK, weight=700, font=MONO, ls="0.9")
+        p.txt(cx + 18, cy + 124, sub, size=15, fill=L_MUTED)
 
-    # --- 01 the pipeline --------------------------------------------------
-    sy = 408
-    p.txt(X, sy, "01", size=19, fill=G, weight=800, font=MONO, ls="0.5")
-    p.txt(X + 40, sy, "One buy, in run order", size=25, weight=800, font=DISPLAY, fill=L_INK, ls="-0.4")
-    p.txt(X + 40 + measure("One buy, in run order", 25, 800) + 18, sy - 1,
-          "a proposal → a commitment → a vote → a gate → an attributed transaction",
-          size=14.5, fill=L_MUTED)
-    p.hair(X, sy + 15, CW, col=L_EDGE)
+    # --- 01 the pipeline ---------------------------------------------------
+    sy = 540
+    p.txt(X, sy, "01", size=26, fill=G, weight=800, font=MONO, ls="0.5")
+    p.txt(X + 54, sy, "One buy, in run order", size=34, weight=800, font=DISPLAY, fill=L_INK, ls="-0.6")
+    p.hair(X, sy + 22, CW, col=L_EDGE)
 
     steps = [
         ("COMMITTEE", "Prose, checked", G,
-         ["Scout reads market state", "Tickers validated away", "Every number re-checked", "against the fact set"]),
+         ["Models read a fact set", "code built. Every number", "re-checked against it."]),
         ("PROPOSAL", "keccak256 on chain", B,
-         ["briefHash fixed at", "proposal time", "Rewriting the words", "breaks the commitment"]),
+         ["briefHash fixed at", "proposal time. Rewriting", "breaks the commitment."]),
         ("VOTE", "One member, one vote", B,
-         ["hasVoted mapping", "7-day window", "No weighting by size", "No funds move"]),
+         ["hasVoted mapping,", "7-day window. No", "weighting. No funds move."]),
         ("THE GATE", f"{F['stated_refusals']} ways to say no", A,
-         ["eligibility → pause →", "price → freshness →", "liquidity → reachable", "Fails closed on unknown"]),
+         ["eligibility → pause →", "price → freshness →", "liquidity. Fails closed."]),
         ("EXECUTE", "Member's own wallet", G,
-         ["o1 route, Aerodrome", "fallback (unproven)", "ERC-8021 suffix asserted", "before anything is signed"]),
-        ("RECEIPT", "Verified on chain", G,
-         ["Sender must be member", "Units from Transfer logs", "Share-equivalent recomputed", "server-side"]),
+         ["Attribution asserted", "before signing. Receipt", "verified back on chain."]),
     ]
-    cw_, cg = 238, 14
+    cw_, cg = 288, 20
     for i, (code, tagline, col, lines) in enumerate(steps):
         cx = X + i * (cw_ + cg)
-        cy = sy + 40
-        p.rect(cx, cy, cw_, 176, fill=L_CARD, stroke=col, sw=1.3, r=8)
-        p.txt(cx + 14, cy + 26, code, size=11.5, fill=col, weight=700, font=MONO, ls="1.0")
-        p.txt(cx + 14, cy + 48, tagline, size=15, fill=L_INK, weight=700)
+        cy = sy + 52
+        p.rect(cx, cy, cw_, 196, fill=L_CARD, stroke=col, sw=1.5, r=10)
+        p.txt(cx + 18, cy + 34, code, size=16, fill=col, weight=700, font=MONO, ls="1.1")
+        p.txt(cx + 18, cy + 64, tagline, size=21, fill=L_INK, weight=700)
         for j, ln in enumerate(lines):
-            p.txt(cx + 14, cy + 74 + j * 20, ln, size=12.5, fill=L_BODY)
-        if i < len(steps) - 1:
-            ax = cx + cw_ + 2
-            p.raw(f'<path d="M{ax} {cy+88} l9 0 m-3 -3.5 l3 3.5 l-3 3.5" stroke="{G}" '
-                  f'stroke-width="1.8" fill="none" stroke-linecap="round"/>')
+            p.txt(cx + 18, cy + 100 + j * 28, ln, size=17, fill=L_BODY)
 
     # --- 02 / 03 / 04 ------------------------------------------------------
-    by = 668
-    thirds = [(X, 490), (X + 515, 470), (X + 1010, 510)]
-
-    # 02 — what each rule stops
-    bx, bw = thirds[0]
-    p.txt(bx, by, "02", size=19, fill=A, weight=800, font=MONO, ls="0.5")
-    p.txt(bx + 40, by, "Refusals, in writing", size=25, weight=800, font=DISPLAY, fill=L_INK, ls="-0.4")
-    p.hair(bx, by + 15, bw, col=L_EDGE)
+    by = 870
+    p.txt(X, by, "02", size=26, fill=A, weight=800, font=MONO, ls="0.5")
+    p.txt(X + 54, by, "Refusals, in writing", size=34, weight=800, font=DISPLAY, fill=L_INK, ls="-0.6")
+    p.hair(X, by + 22, 700, col=L_EDGE)
     refusals = [
-        ("PAUSE_UNKNOWN", "RPC failed → held, not assumed safe"),
-        ("NO_REFERENCE_PRICE", "no official feed → never priced on vibes"),
-        ("STALE_FEED", f"older than {F['staleness_hours']} h → waits for Monday"),
-        ("MARKET_DATA_UNAVAILABLE", "market unreadable → gate can't run"),
-        ("SLIPPAGE_INVALID", f"outside {F['slippage_min']}–{F['slippage_cap']} bps"),
+        ("PAUSE_UNKNOWN", "RPC failed — held, not assumed safe"),
+        ("NO_REFERENCE_PRICE", "no official feed — never priced on vibes"),
+        ("STALE_FEED", f"older than {F['staleness_hours']} h — waits for Monday"),
+        ("MARKET_DATA_UNAVAILABLE", "market unreadable — the gate can't run"),
     ]
     for i, (code, what) in enumerate(refusals):
-        ry = by + 46 + i * 36
-        p.rect(bx, ry, bw, 30, fill=L_CARD, stroke=L_EDGE, sw=1.0, r=6)
-        p.txt(bx + 12, ry + 20, code, size=12, fill=A, weight=700, font=MONO)
-        p.txt(bx + 12 + measure(code, 12, 700, mono=True) + 14, ry + 20, what, size=12.5, fill=L_BODY)
-    p.txt(bx, by + 46 + 5 * 36 + 18,
-          "Each one renders as a sentence a person can act on, not a code.",
-          size=12.5, fill=L_MUTED)
+        ry = by + 56 + i * 76
+        p.rect(X, ry, 700, 62, fill=L_CARD, stroke=L_EDGE, sw=1.1, r=8)
+        p.txt(X + 18, ry + 26, code, size=16, fill=A, weight=700, font=MONO)
+        p.txt(X + 18, ry + 50, what, size=17, fill=L_BODY)
+    p.txt(X, by + 56 + 4 * 76 + 22,
+          "Each renders as a sentence a person can act on, not a code.",
+          size=17, fill=L_MUTED)
 
-    # 03 — how it is judged
-    bx, bw = thirds[1]
-    p.txt(bx, by, "03", size=19, fill=B, weight=800, font=MONO, ls="0.5")
-    p.txt(bx + 40, by, "Against the brief", size=25, weight=800, font=DISPLAY, fill=L_INK, ls="-0.4")
-    p.hair(bx, by + 15, bw, col=L_EDGE)
-    crit = [
-        ("50%", "Traction", "onchain usage, every tx Builder-Code attributed"),
+    bx = 780
+    p.txt(bx, by, "03", size=26, fill=B, weight=800, font=MONO, ls="0.5")
+    p.txt(bx + 54, by, "Against the brief", size=34, weight=800, font=DISPLAY, fill=L_INK, ls="-0.6")
+    p.hair(bx, by + 22, 360, col=L_EDGE)
+    for i, (wt, name, how) in enumerate([
+        ("50%", "Traction", "onchain usage, every tx attributed"),
         ("25%", "Product", "utility, creativity, execution"),
         ("25%", "Build in public", "dated log in docs/BUILD_LOG.md"),
-    ]
-    for i, (wt, name, how) in enumerate(crit):
-        ry = by + 50 + i * 62
-        p.txt(bx, ry, wt, size=21, fill=B, weight=800, font=DISPLAY)
-        p.txt(bx + 62, ry, name, size=16, fill=L_INK, weight=700)
-        for j, ln in enumerate(wrap(how, 42)):
-            p.txt(bx + 62, ry + 20 + j * 17, ln, size=12.5, fill=L_BODY)
-    p.rect(bx, by + 236, bw, 70, fill="#fdf5e6", stroke="#f3cd84", sw=1.1, r=7)
-    p.txt(bx + 13, by + 258, "The honest one:", size=12.5, fill=A, weight=700)
-    p.txt(bx + 13, by + 276, "B20 venue-restricts transfers — 3 router routes revert empty",
-          size=12.5, fill=L_BODY)
-    p.txt(bx + 13, by + 292, "while the quoter says yes. 0 buys executed; the venue is why.",
-          size=12.5, fill=L_BODY)
+    ]):
+        ry = by + 68 + i * 92
+        p.txt(bx, ry, wt, size=30, fill=B, weight=800, font=DISPLAY)
+        p.txt(bx + 86, ry, name, size=22, fill=L_INK, weight=700)
+        for j, ln in enumerate(wrap(how, 30)):
+            p.txt(bx + 86, ry + 28 + j * 24, ln, size=17, fill=L_BODY)
 
-    # 04 — who it is for
-    bx, bw = thirds[2]
-    p.txt(bx, by, "04", size=19, fill=G, weight=800, font=MONO, ls="0.5")
-    p.txt(bx + 40, by, "Who it's for", size=25, weight=800, font=DISPLAY, fill=L_INK, ls="-0.4")
-    p.hair(bx, by + 15, bw, col=L_EDGE)
-    p.rect(bx, by + 40, bw, 150, fill="#04120d", r=8)
-    p.txt(bx + 16, by + 68, "ANYONE PRICED OUT OF A WHOLE SHARE", size=11.5,
-          fill=ACCENT, weight=700, font=MONO, ls="1.1")
+    cx2 = 1190
+    p.txt(cx2, by, "04", size=26, fill=G, weight=800, font=MONO, ls="0.5")
+    p.txt(cx2 + 54, by, "Who it's for", size=34, weight=800, font=DISPLAY, fill=L_INK, ls="-0.6")
+    p.hair(cx2, by + 22, 370, col=L_EDGE)
+    p.rect(cx2, by + 50, 370, 200, fill="#04120d", r=10)
+    p.txt(cx2 + 20, by + 86, "PRICED OUT OF A WHOLE SHARE", size=15,
+          fill=ACCENT, weight=700, font=MONO, ls="1.0")
     for i, ln in enumerate([
-        "A single share can cost a week's pay.",
-        "A club of thirty buying $1 each holds a",
-        "real position — and each member holds",
-        "their own piece of it, in their own wallet,",
-        "with no one to trust in the middle.",
+        "A single share can cost a",
+        "week's pay. A club of thirty",
+        "buying $1 each holds a real",
+        "position — each member",
+        "holding their own piece.",
     ]):
-        p.txt(bx + 16, by + 94 + i * 19, ln, size=13, fill="#bcd6c9")
-    for i, ln in enumerate([
+        p.txt(cx2 + 20, by + 118 + i * 26, ln, size=17, fill="#bcd6c9")
+    for i, (a, b2) in enumerate([
         ("Not custody.", "nothing to run off with"),
-        ("Not advice.", "the gate refuses, it never recommends"),
-        ("Not US-available.", "B20 is Reg S, non-US only"),
+        ("Not advice.", "it refuses, never recommends"),
+        ("Not US-available.", "B20 is Reg S"),
     ]):
-        ry = by + 212 + i * 34
-        p.rect(bx, ry, bw, 28, fill=L_CARD, stroke=L_EDGE, sw=1.0, r=6)
-        p.txt(bx + 12, ry + 19, ln[0], size=12.5, fill=L_INK, weight=700)
-        p.txt(bx + 12 + measure(ln[0], 12.5, 700) + 10, ry + 19, ln[1], size=12.5, fill=L_MUTED)
+        ry = by + 270 + i * 46
+        p.rect(cx2, ry, 370, 38, fill=L_CARD, stroke=L_EDGE, sw=1.1, r=8)
+        p.txt(cx2 + 14, ry + 25, a, size=17, fill=L_INK, weight=700)
+        p.txt(cx2 + 14 + measure(a, 17, 700) + 10, ry + 25, b2, size=17, fill=L_MUTED)
+
+    # --- the honest one ----------------------------------------------------
+    hy = 1296
+    p.rect(X, hy, CW, 94, fill="#fdf5e6", stroke="#f3cd84", sw=1.4, r=10)
+    p.txt(X + 22, hy + 34, "The honest one:", size=19, fill=A, weight=700)
+    p.txt(X + 22 + measure("The honest one:", 19, 700) + 12, hy + 34,
+          "B20 restricts transfers to whitelisted venues — three router routes revert empty",
+          size=19, fill=L_BODY)
+    p.txt(X + 22, hy + 66,
+          "while the quoter simulates the same swap successfully. 0 buys executed; the venue is why.",
+          size=19, fill=L_BODY)
 
     # --- footer ------------------------------------------------------------
-    p.hair(X, 1024, CW, col=L_EDGE)
-    foot = (f"ClubRegistry {F['registry']} · block {F['deploy_block']} · "
-            f"builder code {F['builder_code']} · evidence/attribution.json · rendered by scripts/facts.py"
-            if F["deployed"] else
-            "docs/ARCHITECTURE.md · docs/EVIDENCE.md · competition/judging-criteria.md · "
-            "figures rendered from the repo by scripts/facts.py")
-    p.txt(X, 1050, foot, size=12.5, fill=L_MUTED, font=MONO, ls="0.4")
-    p.txt(1600 - X, 1050, REPO, size=12.5, fill=L_MUTED, font=MONO, anchor="end", ls="0.4")
+    p.hair(X, 1432, CW, col=L_EDGE)
+    p.txt(X, 1462, f"ClubRegistry {F['registry']} · block {F['deploy_block']} · "
+                   f"builder code {F['builder_code']}",
+          size=16, fill=L_MUTED, font=MONO, ls="0.3")
+    p.txt(1600 - X, 1462, REPO, size=16, fill=L_MUTED, font=MONO, anchor="end", ls="0.3")
 
     return p.done()
 
