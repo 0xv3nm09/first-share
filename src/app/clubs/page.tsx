@@ -4,6 +4,7 @@ import { buildLeaderboard, isDemoMode } from "@/core/club-view";
 import { syncRegistry, syncState, syncStatus } from "@/indexer/sync";
 import { registryConfigFromEnv } from "@/core/registry";
 import attribution from "../../../evidence/attribution.json";
+import { Provenance } from "../_components/data-lineage";
 import styles from "../page.module.css";
 
 export const dynamic = "force-dynamic";
@@ -108,6 +109,8 @@ export default async function ClubsPage() {
           {liveError ? " · last attempt failed" : ""}
         </p>
       )}
+
+      <Provenance from="the ClubRegistry contract's own state, read fresh, and from evidence/attribution.json" />
 
       <section>
         <h2 className={styles.sectionTitle}>How a club gets counted</h2>

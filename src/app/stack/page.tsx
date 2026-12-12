@@ -5,6 +5,7 @@ import { isDemoMode, registryConfigured } from "@/core/club-view";
 import { registryConfigFromEnv } from "@/core/registry";
 import { modelClientConfig } from "@/lib/model-client";
 import { MODELS } from "@/committee/pipeline";
+import { Provenance } from "../_components/data-lineage";
 import styles from "../page.module.css";
 import { OnchainRecord } from "@/app/_components/onchain-record";
 
@@ -139,6 +140,8 @@ export default async function StackPage() {
         </div>
       </section>
       <OnchainRecord />
+      <Provenance from="the same live state the buy gate reads, plus the committed evidence artifacts" />
+
       <footer className={styles.footer}>
         If a dependency is down: last-known data with its age is shown, buys are disabled, and the reason is stated —
         the product refuses rather than guesses.

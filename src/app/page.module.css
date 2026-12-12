@@ -805,3 +805,72 @@ details[open] > .summary::before {
   overflow-x: auto;
   max-height: 460px;
 }
+
+/* --- Data lineage ------------------------------------------------------------
+   A vertical chain rather than a horizontal one: it is read, not scanned, and
+   each stage needs room for the files it names. */
+
+.lineage {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.lineageStage {
+  position: relative;
+  padding: var(--sp-5);
+  background: linear-gradient(180deg, var(--surface-alt), var(--surface));
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--plate-highlight), var(--shadow-1);
+}
+
+.lineageHead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  margin-bottom: var(--sp-2);
+}
+
+.lineageStep {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  font-weight: var(--fw-bold);
+  color: var(--green-300);
+  background: var(--ok-bg);
+  border: 1px solid var(--ok-border);
+  border-radius: var(--r-sm);
+  padding: 2px var(--sp-2);
+}
+
+.lineageFiles {
+  list-style: none;
+  margin: var(--sp-3) 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+.lineageFiles li {
+  padding: var(--sp-1) var(--sp-3);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--bg-sunken);
+}
+
+/* The connector between stages, sitting in the gap below each plate. */
+.lineageArrow {
+  position: absolute;
+  left: 50%;
+  bottom: calc(var(--sp-5) * -1);
+  transform: translateX(-50%);
+  height: var(--sp-5);
+  display: grid;
+  place-items: center;
+  color: var(--green-500);
+  font-size: var(--fs-md);
+  line-height: 1;
+}

@@ -11,6 +11,7 @@
 import type { Metadata } from "next";
 import attribution from "../../../evidence/attribution.json";
 import testRun from "../../../evidence/tests.json";
+import { DataLineage } from "../_components/data-lineage";
 import styles from "../page.module.css";
 
 export const metadata: Metadata = {
@@ -131,6 +132,10 @@ export default function RecordsPage() {
           </table>
         </div>
       </section>
+
+      <div id="lineage">
+        <DataLineage />
+      </div>
 
       <section>
         <h2 className={styles.sectionTitle}>Raw artifact</h2>
