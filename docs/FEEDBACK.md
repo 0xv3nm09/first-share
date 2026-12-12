@@ -251,7 +251,7 @@ plain-language copy alongside the other six refusals, and the message is logged
 rather than returned.
 **Lesson:** the test was not wrong about the product; it was wrong about
 itself. A test whose result depends on the network passes for reasons it does
-not state. The suite is now hermetic — 82 tests, upstream and chain reads
+not state. The suite is now hermetic — 88 tests, upstream and chain reads
 stubbed — so it proves the same thing on a judge's laptop as in CI.
 
 ### D8 · A fresh clone could not run the contract tests — S3

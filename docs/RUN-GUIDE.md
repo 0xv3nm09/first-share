@@ -51,7 +51,7 @@ mainnet data — no wallet, no keys, no network calls required for the first scr
 ```bash
 npx tsc --noEmit     # types
 npx eslint .         # lint
-npm test             # 85 TypeScript tests
+npm test             # 88 TypeScript tests
 cd contracts && forge test   # 16 Solidity tests
 ```
 

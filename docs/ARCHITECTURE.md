@@ -36,7 +36,7 @@ flowchart LR
   subgraph Z4["Zone 4 · External (read-only to us)"]
     CB["Coinbase Tokenized Stocks API<br/>api.coinbase.com/v1/tokenized-stocks<br/>no key, read-only"]
     CHAIN["Base mainnet · chain 8453<br/>B20 tokens · ClubRegistry · Chainlink NAV"]
-    LLM["Vultr Serverless Inference<br/>OpenAI-compatible"]
+    LLM["Brief committee<br/>OpenAI-compatible endpoint"]
   end
 
   UI -->|"HTTPS POST /api/buy-intent<br/>symbol, cents, signer, affirmation"| GATE
@@ -230,6 +230,6 @@ Stated here rather than discovered by a reader:
 - **Small, not unproven.** The registry is live at
   `0x69920F147E4b6DAe1694fD278854B89C70500d34` and the entire loop — create,
   propose, vote, buy — has run on mainnet. What it has not yet is members.
-- **The committee needs a Vultr key.** Without one it degrades to the
-  deterministic template brief, which is a real path with its own tests — not a
-  stub.
+- **The committee needs an inference endpoint.** Without one it degrades to
+  the deterministic template brief, which is a real path with its own tests —
+  not a stub.

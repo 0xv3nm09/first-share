@@ -174,7 +174,7 @@
       "subject": "Committee brief commitment",
       "calls": [
         {
-          "api": "Vultr committee",
+          "api": "Brief committee",
           "endpoint": "chat/completions (Scout → Explainer)",
           "detail": "prose only — no model output reaches a transaction (FR-12)"
         },

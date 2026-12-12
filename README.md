@@ -1,7 +1,7 @@
 # First Share — a club buys real stocks together, and never holds your money
 
 [![CI](https://github.com/0xv3nm09/first-share/actions/workflows/ci.yml/badge.svg)](https://github.com/0xv3nm09/first-share/actions/workflows/ci.yml)
-![tests 82 passing](https://img.shields.io/badge/tests-82%20passing-1f8a63)
+![tests 104 passing](https://img.shields.io/badge/tests-104%20passing-1f8a63)
 ![custody impossible](https://img.shields.io/badge/payable%20functions-0-1f8a63)
 ![refusals named](https://img.shields.io/badge/refusals-7%20named-b8860b)
 ![model to transaction paths](https://img.shields.io/badge/model%E2%86%92transaction%20paths-0-1f8a63)
@@ -66,9 +66,14 @@ boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
 | **Smart wallets** (`@base-org/account`) | Passkey sign-in — no seed phrase for a first-time owner |
 | **o1 Exchange** | Primary execution route, and the **only** one B20 permits: returns unsigned transactions plus a Permit2 EIP-712 payload, signed locally. Non-custodial, MEV-protected. First buy executed through it — [`0xf48ae3c9…`](https://basescan.org/tx/0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e) |
 | **Aerodrome** | Degraded fallback, wired with `degradedFrom: "o1"`. ABI-correct against the real `IRouter.sol` — but ⚠️ **unreachable by design**: B20 whitelists which venues may initiate a transfer, and Aerodrome is not one |
-| **Vultr Serverless Inference** | The two-model committee (Scout, Explainer). Optional: without a key, briefs fall back to a deterministic template that has its own tests |
+| **Brief committee** (two models over an OpenAI-compatible endpoint) | A scout picks from the fact set, an explainer writes the case in prose. Split deliberately: one model asked to both choose and justify will rationalise its own pick. Optional — with no endpoint configured, briefs come from a deterministic template that has its own tests, and the gate behaves identically either way |
 
 ---
+
+<p align="center">
+  <img src="docs/media/first-share-technical-poster.png" width="820"
+       alt="First Share technical poster. Headline: code decides, the model only explains. A two-model committee reads the deterministic market state and writes the case for a stock in plain language; its output is prose and only prose, hashed into the on-chain proposal and never parsed into a transaction parameter, with lint rules making that boundary structural. Tiles across the top: zero payable functions in the registry, seven refusals each in writing, nine rules in code, 88 TypeScript tests all hermetic, four transactions attributed to builder code bc_ddtgtqp6, and two clubs live with one vote and one buy. One buy in run order: the committee writes prose checked against a fact set code built; the proposal fixes a keccak256 brief hash on chain so rewriting it breaks the hash; the vote is one member one vote over a seven-day window with no funds moving; the gate says no in seven ways, checking eligibility then pause then price then freshness then liquidity; and execution lands in the member's own wallet with attribution asserted before signing and the receipt re-read afterwards. Four named refusals shown in full: PAUSE_UNKNOWN when the RPC failed, held rather than assumed safe; NO_REFERENCE_PRICE when there is no official feed; STALE_FEED when a price is older than 26 hours, waiting for Monday; and MARKET_DATA_UNAVAILABLE when the market is unreadable and the gate cannot run. The honest note at the foot: B20 restricts which venues may initiate a transfer, three router routes revert empty while the quoter simulates the same swap, o1 is whitelisted and the buy went through it, so there is one execution route and not two." />
+</p>
 
 ## How it works
 
@@ -207,7 +212,9 @@ make test-contracts        # 16 Foundry tests
 | Cannot hold your money | `grep -cE '^\s*function .*payable' contracts/src/ClubRegistry.sol` | `0` |
 | Cannot move a token | `grep -cE '\.call\{\|\.transfer\(\|\.send\(\|delegatecall' contracts/src/ClubRegistry.sol` | `0` |
 | Nobody can seize or upgrade it | `grep -ci 'onlyOwner\|Ownable\|initializer\|upgradeTo' contracts/src/ClubRegistry.sol` | `0` |
-| The suite doesn't need the network | disconnect, then `npm test` | still 82 passing |
+| The suite doesn't need the network | disconnect, then `npm test` | still 88 passing |
+| A real transaction carries the Builder Code | `curl -s https://mainnet.base.org -X POST -H 'content-type: application/json' --data '{"jsonrpc":"2.0","id":1,"method":"eth_getTransactionByHash","params":["0xf48ae3c941aaed6aad8b90645908cee2ebac0b03e9ba1e31ef9340014f2c3b7e"]}' \| grep -o 62635f64647467747170360b0080218021802180218021802180218021` | the suffix, printed back |
+| …and that suffix really is our code | `node -e "const{Attribution}=require('ox/erc8021');console.log(Attribution.toDataSuffix({codes:['bc_ddtgtqp6']}))"` | the same bytes |
 
 More, including how to check that the renderer refuses to print numbers from a
 red test run, in [`evidence/README.md`](evidence/README.md).
@@ -224,8 +231,8 @@ red test run, in [`evidence/README.md`](evidence/README.md).
   caused it. Unknown fails closed.
 - ✅ **Traction cannot be forged** — buys are recorded only from a fetched
   receipt, with units read from `Transfer` logs.
-- ✅ **Live on Base mainnet** — 2 clubs, 2 proposals, 1 counted vote; 3 transactions attributed to the registered Builder Code `bc_ddtgtqp6`.
-- ✅ **82 hermetic TypeScript tests + 16 Foundry tests.** The suite stubs the
+- ✅ **Live on Base mainnet** — 2 clubs, 2 proposals, 1 counted vote and **1 receipt-verified buy**; 4 transactions attributed to the registered Builder Code `bc_ddtgtqp6`, and you can check that yourself in one `curl` (below).
+- ✅ **88 hermetic TypeScript tests + 16 Foundry tests.** The suite stubs the
   market API and the chain, so it proves the same thing offline as in CI.
 - ✅ **Every documented figure renders from source** — `scripts/facts.py`
   raises rather than print a stale number.
@@ -245,7 +252,10 @@ red test run, in [`evidence/README.md`](evidence/README.md).
   elsewhere — the safe failure, but a single point of execution.
 - **Two clubs, two members, one buy.** The whole loop is proven on mainnet; it
   is not yet a crowd.
-- The venue restriction, above — the fallback route is unreachable by design.
+- **The venue is proven; the button is not.** The buy on record was built by
+  hand against o1 and is receipt-verified, but the in-app path quotes in USDC
+  and has not been exercised end to end. Those are different claims and this
+  repo makes only the first one.
 - 2 remaining npm-audit criticals are dev-only (vitest/tinypool tooling); the
   runtime zod advisory is patched via overrides.
 - The **public** build-in-public cadence was not kept. The dated in-repo log is
