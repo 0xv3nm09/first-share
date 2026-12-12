@@ -1,8 +1,7 @@
 // Club leaderboard (UC-03 referral loop) — clubs by member count with buy counts.
 import Link from "next/link";
 import { buildLeaderboard, isDemoMode } from "@/core/club-view";
-import { getDb, getMeta } from "@/indexer/db";
-import { syncRegistry } from "@/indexer/sync";
+import { syncRegistry, syncState, syncStatus } from "@/indexer/sync";
 import { registryConfigFromEnv } from "@/core/registry";
 import styles from "../page.module.css";
 
@@ -10,16 +9,21 @@ export const dynamic = "force-dynamic";
 
 export default async function ClubsPage() {
   const demo = isDemoMode();
-  const liveError: string | null = null;
+  let liveError: string | null = null;
   if (!demo) {
-    // sync runs in the background (throttled inside syncRegistry) — the page
-    // renders the read model instantly; the next visit sees chain updates
     const cfg = registryConfigFromEnv()!;
+    // AWAIT the state read — it is ~6 RPC calls and sub-second, so there is no
+    // reason to render an empty table while it runs. Only the historical log
+    // scan is slow, and only that is backgrounded.
+    try {
+      await syncState(cfg);
+    } catch (err) {
+      liveError = err instanceof Error ? err.message.slice(0, 120) : "chain unreachable";
+    }
     void syncRegistry(cfg).catch(() => {});
   }
   const clubs = demo ? [] : buildLeaderboard();
-  const liveSyncWarmed = demo ? true : getDb().prepare("SELECT COUNT(*) AS n FROM clubs").get() !== null &&
-    (getDb().prepare("SELECT COUNT(*) AS n FROM clubs").get() as { n: number }).n > 0;
+  const status = demo ? null : syncStatus();
 
   return (
     <main className={styles.page}>
@@ -30,12 +34,15 @@ export default async function ClubsPage() {
       <section>
         <div className={styles.card}>
           {clubs.length === 0 ? (
+            // Never promise a time we cannot keep. State what is known: the
+            // error if there was one, otherwise that the registry really is
+            // empty — which is a fact, not a loading state.
             <p className={styles.muted}>
               {demo
                 ? "Demo mode — the leaderboard fills with real clubs once ClubRegistry is deployed and configured."
-                : clubs.length === 0 && !liveSyncWarmed
-                  ? "Syncing the first clubs from Base mainnet… (this page fills within a minute of the first visit)"
-                  : "No clubs yet — create the first one."}
+                : liveError
+                  ? `Could not read the registry just now: ${liveError}. Showing what was last indexed.`
+                  : "No clubs on the registry yet — create the first one."}
             </p>
           ) : (
             <table className={styles.table}>
@@ -67,6 +74,16 @@ export default async function ClubsPage() {
           )}
         </div>
       </section>
+      {status && (
+        <p className={styles.note}>
+          {status.lastStateSyncAt
+            ? `Read from chain state ${new Date(status.lastStateSyncAt).toISOString().replace("T", " ").slice(0, 19)} UTC`
+            : "Not yet read from chain state"}
+          {status.lastBlock ? ` · events indexed to block ${Number(status.lastBlock).toLocaleString("en-US")}` : " · no event scan yet"}
+          {liveError ? " · last attempt failed" : ""}
+        </p>
+      )}
+
       <footer className={styles.footer}>
         The club is the referral loop: clubs need members to feel alive; members recruit.
       </footer>

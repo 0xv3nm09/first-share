@@ -107,6 +107,35 @@ function registryClient(cfg: RegistryConfig) {
 }
 type RegistryClient = ReturnType<typeof registryClient>;
 
+/**
+ * The fast path, exported so a page can AWAIT it.
+ *
+ * reconcileFromState is ~6 RPC calls and finishes in well under a second, so
+ * there is no reason for a page to render an empty table while it runs. The
+ * slow part is the historical log scan, and only that needs backgrounding.
+ * Previously /clubs did `void syncRegistry(...)` and then read the database on
+ * the next line: on a cold instance it always read an empty one, and since
+ * /tmp is ephemeral and instances are not shared, the "next visit" could land
+ * on another cold instance and do the same thing again — which is why the page
+ * sat on "syncing…" indefinitely while /api/clubs, which awaits, had data.
+ */
+export async function syncState(cfg: RegistryConfig): Promise<{ clubs: number; proposals: number }> {
+  const db = getDb();
+  const out = await reconcileFromState(registryClient(cfg), cfg, db);
+  setMeta(db, "lastStateSyncAt", String(Date.now()));
+  return out;
+}
+
+/** What the read model knows about its own freshness, for display. */
+export function syncStatus(): { lastBlock: string | null; lastStateSyncAt: number | null } {
+  const db = getDb();
+  const at = getMeta(db, "lastStateSyncAt");
+  return {
+    lastBlock: getMeta(db, "lastSyncedBlock"),
+    lastStateSyncAt: at ? Number(at) : null,
+  };
+}
+
 async function reconcileFromState(
   client: RegistryClient,
   cfg: RegistryConfig,
