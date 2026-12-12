@@ -128,7 +128,7 @@ def banner():
     p.hair(X, sy, CW, col=EDGE)
     stats = [
         (F["clubs_live"], "clubs on mainnet", ACCENT),
-        (F["votes_live"], "vote counted", BRIGHT),
+        (F["buys_executed"], "buy on mainnet", BRIGHT),
         (F["attributed_txs"], "attributed txs", AMBER),
         (F["ts_tests"] + F["sol_tests"], "automated tests", LIME),
         ("0", "dollars ever held", INK),
@@ -197,7 +197,7 @@ def poster():
         (str(F["rule_count"]), "RULES", "in code", B),
         (str(F["ts_tests"]), "TS TESTS", "hermetic", G),
         (str(F["attributed_txs"]), "ATTRIBUTED", F["builder_code"] or "", B),
-        (str(F["clubs_live"]), "CLUBS LIVE", f"{F['votes_live']} vote", A),
+        (str(F["clubs_live"]), "CLUBS LIVE", f"{F['votes_live']} vote · {F['buys_executed']} buy", A),
     ]
     for i, (v, label, sub, col) in enumerate(tiles):
         cx = tx + (i % 3) * (tw + gap)
@@ -259,13 +259,14 @@ def poster():
     bx = 780
     p.txt(bx, by, "03", size=26, fill=B, weight=800, font=MONO, ls="0.5")
     p.txt(bx + 54, by, "Against the brief", size=34, weight=800, font=DISPLAY, fill=L_INK, ls="-0.6")
+    p.txt(bx, by + 40, "weighting assumed, not published", size=17, fill=L_MUTED, font=MONO)
     p.hair(bx, by + 22, 360, col=L_EDGE)
     for i, (wt, name, how) in enumerate([
         ("50%", "Traction", "onchain usage, every tx attributed"),
         ("25%", "Product", "utility, creativity, execution"),
         ("25%", "Build in public", "dated log in docs/BUILD_LOG.md"),
     ]):
-        ry = by + 68 + i * 92
+        ry = by + 92 + i * 92
         p.txt(bx, ry, wt, size=30, fill=B, weight=800, font=DISPLAY)
         p.txt(bx + 86, ry, name, size=22, fill=L_INK, weight=700)
         for j, ln in enumerate(wrap(how, 30)):
@@ -297,13 +298,17 @@ def poster():
 
     # --- the honest one ----------------------------------------------------
     hy = 1296
-    p.rect(X, hy, CW, 94, fill="#fdf5e6", stroke="#f3cd84", sw=1.4, r=10)
+    p.rect(X, hy, CW, 126, fill="#fdf5e6", stroke="#f3cd84", sw=1.4, r=10)
     p.txt(X + 22, hy + 34, "The honest one:", size=19, fill=A, weight=700)
     p.txt(X + 22 + measure("The honest one:", 19, 700) + 12, hy + 34,
-          "B20 restricts transfers to whitelisted venues — three router routes revert empty",
+          "B20 restricts which venues may initiate a transfer — three router routes revert",
           size=19, fill=L_BODY)
     p.txt(X + 22, hy + 66,
-          "while the quoter simulates the same swap successfully. 0 buys executed; the venue is why.",
+          "empty while the quoter simulates the same swap. o1 is whitelisted and the buy went",
+          size=19, fill=L_BODY)
+
+    p.txt(X + 22, hy + 98,
+          "through it — so there is one execution route, not two. The fallback is unreachable.",
           size=19, fill=L_BODY)
 
     # --- footer ------------------------------------------------------------
