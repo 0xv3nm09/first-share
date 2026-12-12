@@ -42,7 +42,7 @@ BaseScan.
 boundary) · [System card](SYSTEM_CARD.md) (hard boundaries and known limits) ·
 [Evidence](docs/EVIDENCE.md) (every claim with a command) ·
 [Feedback](docs/FEEDBACK.md) (what broke, and what it cost) ·
-[Run guide](docs/RUN-GUIDE.md) · [Deploy](docs/DEPLOY-VERCEL.md) ·
+[Design](docs/DESIGN.md) · [Run guide](docs/RUN-GUIDE.md) · [Deploy](docs/DEPLOY-VERCEL.md) ·
 [Rules & judging](competition/) · [Build log](docs/BUILD_LOG.md)
 
 ---
@@ -294,6 +294,7 @@ submission, deployed ❌, video and form ❌.
 | [`SYSTEM_CARD.md`](SYSTEM_CARD.md) | **Hard boundaries** — nine guarantees with their enforcement and a one-command check each; what the models may not do; eight known limits |
 | [`docs/EVIDENCE.md`](docs/EVIDENCE.md) | **Criterion → claim → command.** The 60-second tour, and an explicit list of what is *not* claimed |
 | [`docs/FEEDBACK.md`](docs/FEEDBACK.md) | **What broke.** 7 platform findings, 8 of our own defects, with severity and cost |
+| [`docs/DESIGN.md`](docs/DESIGN.md) | **The interface** — what it's made of, the Mandate benchmark, and the rules for extending it |
 | [`docs/RUN-GUIDE.md`](docs/RUN-GUIDE.md) | **Zero to running**, zero-key path first, with the blank-key behaviour table |
 | [`docs/DEPLOY-VERCEL.md`](docs/DEPLOY-VERCEL.md) | **Deploying**, and the honest constraint: demo deploys completely, live only partly |
 | [`docs/BUILD_LOG.md`](docs/BUILD_LOG.md) | **Dated trail**, including the days something was found to be wrong |
